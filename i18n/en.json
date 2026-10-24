@@ -52,6 +52,10 @@
     "ok": "OK",
     "delete": "Delete"
   },
+  "colorPicker": {
+    "presetsLabel": "Preset colors",
+    "customTitle": "Custom color"
+  },
   "categoryDialog": {
     "newTitle": "New category",
     "editTitle": "Edit category",

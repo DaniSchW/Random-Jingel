@@ -52,6 +52,10 @@
     "ok": "OK",
     "delete": "Slet"
   },
+  "colorPicker": {
+    "presetsLabel": "Foruddefinerede farver",
+    "customTitle": "Brugerdefineret farve"
+  },
   "categoryDialog": {
     "newTitle": "Ny kategori",
     "editTitle": "Rediger kategori",

@@ -52,6 +52,10 @@
     "ok": "OK",
     "delete": "Elimina"
   },
+  "colorPicker": {
+    "presetsLabel": "Colori predefiniti",
+    "customTitle": "Colore personalizzato"
+  },
   "categoryDialog": {
     "newTitle": "Nuova categoria",
     "editTitle": "Modifica categoria",

@@ -52,6 +52,10 @@
     "ok": "OK",
     "delete": "Verwijderen"
   },
+  "colorPicker": {
+    "presetsLabel": "Voorgedefinieerde kleuren",
+    "customTitle": "Eigen kleur"
+  },
   "categoryDialog": {
     "newTitle": "Nieuwe categorie",
     "editTitle": "Categorie bewerken",

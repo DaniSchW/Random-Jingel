@@ -52,6 +52,10 @@
     "ok": "OK",
     "delete": "Smazat"
   },
+  "colorPicker": {
+    "presetsLabel": "Předdefinované barvy",
+    "customTitle": "Vlastní barva"
+  },
   "categoryDialog": {
     "newTitle": "Nová kategorie",
     "editTitle": "Upravit kategorii",

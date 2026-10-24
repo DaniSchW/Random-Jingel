@@ -240,10 +240,13 @@
       <input id="categoryName" type="text" required maxlength="40" placeholder="z. B. Applaus" data-i18n-placeholder="categoryDialog.namePlaceholder">
     </label>
 
-    <label class="field">
-      <span data-i18n="categoryDialog.colorLabel">Farbe</span>
-      <input id="categoryColor" type="color" value="#7c3aed">
-    </label>
+    <div class="field">
+      <label for="categoryColor" data-i18n="categoryDialog.colorLabel">Farbe</label>
+      <div class="color-picker">
+        <div id="categoryColorSwatches" class="color-swatches" role="group" aria-label="Vordefinierte Farben" data-i18n-aria-label="colorPicker.presetsLabel"></div>
+        <input id="categoryColor" type="color" value="#7c3aed" class="color-custom-input" title="Eigene Farbe" data-i18n-title="colorPicker.customTitle">
+      </div>
+    </div>
 
     <label class="field">
       <span data-i18n="categoryDialog.playbackModeLabel">Wiedergabe</span>
@@ -314,10 +317,13 @@
       <span data-i18n="jingleDialog.colorOverrideLabel">Eigene Farbe verwenden</span>
     </label>
 
-    <label class="field" id="jingleColorField">
-      <span data-i18n="jingleDialog.colorLabel">Farbe</span>
-      <input id="jingleColor" type="color" value="#7c3aed">
-    </label>
+    <div class="field" id="jingleColorField">
+      <label for="jingleColor" data-i18n="jingleDialog.colorLabel">Farbe</label>
+      <div class="color-picker">
+        <div id="jingleColorSwatches" class="color-swatches" role="group" aria-label="Vordefinierte Farben" data-i18n-aria-label="colorPicker.presetsLabel"></div>
+        <input id="jingleColor" type="color" value="#7c3aed" class="color-custom-input" title="Eigene Farbe" data-i18n-title="colorPicker.customTitle">
+      </div>
+    </div>
 
     <label class="field">
       <span data-i18n="jingleDialog.hotkeyLabel">Tastenkürzel</span>

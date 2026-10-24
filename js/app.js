@@ -29,6 +29,7 @@
   const categoryIdInput = document.getElementById('categoryId');
   const categoryNameInput = document.getElementById('categoryName');
   const categoryColorInput = document.getElementById('categoryColor');
+  const categoryColorSwatches = document.getElementById('categoryColorSwatches');
   const categoryPlaybackModeSelect = document.getElementById('categoryPlaybackMode');
   const deleteCategoryBtn = document.getElementById('deleteCategoryBtn');
 
@@ -44,6 +45,7 @@
   const jingleColorOverrideEnabled = document.getElementById('jingleColorOverrideEnabled');
   const jingleColorField = document.getElementById('jingleColorField');
   const jingleColorInput = document.getElementById('jingleColor');
+  const jingleColorSwatches = document.getElementById('jingleColorSwatches');
   const jingleTrimBtn = document.getElementById('jingleTrimBtn');
   const deleteJingleBtn = document.getElementById('deleteJingleBtn');
   const jingleHotkeyDisplay = document.getElementById('jingleHotkeyDisplay');
@@ -268,6 +270,9 @@
       randomBtn.addEventListener('click', () => playRandom(cat));
     }
     applyColorVars(randomBtn, cat.color);
+    // Nothing to play yet - dim it up front instead of only explaining via
+    // a toast after the tap (see .random-btn:disabled in css/style.css).
+    randomBtn.disabled = jingles.length === 0;
     randomButtonEls.set(cat.id, randomBtn);
 
     const scroll = document.createElement('div');
@@ -278,6 +283,7 @@
       scroll.appendChild(renderJingleItem(jingle));
     }
     attachDragReorder(scroll, cat.id);
+    wireScrollFade(scroll);
 
     const addQuickBtn = document.createElement('button');
     addQuickBtn.type = 'button';
@@ -290,6 +296,24 @@
     body.append(randomBtn, scroll);
     row.append(heading, body);
     return row;
+  }
+
+  // Toggles can-scroll-left/-right (see css/style.css) so the edge fade
+  // only ever shows on a side that actually has more jingles scrolled out
+  // of view, instead of a static fade that would also dim the first/last
+  // button when there's nothing more in that direction.
+  function wireScrollFade(scroll) {
+    const update = () => {
+      scroll.classList.toggle('can-scroll-left', scroll.scrollLeft > 2);
+      scroll.classList.toggle('can-scroll-right', scroll.scrollLeft < scroll.scrollWidth - scroll.clientWidth - 2);
+    };
+    scroll.addEventListener('scroll', update, { passive: true });
+    // ResizeObserver (rather than a plain window 'resize' listener) also
+    // catches an orientation change or the row's own content changing
+    // width without the viewport itself resizing - and fires once with
+    // the initial size right after observe(), so no separate first call
+    // is needed here.
+    new ResizeObserver(update).observe(scroll);
   }
 
   function renderJingleItem(jingle) {
@@ -598,14 +622,48 @@
       categoryPlaybackModeSelect.value = 'random';
       deleteCategoryBtn.classList.add('hidden');
     }
+    syncColorSwatchSelection(categoryColorInput, categoryColorSwatches);
     categoryDialog.showModal();
     categoryNameInput.focus();
   }
 
+  // Same colors randomNiceColor() below auto-assigns a brand-new category,
+  // so a swatch is never offering a hue the app wouldn't also pick itself.
+  const COLOR_PALETTE = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#db2777', '#0891b2', '#65a30d'];
+
   function randomNiceColor() {
-    const palette = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#db2777', '#0891b2', '#65a30d'];
-    return palette[Math.floor(Math.random() * palette.length)];
+    return COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)];
   }
+
+  // Renders the preset swatch row once per picker and wires clicks to set
+  // the paired native <input type="color"> (still the only way to reach a
+  // color outside the preset list) - see .color-picker in css/style.css.
+  function buildColorSwatches(container, colorInput) {
+    COLOR_PALETTE.forEach((hex) => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'color-swatch';
+      swatch.style.setProperty('--swatch-color', hex);
+      swatch.dataset.color = hex;
+      swatch.setAttribute('aria-label', hex);
+      swatch.addEventListener('click', () => {
+        colorInput.value = hex;
+        syncColorSwatchSelection(colorInput, container);
+      });
+      container.appendChild(swatch);
+    });
+    colorInput.addEventListener('input', () => syncColorSwatchSelection(colorInput, container));
+  }
+
+  function syncColorSwatchSelection(colorInput, container) {
+    const current = colorInput.value.toLowerCase();
+    container.querySelectorAll('.color-swatch').forEach((swatch) => {
+      swatch.classList.toggle('is-selected', swatch.dataset.color.toLowerCase() === current);
+    });
+  }
+
+  buildColorSwatches(categoryColorSwatches, categoryColorInput);
+  buildColorSwatches(jingleColorSwatches, jingleColorInput);
 
   categoryForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -691,6 +749,7 @@
       jingleTrimBtn.classList.add('hidden');
       deleteJingleBtn.classList.add('hidden');
     }
+    syncColorSwatchSelection(jingleColorInput, jingleColorSwatches);
     jingleHotkeyInput.value = (jingle && jingle.hotkey) || '';
     updateHotkeyDisplay();
     resetJingleSearchSection(!jingle);
@@ -1014,6 +1073,7 @@
   jingleCategorySelect.addEventListener('change', () => {
     if (!jingleColorOverrideEnabled.checked) {
       jingleColorInput.value = categoryColorOf(jingleCategorySelect.value);
+      syncColorSwatchSelection(jingleColorInput, jingleColorSwatches);
     }
   });
 

@@ -52,6 +52,17 @@ button {
   color: inherit;
 }
 
+/* One consistent keyboard-focus outline across every interactive element,
+   instead of only the handful of components (icon buttons, trim handles/
+   scrubber) that had their own bespoke :focus-visible rule before. Low
+   specificity on purpose so a component that needs a different treatment
+   (e.g. .trim-handle below, which outlines its inner ::before bar instead
+   of its own hit area) can still override it. */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 /* ---------- Header ---------- */
 .app-header {
   position: sticky;
@@ -528,6 +539,18 @@ button {
 .random-btn:active { transform: scale(0.95); }
 .random-btn.playing { animation: pulse 0.6s ease-in-out infinite; }
 
+/* An empty category's Random/Next button used to stay just as vivid as a
+   populated one and only explain itself reactively, via a toast, after
+   being clicked. Dimming it up front makes "nothing to play yet" visible
+   before the tap instead of after. */
+.random-btn:disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+  background: var(--bg-elevated-2);
+  box-shadow: none;
+}
+.random-btn:disabled:hover { filter: none; }
+
 .jingle-scroll {
   flex: 1 1 auto;
   display: flex;
@@ -536,6 +559,24 @@ button {
   overflow-y: hidden;
   padding: 2px 2px 8px;
   scrollbar-width: thin;
+}
+
+/* Edge fade so a row with more jingles than fit on screen (easy to hit on
+   a phone) visibly hints "there's more" instead of just cutting off mid-
+   button with no cue to scroll. js/app.js toggles these two classes on
+   scroll/resize based on actual overflow, so the fade only ever appears
+   on the side that truly has more content. */
+.jingle-scroll.can-scroll-left {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px);
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+.jingle-scroll.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 24px);
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+}
+.jingle-scroll.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
 .jingle-scroll:empty::after {
@@ -819,14 +860,55 @@ button.footer-link {
   font-size: 0.95rem;
 }
 
-.field input[type="color"] {
-  width: 60px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+/* Color picker (category + jingle color): a row of preset swatches drawn
+   from the same palette randomNiceColor() already auto-assigns new
+   categories from (js/app.js), plus the native <input type="color"> kept
+   as a round "custom color" swatch at the end instead of its default
+   unstyled rectangle, so arbitrary colors are still reachable. */
+.color-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
+
+.color-swatches {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.color-swatch:hover { transform: scale(1.12); }
+
+.color-swatch.is-selected {
+  border-color: var(--bg-elevated);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.field input[type="color"].color-custom-input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.color-custom-input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-custom-input::-webkit-color-swatch { border: none; border-radius: 50%; }
+.color-custom-input::-moz-color-swatch { border: none; border-radius: 50%; }
 
 .field input[type="file"] {
   color: var(--text);
@@ -1181,6 +1263,11 @@ button.footer-link {
   border-radius: 2px;
 }
 
+/* Outlines the inner 4px bar, not the full 18px hit area - overrides the
+   generic :focus-visible rule above, which would otherwise double up. */
+.trim-handle:focus-visible {
+  outline: none;
+}
 .trim-handle:focus-visible::before {
   outline: 2px solid #fff;
   outline-offset: 1px;
