@@ -211,7 +211,34 @@
     "stat30": "Noví (30 dní)",
     "colEmail": "E-mail",
     "colRegistered": "Registrován dne",
-    "colJingles": "Jingly"
+    "colJingles": "Jingly",
+    "tabUsers": "Uživatelé",
+    "tabStatus": "Stav",
+    "colCategories": "Kategorie",
+    "colStorage": "Úložiště",
+    "colRole": "Role",
+    "colActions": "Akce",
+    "roleConfirm": "{email} získá roli „{role}“. Pokračovat?",
+    "roleChangedToast": "Role uživatele {email} byla změněna.",
+    "deleteUser": "Smazat",
+    "deleteUserConfirm": "Pro trvalé smazání účtu zadejte znovu e-mailovou adresu „{email}“.",
+    "userDeletedToast": "{email} byl smazán.",
+    "actionFailedToast": "Akce se nezdařila.",
+    "statusPhp": "Verze PHP",
+    "sslDaysLeft": "Zbývá {days} dní",
+    "role": {
+      "user": "Uživatel",
+      "admin": "Admin",
+      "superadmin": "Superadmin"
+    },
+    "checks": {
+      "db_connection": "Připojení k databázi",
+      "schema": "Schéma databáze",
+      "uploads_dir_writable": "Složka pro nahrávání zapisovatelná",
+      "mail_function_available": "Odesílání e-mailů dostupné",
+      "disk_free": "Volné místo na disku",
+      "ssl": "SSL certifikát"
+    }
   },
   "help": {
     "toggleTitle": "Návod a nápověda",

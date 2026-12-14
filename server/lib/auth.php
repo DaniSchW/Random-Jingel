@@ -42,9 +42,20 @@ function rj_require_session(): array {
   return $user;
 }
 
+// 'admin' and 'superadmin' can both view the Verwaltung (users, system
+// status); only 'superadmin' may change roles or delete accounts there
+// (see rj_require_superadmin() below).
 function rj_require_admin(): array {
   $user = rj_require_session();
-  if ($user['role'] !== 'admin') {
+  if ($user['role'] !== 'admin' && $user['role'] !== 'superadmin') {
+    rj_json_error('forbidden', 403);
+  }
+  return $user;
+}
+
+function rj_require_superadmin(): array {
+  $user = rj_require_session();
+  if ($user['role'] !== 'superadmin') {
     rj_json_error('forbidden', 403);
   }
   return $user;

@@ -154,38 +154,71 @@
        itself via rj_require_admin()). -->
   <div id="adminView" class="admin-view hidden">
     <div class="admin-view-header">
-      <h2 data-i18n="admin.dashboardTitle">Admin-Dashboard</h2>
+      <h2 data-i18n="admin.dashboardTitle">Verwaltung</h2>
       <button id="adminBackBtn" type="button" class="btn btn-ghost" data-i18n="admin.back">Zurück</button>
     </div>
     <p id="adminLoading" class="admin-loading hidden" data-i18n="admin.loading">Lädt…</p>
     <p id="adminDenied" class="admin-denied hidden" data-i18n="admin.accessDenied">Kein Zugriff. Dieser Bereich ist nur für Admins.</p>
     <div id="adminContent" class="admin-content hidden">
-      <div class="admin-stats">
-        <div class="admin-stat">
-          <span id="adminStatTotal" class="admin-stat-value">0</span>
-          <span class="admin-stat-label" data-i18n="admin.statTotal">Nutzer gesamt</span>
+      <nav id="adminTabs" class="admin-tabs" role="tablist" data-i18n-aria-label="admin.navAriaLabel" aria-label="Verwaltung">
+        <button type="button" class="admin-tab" data-admin-tab="users" role="tab" data-i18n="admin.tabUsers">Nutzer</button>
+        <button type="button" class="admin-tab" data-admin-tab="status" role="tab" data-i18n="admin.tabStatus">Status</button>
+      </nav>
+
+      <section id="adminPanelUsers" class="admin-panel" role="tabpanel">
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span id="adminStatTotal" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.statTotal">Nutzer gesamt</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminStat7" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.stat7">Neu (7 Tage)</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminStat30" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.stat30">Neu (30 Tage)</span>
+          </div>
         </div>
-        <div class="admin-stat">
-          <span id="adminStat7" class="admin-stat-value">0</span>
-          <span class="admin-stat-label" data-i18n="admin.stat7">Neu (7 Tage)</span>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.colEmail">E-Mail</th>
+                <th data-i18n="admin.colRegistered">Registriert am</th>
+                <th data-i18n="admin.colCategories">Kategorien</th>
+                <th data-i18n="admin.colJingles">Jingles</th>
+                <th data-i18n="admin.colStorage">Speicher</th>
+                <th data-i18n="admin.colRole">Rolle</th>
+                <th><span class="sr-only" data-i18n="admin.colActions">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody id="adminUserRows"></tbody>
+          </table>
         </div>
-        <div class="admin-stat">
-          <span id="adminStat30" class="admin-stat-value">0</span>
-          <span class="admin-stat-label" data-i18n="admin.stat30">Neu (30 Tage)</span>
+      </section>
+
+      <section id="adminPanelStatus" class="admin-panel hidden" role="tabpanel">
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span id="adminStatusUsers" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.statTotal">Nutzer gesamt</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminStatusJingles" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.colJingles">Jingles</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminStatusStorage" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.colStorage">Speicher</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminStatusPhp" class="admin-stat-value">–</span>
+            <span class="admin-stat-label" data-i18n="admin.statusPhp">PHP-Version</span>
+          </div>
         </div>
-      </div>
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th data-i18n="admin.colEmail">E-Mail</th>
-              <th data-i18n="admin.colRegistered">Registriert am</th>
-              <th data-i18n="admin.colJingles">Jingles</th>
-            </tr>
-          </thead>
-          <tbody id="adminUserRows"></tbody>
-        </table>
-      </div>
+        <ul id="adminStatusChecks" class="admin-status-list"></ul>
+      </section>
     </div>
   </div>
 </main>

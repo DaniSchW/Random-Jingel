@@ -22,6 +22,11 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  /* A wide descendant (e.g. the admin user table) can otherwise make the
+     whole page scroll sideways instead of just its own overflow-x:auto
+     wrapper - nothing in this app needs the page itself to scroll
+     horizontally. */
+  overflow-x: hidden;
 }
 
 body {
@@ -177,6 +182,9 @@ button {
 /* ---------- Main ---------- */
 .main-content {
   flex: 1 1 auto;
+  min-width: 0; /* flex items default to min-width:auto, which lets a wide
+    descendant (e.g. the admin user table) push the whole page sideways
+    instead of scrolling inside its own overflow-x:auto wrapper */
   padding: 16px 0 24px;
   overflow-y: auto;
 }
@@ -445,6 +453,100 @@ button {
 @media (min-width: 720px) {
   .admin-view { padding: 0 24px; }
 }
+
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  background: var(--bg-elevated-2);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.admin-tab {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  white-space: nowrap;
+  border: none;
+  border-radius: calc(var(--radius) - 4px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.admin-tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.admin-panel.hidden { display: none; }
+
+.admin-role-select {
+  padding: 4px 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.admin-role-badge {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.admin-row-action {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+
+.admin-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-status-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.admin-status-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.admin-status-dot.is-ok { background: #22c55e; }
+.admin-status-dot.is-fail { background: var(--danger); }
+.admin-status-dot.is-neutral { background: var(--text-muted); }
+
+.admin-status-row > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.admin-status-label { font-weight: 600; font-size: 0.9rem; }
+.admin-status-detail { font-size: 0.8rem; color: var(--text-muted); }
 
 /* ---------- Category row ---------- */
 .category-row {

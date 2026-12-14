@@ -42,6 +42,7 @@ const RJSync = (() => {
     authenticated: false,
     email: null,
     isAdmin: false,
+    isSuperAdmin: false,
     syncing: false,
     lastSyncAt: null,
     lastError: null,
@@ -373,10 +374,25 @@ const RJSync = (() => {
     }
   }
 
-  // ---- Admin ----
+  // ---- Admin (Verwaltung) ----
   async function adminUserStats() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    return apiGetJson('/admin/stats.php');
+    return apiGetJson('/admin/users.php');
+  }
+
+  async function adminStatus() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson('/admin/status.php');
+  }
+
+  async function adminSetRole(userId, role) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/set-role.php', { user_id: userId, role });
+  }
+
+  async function adminDeleteUser(userId, confirm) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/delete-user.php', { user_id: userId, confirm });
   }
 
   // ---- Auth ----
@@ -394,7 +410,12 @@ const RJSync = (() => {
     userEmail = user?.email ?? null;
     userRole = user?.role ?? null;
     RJDB.setCurrentUserId(userId);
-    setStatus({ authenticated: !!userId, email: userEmail, isAdmin: userRole === 'admin' });
+    setStatus({
+      authenticated: !!userId,
+      email: userEmail,
+      isAdmin: userRole === 'admin' || userRole === 'superadmin',
+      isSuperAdmin: userRole === 'superadmin',
+    });
   }
 
   async function onSignedIn(user) {
@@ -405,7 +426,7 @@ const RJSync = (() => {
 
   function onSignedOut() {
     stopPolling();
-    setStatus({ authenticated: false, email: null, isAdmin: false });
+    setStatus({ authenticated: false, email: null, isAdmin: false, isSuperAdmin: false });
   }
 
   async function signInWithEmail(email) {
@@ -499,6 +520,9 @@ const RJSync = (() => {
     pushSoon,
     ensureBlob,
     adminUserStats,
+    adminStatus,
+    adminSetRole,
+    adminDeleteUser,
     purgeExpiredTrash,
   };
 })();

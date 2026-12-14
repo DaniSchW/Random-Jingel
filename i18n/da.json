@@ -211,7 +211,34 @@
     "stat30": "Nye (30 dage)",
     "colEmail": "E-mail",
     "colRegistered": "Registreret den",
-    "colJingles": "Jingles"
+    "colJingles": "Jingles",
+    "tabUsers": "Brugere",
+    "tabStatus": "Status",
+    "colCategories": "Kategorier",
+    "colStorage": "Lagerplads",
+    "colRole": "Rolle",
+    "colActions": "Handlinger",
+    "roleConfirm": "{email} får rollen \"{role}\". Fortsæt?",
+    "roleChangedToast": "Rolle for {email} ændret.",
+    "deleteUser": "Slet",
+    "deleteUserConfirm": "Indtast e-mailadressen \"{email}\" igen for at slette kontoen permanent.",
+    "userDeletedToast": "{email} blev slettet.",
+    "actionFailedToast": "Handlingen mislykkedes.",
+    "statusPhp": "PHP-version",
+    "sslDaysLeft": "{days} dage tilbage",
+    "role": {
+      "user": "Bruger",
+      "admin": "Admin",
+      "superadmin": "Superadmin"
+    },
+    "checks": {
+      "db_connection": "Databaseforbindelse",
+      "schema": "Databaseskema",
+      "uploads_dir_writable": "Upload-mappe skrivbar",
+      "mail_function_available": "E-mailafsendelse tilgængelig",
+      "disk_free": "Ledig diskplads",
+      "ssl": "SSL-certifikat"
+    }
   },
   "help": {
     "toggleTitle": "Vejledning & hjælp",

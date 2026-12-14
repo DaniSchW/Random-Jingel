@@ -21,10 +21,16 @@ SET NAMES utf8mb4;
 CREATE TABLE IF NOT EXISTS users (
   id CHAR(36) NOT NULL PRIMARY KEY,
   email VARCHAR(255) NOT NULL,
-  role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+  role ENUM('user', 'admin', 'superadmin') NOT NULL DEFAULT 'user',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY users_email_uk (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Adds the 'superadmin' tier to installs created before it existed. Safe to
+-- re-run (MODIFY COLUMN with the same definition is a no-op on MySQL/MariaDB).
+-- 'admin' can view the Verwaltung (users + system status); only 'superadmin'
+-- may change roles or delete accounts there - see server/lib/auth.php.
+ALTER TABLE users MODIFY COLUMN role ENUM('user', 'admin', 'superadmin') NOT NULL DEFAULT 'user';
 
 -- Magic-link request tokens: single-use, short-lived. token_hash stores
 -- SHA-256(token) - the raw token only ever exists in the emailed URL and
@@ -111,8 +117,9 @@ CREATE TABLE IF NOT EXISTS user_settings (
   CONSTRAINT user_settings_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- One-time: promote a specific account to admin once they've signed in at
+-- One-time: promote a specific account to superadmin (full Verwaltung
+-- access, including roles and account deletion) once they've signed in at
 -- least once (this is a no-op / 0 rows affected until then - re-run after
 -- their first login). Mirrors the same line at the bottom of
 -- supabase/schema.sql.
-UPDATE users SET role = 'admin' WHERE email = 'service@web-schwarz.de';
+UPDATE users SET role = 'superadmin' WHERE email = 'service@web-schwarz.de';

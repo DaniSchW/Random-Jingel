@@ -1,0 +1,51 @@
+<?php
+/* Verwaltung > Nutzer: every account with role, signup date, non-deleted
+ * category/jingle counts, and how much upload storage they use (summed
+ * directly off server/uploads/<user_id>/ - jingles don't store a file
+ * size column, and re-deriving it from disk here keeps that true even for
+ * files uploaded before this endpoint existed).
+ */
+require_once __DIR__ . '/../../lib/db.php';
+require_once __DIR__ . '/../../lib/response.php';
+require_once __DIR__ . '/../../lib/auth.php';
+
+rj_require_method('GET');
+rj_require_admin();
+
+function rj_dir_size(string $dir): int {
+  if (!is_dir($dir)) return 0;
+  $total = 0;
+  foreach (scandir($dir) ?: [] as $entry) {
+    if ($entry === '.' || $entry === '..') continue;
+    $path = $dir . '/' . $entry;
+    if (is_file($path)) $total += filesize($path);
+  }
+  return $total;
+}
+
+$db = rj_db();
+$stmt = $db->query(
+  "SELECT u.id AS user_id, u.email, u.role, u.created_at,
+          COUNT(DISTINCT c.id) AS category_count,
+          COUNT(DISTINCT j.id) AS jingle_count
+   FROM users u
+   LEFT JOIN categories c ON c.user_id = u.id AND c.deleted = 0
+   LEFT JOIN jingles j ON j.user_id = u.id AND j.deleted = 0
+   GROUP BY u.id, u.email, u.role, u.created_at
+   ORDER BY u.created_at DESC"
+);
+
+$uploadsRoot = __DIR__ . '/../../uploads';
+$rows = array_map(function (array $row) use ($uploadsRoot): array {
+  return [
+    'user_id' => $row['user_id'],
+    'email' => $row['email'],
+    'role' => $row['role'],
+    'created_at' => rj_datetime_to_iso($row['created_at']),
+    'category_count' => (int) $row['category_count'],
+    'jingle_count' => (int) $row['jingle_count'],
+    'storage_bytes' => rj_dir_size($uploadsRoot . '/' . $row['user_id']),
+  ];
+}, $stmt->fetchAll());
+
+rj_json_response($rows);

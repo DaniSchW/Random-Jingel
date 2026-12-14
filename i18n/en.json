@@ -211,7 +211,34 @@
     "stat30": "New (30 days)",
     "colEmail": "Email",
     "colRegistered": "Registered on",
-    "colJingles": "Jingles"
+    "colJingles": "Jingles",
+    "tabUsers": "Users",
+    "tabStatus": "Status",
+    "colCategories": "Categories",
+    "colStorage": "Storage",
+    "colRole": "Role",
+    "colActions": "Actions",
+    "roleConfirm": "{email} will get the role \"{role}\". Continue?",
+    "roleChangedToast": "Role of {email} changed.",
+    "deleteUser": "Delete",
+    "deleteUserConfirm": "Type the email address \"{email}\" again to delete this account for good.",
+    "userDeletedToast": "{email} was deleted.",
+    "actionFailedToast": "Action failed.",
+    "statusPhp": "PHP version",
+    "sslDaysLeft": "{days} days left",
+    "role": {
+      "user": "User",
+      "admin": "Admin",
+      "superadmin": "Superadmin"
+    },
+    "checks": {
+      "db_connection": "Database connection",
+      "schema": "Database schema",
+      "uploads_dir_writable": "Upload folder writable",
+      "mail_function_available": "Mail sending available",
+      "disk_free": "Free disk space",
+      "ssl": "SSL certificate"
+    }
   },
   "help": {
     "toggleTitle": "Guide & Help",

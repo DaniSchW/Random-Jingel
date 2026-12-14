@@ -116,6 +116,14 @@
   const adminStat7 = document.getElementById('adminStat7');
   const adminStat30 = document.getElementById('adminStat30');
   const adminUserRows = document.getElementById('adminUserRows');
+  const adminTabs = document.getElementById('adminTabs');
+  const adminPanelUsers = document.getElementById('adminPanelUsers');
+  const adminPanelStatus = document.getElementById('adminPanelStatus');
+  const adminStatusUsers = document.getElementById('adminStatusUsers');
+  const adminStatusJingles = document.getElementById('adminStatusJingles');
+  const adminStatusStorage = document.getElementById('adminStatusStorage');
+  const adminStatusPhp = document.getElementById('adminStatusPhp');
+  const adminStatusChecks = document.getElementById('adminStatusChecks');
 
   const exportDataBtn = document.getElementById('exportDataBtn');
   const importDataBtn = document.getElementById('importDataBtn');
@@ -1267,12 +1275,14 @@
     loadState().catch((err) => console.error(err));
   });
 
-  // ---- Admin dashboard (Phase 4) ----
+  // ---- Admin dashboard / Verwaltung ----
   // #/admin is a real, deep-linkable route, but the button/route being
   // hidden client-side is only a UX nicety. The actual gate is server-side:
-  // adminUserStats() re-checks the caller's role itself (see
-  // supabase/schema.sql), so a non-admin who navigates here directly always
-  // just gets the "no access" message, never real data.
+  // every server/api/admin/*.php endpoint re-checks the caller's role
+  // itself (rj_require_admin()/rj_require_superadmin()), so a non-admin who
+  // navigates here directly always just gets the "no access" message,
+  // never real data, and a plain admin can never reach superadmin-only
+  // actions even by calling the endpoints directly.
   function isAdminRouteActive() {
     return window.location.hash === '#/admin';
   }
@@ -1281,24 +1291,169 @@
     return new Date(iso).toLocaleDateString(RJI18n.getLocale());
   }
 
-  function renderAdminStats(rows) {
+  function formatAdminBytes(bytes) {
+    if (bytes == null) return '–';
+    if (bytes < 1024) return `${bytes} B`;
+    const units = ['KB', 'MB', 'GB'];
+    let value = bytes / 1024;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit += 1;
+    }
+    return `${value.toFixed(1)} ${units[unit]}`;
+  }
+
+  let adminStatusLoaded = false;
+
+  function setAdminTab(tab) {
+    for (const btn of adminTabs.querySelectorAll('.admin-tab')) {
+      btn.classList.toggle('is-active', btn.dataset.adminTab === tab);
+      btn.setAttribute('aria-selected', String(btn.dataset.adminTab === tab));
+    }
+    adminPanelUsers.classList.toggle('hidden', tab !== 'users');
+    adminPanelStatus.classList.toggle('hidden', tab !== 'status');
+    if (tab === 'status' && !adminStatusLoaded) loadAdminStatus();
+  }
+
+  adminTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.admin-tab');
+    if (btn) setAdminTab(btn.dataset.adminTab);
+  });
+
+  function renderAdminUsers(rows) {
     const now = Date.now();
     const DAY_MS = 24 * 60 * 60 * 1000;
     adminStatTotal.textContent = String(rows.length);
     adminStat7.textContent = String(rows.filter((r) => now - Date.parse(r.created_at) <= 7 * DAY_MS).length);
     adminStat30.textContent = String(rows.filter((r) => now - Date.parse(r.created_at) <= 30 * DAY_MS).length);
 
+    const status = RJSync.getStatus();
+    const canManageRoles = status.isSuperAdmin;
+
     adminUserRows.innerHTML = '';
     for (const row of rows) {
+      const isSelf = row.email === status.email;
       const tr = document.createElement('tr');
+
       const emailTd = document.createElement('td');
       emailTd.textContent = row.email;
       const dateTd = document.createElement('td');
       dateTd.textContent = formatAdminDate(row.created_at);
-      const countTd = document.createElement('td');
-      countTd.textContent = String(row.jingle_count);
-      tr.append(emailTd, dateTd, countTd);
+      const catTd = document.createElement('td');
+      catTd.textContent = String(row.category_count);
+      const jingleTd = document.createElement('td');
+      jingleTd.textContent = String(row.jingle_count);
+      const storageTd = document.createElement('td');
+      storageTd.textContent = formatAdminBytes(row.storage_bytes);
+
+      const roleTd = document.createElement('td');
+      if (canManageRoles && !isSelf) {
+        const select = document.createElement('select');
+        select.className = 'admin-role-select';
+        for (const role of ['user', 'admin', 'superadmin']) {
+          const option = document.createElement('option');
+          option.value = role;
+          option.textContent = RJI18n.t(`admin.role.${role}`);
+          if (role === row.role) option.selected = true;
+          select.appendChild(option);
+        }
+        select.addEventListener('change', async () => {
+          const newRole = select.value;
+          if (!window.confirm(RJI18n.t('admin.roleConfirm', { email: row.email, role: RJI18n.t(`admin.role.${newRole}`) }))) {
+            select.value = row.role;
+            return;
+          }
+          select.disabled = true;
+          try {
+            await RJSync.adminSetRole(row.user_id, newRole);
+            showToast(RJI18n.t('admin.roleChangedToast', { email: row.email }));
+            await loadAdminUsers();
+          } catch (err) {
+            console.error('Admin: Rolle ändern fehlgeschlagen', err);
+            showToast(RJI18n.t('admin.actionFailedToast'));
+            select.value = row.role;
+          } finally {
+            select.disabled = false;
+          }
+        });
+        roleTd.appendChild(select);
+      } else {
+        const badge = document.createElement('span');
+        badge.className = 'admin-role-badge';
+        badge.textContent = RJI18n.t(`admin.role.${row.role}`);
+        roleTd.appendChild(badge);
+      }
+
+      const actionsTd = document.createElement('td');
+      if (canManageRoles && !isSelf) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-danger admin-row-action';
+        deleteBtn.textContent = RJI18n.t('admin.deleteUser');
+        deleteBtn.addEventListener('click', async () => {
+          const confirm = window.prompt(RJI18n.t('admin.deleteUserConfirm', { email: row.email }));
+          if (confirm === null) return;
+          try {
+            await RJSync.adminDeleteUser(row.user_id, confirm.trim());
+            showToast(RJI18n.t('admin.userDeletedToast', { email: row.email }));
+            await loadAdminUsers();
+          } catch (err) {
+            console.error('Admin: Nutzer löschen fehlgeschlagen', err);
+            showToast(RJI18n.t('admin.actionFailedToast'));
+          }
+        });
+        actionsTd.appendChild(deleteBtn);
+      }
+
+      tr.append(emailTd, dateTd, catTd, jingleTd, storageTd, roleTd, actionsTd);
       adminUserRows.appendChild(tr);
+    }
+  }
+
+  async function loadAdminUsers() {
+    const rows = await RJSync.adminUserStats();
+    renderAdminUsers(rows);
+  }
+
+  function renderAdminStatus(data) {
+    adminStatusUsers.textContent = String(data.totals.user_count);
+    adminStatusJingles.textContent = String(data.totals.jingle_count);
+    adminStatusStorage.textContent = formatAdminBytes(data.totals.storage_bytes);
+    adminStatusPhp.textContent = data.totals.php_version;
+
+    adminStatusChecks.innerHTML = '';
+    for (const [key, check] of Object.entries(data.checks)) {
+      const li = document.createElement('li');
+      li.className = 'admin-status-row';
+      const dot = document.createElement('span');
+      dot.className = `admin-status-dot ${check.ok === null ? 'is-neutral' : check.ok ? 'is-ok' : 'is-fail'}`;
+      const text = document.createElement('span');
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'admin-status-label';
+      labelSpan.textContent = RJI18n.t(`admin.checks.${key}`);
+      text.appendChild(labelSpan);
+      if (check.detail !== null && check.detail !== undefined) {
+        const detailSpan = document.createElement('span');
+        detailSpan.className = 'admin-status-detail';
+        detailSpan.textContent = key === 'disk_free' ? formatAdminBytes(check.detail)
+          : key === 'ssl' && typeof check.detail === 'number' ? RJI18n.t('admin.sslDaysLeft', { days: check.detail })
+          : String(check.detail);
+        text.appendChild(detailSpan);
+      }
+      li.append(dot, text);
+      adminStatusChecks.appendChild(li);
+    }
+  }
+
+  async function loadAdminStatus() {
+    try {
+      const data = await RJSync.adminStatus();
+      renderAdminStatus(data);
+      adminStatusLoaded = true;
+    } catch (err) {
+      console.error('Admin: Status laden fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
     }
   }
 
@@ -1318,8 +1473,9 @@
 
     adminLoading.classList.remove('hidden');
     try {
-      const rows = await RJSync.adminUserStats();
-      renderAdminStats(rows);
+      adminStatusLoaded = false;
+      setAdminTab('users');
+      await loadAdminUsers();
       adminContent.classList.remove('hidden');
     } catch (err) {
       console.error('Admin: Laden fehlgeschlagen', err);

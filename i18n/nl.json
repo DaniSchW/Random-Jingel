@@ -211,7 +211,34 @@
     "stat30": "Nieuw (30 dagen)",
     "colEmail": "E-mail",
     "colRegistered": "Geregistreerd op",
-    "colJingles": "Jingles"
+    "colJingles": "Jingles",
+    "tabUsers": "Gebruikers",
+    "tabStatus": "Status",
+    "colCategories": "Categorieën",
+    "colStorage": "Opslag",
+    "colRole": "Rol",
+    "colActions": "Acties",
+    "roleConfirm": "{email} krijgt de rol '{role}'. Doorgaan?",
+    "roleChangedToast": "Rol van {email} gewijzigd.",
+    "deleteUser": "Verwijderen",
+    "deleteUserConfirm": "Typ het e-mailadres '{email}' opnieuw om dit account definitief te verwijderen.",
+    "userDeletedToast": "{email} is verwijderd.",
+    "actionFailedToast": "Actie mislukt.",
+    "statusPhp": "PHP-versie",
+    "sslDaysLeft": "Nog {days} dagen",
+    "role": {
+      "user": "Gebruiker",
+      "admin": "Admin",
+      "superadmin": "Superadmin"
+    },
+    "checks": {
+      "db_connection": "Databaseverbinding",
+      "schema": "Databaseschema",
+      "uploads_dir_writable": "Uploadmap beschrijfbaar",
+      "mail_function_available": "E-mailverzending beschikbaar",
+      "disk_free": "Vrije schijfruimte",
+      "ssl": "SSL-certificaat"
+    }
   },
   "help": {
     "toggleTitle": "Handleiding & hulp",

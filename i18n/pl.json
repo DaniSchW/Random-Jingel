@@ -211,7 +211,34 @@
     "stat30": "Nowi (30 dni)",
     "colEmail": "E-mail",
     "colRegistered": "Zarejestrowano",
-    "colJingles": "Jingle"
+    "colJingles": "Jingle",
+    "tabUsers": "Użytkownicy",
+    "tabStatus": "Status",
+    "colCategories": "Kategorie",
+    "colStorage": "Pamięć",
+    "colRole": "Rola",
+    "colActions": "Akcje",
+    "roleConfirm": "{email} otrzyma rolę \"{role}\". Kontynuować?",
+    "roleChangedToast": "Zmieniono rolę {email}.",
+    "deleteUser": "Usuń",
+    "deleteUserConfirm": "Wpisz ponownie adres e-mail \"{email}\", aby trwale usunąć to konto.",
+    "userDeletedToast": "{email} został usunięty.",
+    "actionFailedToast": "Czynność nie powiodła się.",
+    "statusPhp": "Wersja PHP",
+    "sslDaysLeft": "Pozostało {days} dni",
+    "role": {
+      "user": "Użytkownik",
+      "admin": "Admin",
+      "superadmin": "Superadmin"
+    },
+    "checks": {
+      "db_connection": "Połączenie z bazą danych",
+      "schema": "Schemat bazy danych",
+      "uploads_dir_writable": "Folder przesyłania zapisywalny",
+      "mail_function_available": "Wysyłanie e-maili dostępne",
+      "disk_free": "Wolne miejsce na dysku",
+      "ssl": "Certyfikat SSL"
+    }
   },
   "help": {
     "toggleTitle": "Instrukcja i pomoc",
