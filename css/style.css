@@ -18,6 +18,31 @@
 
 * { box-sizing: border-box; }
 
+/* Shared inline-SVG icon set (replaces the OS/platform emoji the UI used
+   to rely on for its icon-labeled buttons - those render differently, or
+   not at all, depending on the device's emoji font). Sized off the
+   surrounding element's font-size (1em) so every existing font-size rule
+   that used to size an emoji span sizes its icon the same way with no
+   further CSS changes, and colored via currentColor so each icon follows
+   its button's/text's own color automatically, incl. hover/active states. */
+svg.icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg.icon.icon-filled {
+  fill: currentColor;
+  stroke: none;
+}
+
 html, body {
   margin: 0;
   padding: 0;

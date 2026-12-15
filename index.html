@@ -22,32 +22,32 @@
 
 <header class="app-header">
   <div class="logo">
-    <span class="logo-mark" aria-hidden="true">🎧</span>
+    <span class="logo-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="4.5" height="7" rx="2.25"/><rect x="17" y="14" width="4.5" height="7" rx="2.25"/></svg></span>
     <span class="logo-text">Random Jingle</span>
   </div>
   <div class="header-actions">
     <button id="accountBtn" class="icon-btn icon-btn-ghost has-status-dot hidden" type="button" title="Anmelden für Cloud-Sync" data-i18n-title="header.accountTitleLoggedOut">
-      <span id="accountIcon" aria-hidden="true">☁️</span>
+      <span id="accountIcon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M7.5 18.5h9a3.75 3.75 0 0 0 .4-7.48 5.25 5.25 0 0 0-10.2-1.65A4 4 0 0 0 7.5 18.5Z"/></svg></span>
       <span class="sr-only" data-i18n="header.accountAriaLabel">Konto &amp; Synchronisierung</span>
     </button>
     <button id="adminBtn" class="icon-btn icon-btn-ghost hidden" type="button" title="Admin-Dashboard" data-i18n-title="admin.navTitle">
-      <span aria-hidden="true">🛡️</span>
+      <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5l6.5 2.6v5.1c0 4.6-3.2 7.9-6.5 9.3-3.3-1.4-6.5-4.7-6.5-9.3V6.1L12 3.5Z"/></svg></span>
       <span class="sr-only" data-i18n="admin.navAriaLabel">Admin-Dashboard</span>
     </button>
     <button id="settingsBtn" class="icon-btn icon-btn-ghost" type="button" title="Einstellungen" data-i18n-title="header.settingsTitle">
-      <span aria-hidden="true">⚙️</span>
+      <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><g stroke-linecap="round"><line x1="12" y1="2.3" x2="12" y2="4.8"/><line x1="12" y1="19.2" x2="12" y2="21.7"/><line x1="2.3" y1="12" x2="4.8" y2="12"/><line x1="19.2" y1="12" x2="21.7" y2="12"/><line x1="5.2" y1="5.2" x2="6.9" y2="6.9"/><line x1="17.1" y1="17.1" x2="18.8" y2="18.8"/><line x1="5.2" y1="18.8" x2="6.9" y2="17.1"/><line x1="17.1" y1="6.9" x2="18.8" y2="5.2"/></g></svg></span>
       <span class="sr-only" data-i18n="header.settingsAriaLabel">Einstellungen</span>
     </button>
     <button id="addMenuBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Neu anlegen" data-i18n-title="header.addMenuTitle">
-      <span aria-hidden="true">+</span>
+      <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
       <span class="sr-only" data-i18n="header.addMenuAriaLabel">Neu anlegen</span>
     </button>
     <div id="addMenu" class="add-menu hidden" role="menu">
       <button id="addCategoryMenuItem" class="add-menu-item" type="button" role="menuitem">
-        <span class="add-menu-icon" aria-hidden="true">📁</span> <span data-i18n="header.addCategory">Neue Kategorie</span>
+        <span class="add-menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z"/></svg></span> <span data-i18n="header.addCategory">Neue Kategorie</span>
       </button>
       <button id="addJingleMenuItem" class="add-menu-item" type="button" role="menuitem" disabled>
-        <span class="add-menu-icon" aria-hidden="true">🎵</span> <span data-i18n="header.addJingle">Neuer Jingle</span>
+        <span class="add-menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span> <span data-i18n="header.addJingle">Neuer Jingle</span>
       </button>
     </div>
   </div>
@@ -86,49 +86,49 @@
          a few KB of text. -->
     <section id="helpSection" class="help-section">
       <button type="button" id="helpToggle" class="help-toggle" aria-expanded="false" aria-controls="helpPanel">
-        <span class="help-toggle-icon" aria-hidden="true">▸</span>
+        <span class="help-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
         <span data-i18n="help.toggleTitle">Anleitung &amp; Hilfe</span>
       </button>
       <div id="helpPanel" class="help-panel hidden" aria-labelledby="helpToggle">
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodyGettingStarted">
             <span data-i18n="help.gettingStarted.title">Erste Schritte</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <p id="helpBodyGettingStarted" class="help-sub-body hidden" data-i18n="help.gettingStarted.body">Lege zuerst über das +-Menü oben rechts eine neue Kategorie an.</p>
         </div>
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodyTrimming">
             <span data-i18n="help.trimming.title">Jingle zuschneiden</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <p id="helpBodyTrimming" class="help-sub-body hidden" data-i18n="help.trimming.body">Öffne beim Bearbeiten eines Jingles den Zuschnitt-Editor.</p>
         </div>
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodySync">
             <span data-i18n="help.sync.title">Cloud-Sync einrichten</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <p id="helpBodySync" class="help-sub-body hidden" data-i18n="help.sync.body">Tippe oben rechts auf das Wolken-Symbol, um dich anzumelden.</p>
         </div>
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodyMusic">
             <span data-i18n="help.music.title">Gemafreie Musik finden</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <p id="helpBodyMusic" class="help-sub-body hidden" data-i18n="help.music.body">Beim Anlegen eines neuen Jingles kannst du gemafreie Musik suchen.</p>
         </div>
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodyHotkeys">
             <span data-i18n="help.hotkeys.title">Tastenkürzel</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <p id="helpBodyHotkeys" class="help-sub-body hidden" data-i18n="help.hotkeys.body">Weise einem Jingle eine Ziffer als Tastenkürzel zu.</p>
         </div>
         <div class="help-subsection">
           <button type="button" class="help-sub-toggle" aria-expanded="false" aria-controls="helpBodyFaq">
             <span data-i18n="help.faq.title">Häufige Fragen</span>
-            <span class="help-sub-toggle-icon" aria-hidden="true">▸</span>
+            <span class="help-sub-toggle-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <div id="helpBodyFaq" class="help-sub-body help-faq hidden">
             <p class="help-faq-q" data-i18n="help.faq.q1">Funktioniert die App auch offline?</p>
@@ -269,11 +269,11 @@
 
 <div class="bottom-bar">
   <div class="volume-control">
-    <span aria-hidden="true">🔉</span>
+    <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6l-4 4H4Z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg></span>
     <input id="masterVolume" type="range" min="0" max="100" value="80" aria-label="Master-Lautstärke" data-i18n-aria-label="bottomBar.volumeAriaLabel">
-    <span aria-hidden="true">🔊</span>
+    <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6l-4 4H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M17.5 6.5a8 8 0 0 1 0 11"/></svg></span>
   </div>
-  <button id="stopAllBtn" class="stop-all-btn" type="button">⏹ <span data-i18n="bottomBar.stopAll">Stop All</span></button>
+  <button id="stopAllBtn" class="stop-all-btn" type="button"><span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></span> <span data-i18n="bottomBar.stopAll">Stop All</span></button>
 </div>
 
 <footer class="app-footer">
@@ -281,7 +281,7 @@
   <a href="datenschutz.html" id="footerPrivacyLink" class="footer-link" data-i18n="footer.privacy">Datenschutz</a>
   <a href="agb.html" id="footerTermsLink" class="footer-link" data-i18n="footer.terms">AGB</a>
   <button type="button" id="footerSupportBtn" class="footer-link footer-support-link">
-    <span aria-hidden="true">💛</span> <span data-i18n="footer.support">Unterstützen</span>
+    <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.5-8.8C.8 7.8 2.6 4.5 6 4.5c2 0 3.4 1.1 4 2.4.6-1.3 2-2.4 4-2.4 3.4 0 5.2 3.3 3.5 6.7C19 15.6 12 20 12 20Z"/></svg></span> <span data-i18n="footer.support">Unterstützen</span>
   </button>
 </footer>
 
@@ -394,7 +394,9 @@
       Ziffer 1–9, optional mit Strg für mehr Kürzel. Funktioniert überall in der App, solange kein Textfeld fokussiert ist.
     </p>
 
-    <button type="button" id="jingleTrimBtn" class="btn btn-ghost hidden" style="margin-bottom: 14px;" data-i18n="trim.editButton">✂️ Zuschneiden…</button>
+    <button type="button" id="jingleTrimBtn" class="btn btn-ghost hidden" style="margin-bottom: 14px;">
+      <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3"/><circle cx="6" cy="18" r="2.3"/><path d="M8 7.5 19 18M8 16.5 19 6"/></svg></span> <span data-i18n="trim.editButton">Zuschneiden…</span>
+    </button>
 
     <div class="dialog-actions">
       <button type="button" id="deleteJingleBtn" class="btn btn-danger hidden" data-i18n="dialogCommon.delete">Löschen</button>
@@ -448,8 +450,12 @@
     <div class="dialog-actions">
       <button type="button" id="trimResetBtn" class="btn btn-ghost" data-i18n="trim.reset">Zurücksetzen</button>
       <span class="spacer"></span>
-      <button type="button" id="trimPlayOriginalBtn" class="btn btn-ghost" data-i18n="trim.playOriginal">▶ Original abspielen</button>
-      <button type="button" id="trimPreviewBtn" class="btn btn-ghost" data-i18n="trim.preview">▶ Vorhören</button>
+      <button type="button" id="trimPlayOriginalBtn" class="btn btn-ghost">
+        <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5Z"/></svg></span> <span data-i18n="trim.playOriginal">Original abspielen</span>
+      </button>
+      <button type="button" id="trimPreviewBtn" class="btn btn-ghost">
+        <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5Z"/></svg></span> <span data-i18n="trim.preview">Vorhören</span>
+      </button>
       <button type="button" class="btn btn-ghost" data-close-dialog data-i18n="dialogCommon.cancel">Abbrechen</button>
       <button type="submit" class="btn btn-primary" data-i18n="dialogCommon.save">Speichern</button>
     </div>
@@ -547,10 +553,10 @@
       </p>
       <div class="settings-support-actions">
         <a href="https://paypal.me/DanielSchwarz88" target="_blank" rel="noopener noreferrer" class="btn btn-ghost support-link">
-          <span aria-hidden="true">💛</span> <span data-i18n="support.paypal">Spende via PayPal</span>
+          <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.5-8.8C.8 7.8 2.6 4.5 6 4.5c2 0 3.4 1.1 4 2.4.6-1.3 2-2.4 4-2.4 3.4 0 5.2 3.3 3.5 6.7C19 15.6 12 20 12 20Z"/></svg></span> <span data-i18n="support.paypal">Spende via PayPal</span>
         </a>
         <a href="https://buymeacoffee.com/danielschwarz" target="_blank" rel="noopener noreferrer" class="btn btn-ghost support-link">
-          <span aria-hidden="true">☕</span> <span data-i18n="support.coffee">Buy Me a Coffee</span>
+          <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 9h11v5.5A4.5 4.5 0 0 1 11.5 19H9.5A4.5 4.5 0 0 1 5 14.5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 5.5c0 1-1 1-1 2M11.5 5.5c0 1-1 1-1 2"/></svg></span> <span data-i18n="support.coffee">Buy Me a Coffee</span>
         </a>
       </div>
     </div>
@@ -601,6 +607,7 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script src="js/config.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/db.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/trim.js"></script>

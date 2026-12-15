@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "\"{title}\" af {artist} — Jamendo ({license}, kildeangivelse påkrævet)"
   },
   "trim": {
-    "editButton": "✂️ Beskær…",
+    "editButton": "Beskær…",
     "title": "Beskær jingle",
     "loading": "Indlæser lydbølge…",
     "startLabel": "Start (sek.)",
     "endLabel": "Slut (sek.)",
     "selectionHint": "Valgt: {selected} sek. af {total} sek.",
     "reset": "Nulstil",
-    "preview": "▶ Forhør",
+    "preview": "Forhør",
     "stopPreview": "⏹ Stop",
-    "playOriginal": "▶ Afspil original",
+    "playOriginal": "Afspil original",
     "scrubberLabel": "Afspilningsposition",
     "saved": "Beskæring gemt."
   },

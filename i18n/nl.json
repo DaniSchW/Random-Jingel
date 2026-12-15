@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "\"{title}\" door {artist} — Jamendo ({license}, naamsvermelding verplicht)"
   },
   "trim": {
-    "editButton": "✂️ Bijsnijden…",
+    "editButton": "Bijsnijden…",
     "title": "Jingle bijsnijden",
     "loading": "Golfvorm wordt geladen…",
     "startLabel": "Start (sec.)",
     "endLabel": "Einde (sec.)",
     "selectionHint": "Geselecteerd: {selected} sec. van {total} sec.",
     "reset": "Terugzetten",
-    "preview": "▶ Voorluisteren",
+    "preview": "Voorluisteren",
     "stopPreview": "⏹ Stop",
-    "playOriginal": "▶ Origineel afspelen",
+    "playOriginal": "Origineel afspelen",
     "scrubberLabel": "Afspeelpositie",
     "saved": "Bijsnede opgeslagen."
   },

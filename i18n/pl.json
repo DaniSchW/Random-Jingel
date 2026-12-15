@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "„{title}” wykonawcy {artist} — Jamendo ({license}, wymagane podanie autora)"
   },
   "trim": {
-    "editButton": "✂️ Przytnij…",
+    "editButton": "Przytnij…",
     "title": "Przytnij jingiel",
     "loading": "Wczytywanie przebiegu fali…",
     "startLabel": "Początek (sek.)",
     "endLabel": "Koniec (sek.)",
     "selectionHint": "Zaznaczono: {selected} sek. z {total} sek.",
     "reset": "Resetuj",
-    "preview": "▶ Odsłuch",
+    "preview": "Odsłuch",
     "stopPreview": "⏹ Stop",
-    "playOriginal": "▶ Odtwórz oryginał",
+    "playOriginal": "Odtwórz oryginał",
     "scrubberLabel": "Pozycja odtwarzania",
     "saved": "Przycięcie zapisane."
   },

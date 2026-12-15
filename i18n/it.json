@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "\"{title}\" di {artist} — Jamendo ({license}, attribuzione obbligatoria)"
   },
   "trim": {
-    "editButton": "✂️ Taglia…",
+    "editButton": "Taglia…",
     "title": "Taglia jingle",
     "loading": "Caricamento della forma d'onda…",
     "startLabel": "Inizio (sec.)",
     "endLabel": "Fine (sec.)",
     "selectionHint": "Selezionato: {selected} sec. su {total} sec.",
     "reset": "Ripristina",
-    "preview": "▶ Anteprima",
+    "preview": "Anteprima",
     "stopPreview": "⏹ Stop",
-    "playOriginal": "▶ Riproduci originale",
+    "playOriginal": "Riproduci originale",
     "scrubberLabel": "Posizione di riproduzione",
     "saved": "Taglio salvato."
   },

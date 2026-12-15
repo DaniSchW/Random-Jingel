@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "„{title}“ von {artist} – Jamendo ({license}, Namensnennung erforderlich)"
   },
   "trim": {
-    "editButton": "✂️ Zuschneiden…",
+    "editButton": "Zuschneiden…",
     "title": "Jingle zuschneiden",
     "loading": "Wellenform wird geladen…",
     "startLabel": "Start (Sek.)",
     "endLabel": "Ende (Sek.)",
     "selectionHint": "Ausgewählt: {selected} Sek. von {total} Sek.",
     "reset": "Zurücksetzen",
-    "preview": "▶ Vorhören",
+    "preview": "Vorhören",
     "stopPreview": "⏹ Stopp",
-    "playOriginal": "▶ Original abspielen",
+    "playOriginal": "Original abspielen",
     "scrubberLabel": "Wiedergabeposition",
     "saved": "Zuschnitt gespeichert."
   },

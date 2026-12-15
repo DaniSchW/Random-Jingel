@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "« {title} » par {artist} — Jamendo ({license}, attribution obligatoire)"
   },
   "trim": {
-    "editButton": "✂️ Découper…",
+    "editButton": "Découper…",
     "title": "Découper le jingle",
     "loading": "Chargement de la forme d'onde…",
     "startLabel": "Début (sec.)",
     "endLabel": "Fin (sec.)",
     "selectionHint": "Sélection : {selected} s sur {total} s",
     "reset": "Réinitialiser",
-    "preview": "▶ Écouter",
+    "preview": "Écouter",
     "stopPreview": "⏹ Arrêter",
-    "playOriginal": "▶ Lire l'original",
+    "playOriginal": "Lire l'original",
     "scrubberLabel": "Position de lecture",
     "saved": "Découpe enregistrée."
   },

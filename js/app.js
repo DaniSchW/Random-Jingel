@@ -261,7 +261,7 @@
     nameBtn.type = 'button';
     nameBtn.className = 'category-name-btn';
     nameBtn.title = RJI18n.t('category.editTitle');
-    nameBtn.innerHTML = `<span>${escapeHtml(cat.name)}</span><span class="edit-hint" aria-hidden="true">✎</span>`;
+    nameBtn.innerHTML = `<span>${escapeHtml(cat.name)}</span><span class="edit-hint" aria-hidden="true">${RJIcons.svg('pencil')}</span>`;
     nameBtn.addEventListener('click', () => openCategoryDialog(cat));
 
     const count = document.createElement('span');
@@ -284,10 +284,10 @@
     randomBtn.type = 'button';
     randomBtn.className = 'random-btn';
     if (isSequential) {
-      randomBtn.innerHTML = `<span class="random-icon" aria-hidden="true">⏭️</span><span>${escapeHtml(RJI18n.t('random.nextLabel'))}</span>`;
+      randomBtn.innerHTML = `<span class="random-icon" aria-hidden="true">${RJIcons.svg('skipForward')}</span><span>${escapeHtml(RJI18n.t('random.nextLabel'))}</span>`;
       randomBtn.addEventListener('click', () => playSequential(cat));
     } else {
-      randomBtn.innerHTML = `<span class="random-icon" aria-hidden="true">🔀</span><span>${escapeHtml(RJI18n.t('random.label'))}</span>`;
+      randomBtn.innerHTML = `<span class="random-icon" aria-hidden="true">${RJIcons.svg('shuffle')}</span><span>${escapeHtml(RJI18n.t('random.label'))}</span>`;
       randomBtn.addEventListener('click', () => playRandom(cat));
     }
     applyColorVars(randomBtn, cat.color);
@@ -371,7 +371,7 @@
     editBtn.type = 'button';
     editBtn.className = 'jingle-edit-btn';
     editBtn.title = RJI18n.t('jingle.editTitle');
-    editBtn.textContent = '✎';
+    editBtn.innerHTML = RJIcons.svg('pencil');
     editBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       openJingleDialog(jingle);
@@ -382,7 +382,7 @@
     dragHandle.className = 'jingle-drag-handle';
     dragHandle.title = RJI18n.t('jingle.dragHandleTitle');
     dragHandle.setAttribute('aria-label', RJI18n.t('jingle.dragHandleTitle'));
-    dragHandle.textContent = '⠿';
+    dragHandle.innerHTML = RJIcons.svg('grip');
 
     item.append(btn, editBtn, dragHandle);
     jingleButtonEls.set(jingle.id, { btn, timeSpan, progressEl });

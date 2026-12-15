@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "„{title}“ od {artist} — Jamendo ({license}, vyžadováno uvedení autora)"
   },
   "trim": {
-    "editButton": "✂️ Oříznout…",
+    "editButton": "Oříznout…",
     "title": "Oříznout jingle",
     "loading": "Načítání zvukové vlny…",
     "startLabel": "Začátek (s)",
     "endLabel": "Konec (s)",
     "selectionHint": "Vybráno: {selected} s z {total} s",
     "reset": "Obnovit",
-    "preview": "▶ Přehrát ukázku",
+    "preview": "Přehrát ukázku",
     "stopPreview": "⏹ Zastavit",
-    "playOriginal": "▶ Přehrát originál",
+    "playOriginal": "Přehrát originál",
     "scrubberLabel": "Pozice přehrávání",
     "saved": "Oříznutí uloženo."
   },

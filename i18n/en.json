@@ -111,16 +111,16 @@
     "sourceNoteJamendoWithArtist": "\"{title}\" by {artist} — Jamendo ({license}, attribution required)"
   },
   "trim": {
-    "editButton": "✂️ Trim…",
+    "editButton": "Trim…",
     "title": "Trim jingle",
     "loading": "Loading waveform…",
     "startLabel": "Start (sec.)",
     "endLabel": "End (sec.)",
     "selectionHint": "Selected: {selected} sec. of {total} sec.",
     "reset": "Reset",
-    "preview": "▶ Preview",
+    "preview": "Preview",
     "stopPreview": "⏹ Stop",
-    "playOriginal": "▶ Play original",
+    "playOriginal": "Play original",
     "scrubberLabel": "Playback position",
     "saved": "Trim saved."
   },
