@@ -431,7 +431,7 @@ const RJSync = (() => {
 
   async function signInWithEmail(email) {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    await apiPostJson('/auth/request-link.php', { email });
+    await apiPostJson('/auth/request-link.php', { email, return_path: window.location.pathname });
   }
 
   async function signOut() {

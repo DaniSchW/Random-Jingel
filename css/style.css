@@ -390,6 +390,19 @@ button {
   display: none;
 }
 
+.admin-login,
+.admin-no-access {
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-login.hidden,
+.admin-no-access.hidden {
+  display: none;
+}
+
 .admin-content.hidden { display: none; }
 
 .admin-stats {

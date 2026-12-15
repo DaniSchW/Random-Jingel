@@ -147,18 +147,41 @@
     </section>
   </div>
 
-  <!-- Admin dashboard (Phase 4): reachable via #/admin, only ever populated
-       for an authenticated admin. The frontend hides #adminBtn and shows
-       adminDenied for everyone else, but that's a UX nicety — the real
-       gate is server-side (server/api/admin/stats.php re-checks the role
-       itself via rj_require_admin()). -->
+  <!-- Verwaltung: reachable directly at /platform (and the legacy #/admin
+       hash, redirected to /platform - see applyRoute() in app.js), not
+       just via #adminBtn in the header, which stays hidden for anyone not
+       already recognized as admin. That used to make /platform
+       unreachable until you were already logged in through the normal
+       account dialog - this view is now self-sufficient: it shows its own
+       login form when signed out, and a clear "wrong account" state when
+       signed in as a non-admin, instead of a single generic denied
+       message. The real gate is still server-side regardless
+       (server/api/admin/*.php re-check the role themselves via
+       rj_require_admin()/rj_require_superadmin()) - every state here is a
+       UX nicety, never the actual security boundary. -->
   <div id="adminView" class="admin-view hidden">
     <div class="admin-view-header">
       <h2 data-i18n="admin.dashboardTitle">Verwaltung</h2>
       <button id="adminBackBtn" type="button" class="btn btn-ghost" data-i18n="admin.back">Zurück</button>
     </div>
     <p id="adminLoading" class="admin-loading hidden" data-i18n="admin.loading">Lädt…</p>
-    <p id="adminDenied" class="admin-denied hidden" data-i18n="admin.accessDenied">Kein Zugriff. Dieser Bereich ist nur für Admins.</p>
+
+    <form id="adminLoginForm" class="admin-login hidden">
+      <p class="field-hint" data-i18n="admin.loginHint">Melde dich mit deiner E-Mail-Adresse an, um auf die Verwaltung zuzugreifen.</p>
+      <label class="field">
+        <span data-i18n="account.emailLabel">E-Mail-Adresse</span>
+        <input id="adminLoginEmail" type="email" required placeholder="du@example.com" autocomplete="email" data-i18n-placeholder="account.emailPlaceholder">
+      </label>
+      <p id="adminLoginMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+      <button type="submit" id="adminLoginSendBtn" class="btn btn-primary" data-i18n="account.sendMagicLink">Magic Link senden</button>
+    </form>
+
+    <div id="adminNoAccess" class="admin-no-access hidden">
+      <p class="field-hint" id="adminNoAccessMessage"></p>
+      <button type="button" id="adminSwitchAccountBtn" class="btn btn-ghost" data-i18n="admin.switchAccount">Konto wechseln</button>
+    </div>
+
+    <p id="adminDenied" class="admin-denied hidden" data-i18n="admin.loadFailed">Admin-Daten konnten nicht geladen werden.</p>
     <div id="adminContent" class="admin-content hidden">
       <nav id="adminTabs" class="admin-tabs" role="tablist" data-i18n-aria-label="admin.navAriaLabel" aria-label="Verwaltung">
         <button type="button" class="admin-tab" data-admin-tab="users" role="tab" data-i18n="admin.tabUsers">Nutzer</button>

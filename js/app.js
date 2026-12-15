@@ -110,6 +110,13 @@
   const adminView = document.getElementById('adminView');
   const adminBackBtn = document.getElementById('adminBackBtn');
   const adminLoading = document.getElementById('adminLoading');
+  const adminLoginForm = document.getElementById('adminLoginForm');
+  const adminLoginEmail = document.getElementById('adminLoginEmail');
+  const adminLoginMessage = document.getElementById('adminLoginMessage');
+  const adminLoginSendBtn = document.getElementById('adminLoginSendBtn');
+  const adminNoAccess = document.getElementById('adminNoAccess');
+  const adminNoAccessMessage = document.getElementById('adminNoAccessMessage');
+  const adminSwitchAccountBtn = document.getElementById('adminSwitchAccountBtn');
   const adminDenied = document.getElementById('adminDenied');
   const adminContent = document.getElementById('adminContent');
   const adminStatTotal = document.getElementById('adminStatTotal');
@@ -139,7 +146,13 @@
 
   // ---- Utilities ----
   let toastTimer = null;
-  let lastAdminGate = null;
+  let lastAdminAuthKey = null;
+  // The /platform route path. Declared this early (rather than down by
+  // isAdminRouteActive()) because RJSync.onStatusChange's callback below
+  // fires synchronously on registration and already calls
+  // isAdminRouteActive() - a const declared later would still be in its
+  // temporal dead zone at that point and throw.
+  const ADMIN_PATH = '/platform';
   function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.remove('hidden');
@@ -1267,8 +1280,13 @@
 
     const adminGate = status.authenticated && status.isAdmin;
     adminBtn.classList.toggle('hidden', !adminGate);
-    if (isAdminRouteActive() && adminGate !== lastAdminGate) applyRoute();
-    lastAdminGate = adminGate;
+    // Re-render the /platform view whenever who's signed in actually
+    // changes (not on every status tick, e.g. a sync poll) - covers
+    // signing in via the login form right there, losing access, and
+    // switching accounts, all without a manual reload.
+    const authKey = `${status.authenticated}|${status.isAdmin}|${status.email}`;
+    if (isAdminRouteActive() && authKey !== lastAdminAuthKey) applyRoute();
+    lastAdminAuthKey = authKey;
   });
 
   RJSync.onRemoteChange(() => {
@@ -1276,15 +1294,28 @@
   });
 
   // ---- Admin dashboard / Verwaltung ----
-  // #/admin is a real, deep-linkable route, but the button/route being
-  // hidden client-side is only a UX nicety. The actual gate is server-side:
+  // Reachable at the real, bookmarkable path /platform (not just the
+  // hidden header icon) - the legacy #/admin hash route still works too,
+  // normalized to /platform on arrival so old links/bookmarks keep
+  // working. Either way, the button/route being hidden or shown
+  // client-side is only a UX nicety. The actual gate is server-side:
   // every server/api/admin/*.php endpoint re-checks the caller's role
   // itself (rj_require_admin()/rj_require_superadmin()), so a non-admin who
   // navigates here directly always just gets the "no access" message,
   // never real data, and a plain admin can never reach superadmin-only
   // actions even by calling the endpoints directly.
   function isAdminRouteActive() {
-    return window.location.hash === '#/admin';
+    return window.location.pathname.replace(/\/+$/, '') === ADMIN_PATH || window.location.hash === '#/admin';
+  }
+
+  function navigateToAdmin() {
+    window.history.pushState(null, '', ADMIN_PATH);
+    applyRoute();
+  }
+
+  function navigateFromAdmin() {
+    window.history.pushState(null, '', '/');
+    applyRoute();
   }
 
   function formatAdminDate(iso) {
@@ -1458,16 +1489,34 @@
   }
 
   async function enterAdminRoute() {
+    // Legacy bookmarks/links used the #/admin hash - normalize those to the
+    // real /platform path so the URL bar always reflects the real route.
+    if (window.location.hash === '#/admin') {
+      window.history.replaceState(null, '', ADMIN_PATH);
+    }
+
     appViewEl.classList.add('hidden');
     consentBanner.classList.add('hidden');
     adminView.classList.remove('hidden');
     adminContent.classList.add('hidden');
+    adminLoginForm.classList.add('hidden');
+    adminNoAccess.classList.add('hidden');
     adminDenied.classList.add('hidden');
 
     const status = RJSync.getStatus();
-    if (!status.authenticated || !status.isAdmin) {
+
+    if (!status.authenticated) {
       adminLoading.classList.add('hidden');
-      adminDenied.classList.remove('hidden');
+      adminLoginMessage.classList.add('hidden');
+      adminLoginSendBtn.disabled = false;
+      adminLoginForm.classList.remove('hidden');
+      return;
+    }
+
+    if (!status.isAdmin) {
+      adminLoading.classList.add('hidden');
+      adminNoAccessMessage.textContent = RJI18n.t('admin.noAccess', { email: status.email || '' });
+      adminNoAccess.classList.remove('hidden');
       return;
     }
 
@@ -1497,9 +1546,33 @@
     else exitAdminRoute();
   }
 
-  adminBtn.addEventListener('click', () => { window.location.hash = '#/admin'; });
-  adminBackBtn.addEventListener('click', () => { window.location.hash = ''; });
+  adminBtn.addEventListener('click', () => navigateToAdmin());
+  adminBackBtn.addEventListener('click', () => navigateFromAdmin());
   window.addEventListener('hashchange', applyRoute);
+  window.addEventListener('popstate', applyRoute);
+
+  adminLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = adminLoginEmail.value.trim();
+    if (!email) return;
+    adminLoginSendBtn.disabled = true;
+    adminLoginMessage.textContent = RJI18n.t('account.sendingLink');
+    adminLoginMessage.classList.remove('hidden');
+    try {
+      await RJSync.signInWithEmail(email);
+      adminLoginMessage.textContent = RJI18n.t('account.linkSent', { email });
+    } catch (err) {
+      console.error(err);
+      adminLoginMessage.textContent = RJI18n.t('account.sendFailed', { error: err.message || err });
+    } finally {
+      adminLoginSendBtn.disabled = false;
+    }
+  });
+
+  adminSwitchAccountBtn.addEventListener('click', async () => {
+    await RJSync.signOut();
+    applyRoute();
+  });
 
   // ---- Settings (language + ad-cookie consent) ----
   settingsBtn.addEventListener('click', () => {

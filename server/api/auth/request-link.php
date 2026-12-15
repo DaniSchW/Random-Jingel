@@ -32,7 +32,17 @@ $db->prepare(
   'INSERT INTO auth_tokens (token_hash, email, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE))'
 )->execute([$tokenHash, strtolower($email), $ttlMinutes]);
 
-$link = rtrim($cfg['APP_BASE_URL'], '/') . '/?token=' . urlencode($token);
+// The caller provides where it wants the magic link to land (e.g. /platform
+// instead of the default /), but since this endpoint is unauthenticated and
+// accepts any email address, an unchecked path here would make the outgoing
+// email an open redirect. Only known, same-app routes are allowed.
+$allowedReturnPaths = ['/', '/platform'];
+$returnPath = (string)($body['return_path'] ?? '/');
+if (!in_array($returnPath, $allowedReturnPaths, true)) {
+  $returnPath = '/';
+}
+
+$link = rtrim($cfg['APP_BASE_URL'], '/') . $returnPath . '?token=' . urlencode($token);
 $mailSent = rj_send_magic_link_email($email, $link);
 
 $response = ['ok' => true];
