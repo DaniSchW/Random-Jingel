@@ -234,6 +234,7 @@
     "checks": {
       "db_connection": "Databaseverbinding",
       "schema": "Databaseschema",
+      "migrations": "Database-migraties",
       "uploads_dir_writable": "Uploadmap beschrijfbaar",
       "mail_function_available": "E-mailverzending beschikbaar",
       "disk_free": "Vrije schijfruimte",

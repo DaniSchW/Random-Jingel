@@ -5,6 +5,16 @@
 -- or `mysql -u <dbname> -p <dbname> < server/schema.sql`). Safe to re-run:
 -- every statement uses IF NOT EXISTS / idempotent guards.
 --
+-- This file is the full, current, human-readable schema - useful for a
+-- fresh install. An already-deployed database instead gets incremental
+-- changes automatically via server/cron/migrate.php, which runs the
+-- numbered files in server/migrations/ in order (that directory's
+-- 0001_baseline.sql is this file's content as it was before migrations/
+-- existed). Whenever a new server/migrations/NNNN_*.sql file is added, the
+-- same change must be folded into this file too, so the two stay in sync
+-- and a fresh install never ends up missing something an upgrade would
+-- have applied.
+--
 -- Design notes (mirrors supabase/schema.sql where the concepts carry over):
 -- - Ids are client-generated UUIDs (CHAR(36)) so the same id is used in
 --   IndexedDB and here, keeping sync a simple upsert-by-id.

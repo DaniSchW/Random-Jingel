@@ -234,6 +234,7 @@
     "checks": {
       "db_connection": "Připojení k databázi",
       "schema": "Schéma databáze",
+      "migrations": "Databázové migrace",
       "uploads_dir_writable": "Složka pro nahrávání zapisovatelná",
       "mail_function_available": "Odesílání e-mailů dostupné",
       "disk_free": "Volné místo na disku",

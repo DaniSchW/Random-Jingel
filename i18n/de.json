@@ -234,6 +234,7 @@
     "checks": {
       "db_connection": "Datenbankverbindung",
       "schema": "Datenbankschema",
+      "migrations": "Datenbank-Migrationen",
       "uploads_dir_writable": "Upload-Ordner beschreibbar",
       "mail_function_available": "E-Mail-Versand verfügbar",
       "disk_free": "Freier Speicherplatz",

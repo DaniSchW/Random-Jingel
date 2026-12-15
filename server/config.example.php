@@ -33,4 +33,11 @@ return [
   // production - it exists purely so the login flow can be tested end to
   // end (including by automated tests) without a working mail transport.
   'DEBUG_EXPOSE_TOKEN' => false,
+
+  // Secret for server/cron/migrate.php - generate your own with e.g.
+  // `php -r "echo bin2hex(random_bytes(32));"` and set up All-Inkl's KAS
+  // cron to call https://.../server/cron/migrate.php?token=<this value>
+  // every few hours. Leaving this as 'change-me' (or empty) keeps that
+  // endpoint refusing every request, since anyone can reach its URL.
+  'CRON_TOKEN' => 'change-me',
 ];

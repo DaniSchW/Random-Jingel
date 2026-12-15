@@ -234,6 +234,7 @@
     "checks": {
       "db_connection": "Databaseforbindelse",
       "schema": "Databaseskema",
+      "migrations": "Database-migreringer",
       "uploads_dir_writable": "Upload-mappe skrivbar",
       "mail_function_available": "E-mailafsendelse tilgængelig",
       "disk_free": "Ledig diskplads",

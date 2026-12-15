@@ -234,6 +234,7 @@
     "checks": {
       "db_connection": "Connessione al database",
       "schema": "Schema del database",
+      "migrations": "Migrazioni del database",
       "uploads_dir_writable": "Cartella di caricamento scrivibile",
       "mail_function_available": "Invio e-mail disponibile",
       "disk_free": "Spazio libero su disco",

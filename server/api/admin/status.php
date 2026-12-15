@@ -9,6 +9,7 @@
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
 require_once __DIR__ . '/../../lib/auth.php';
+require_once __DIR__ . '/../../lib/migrate.php';
 
 rj_require_method('GET');
 rj_require_admin();
@@ -66,6 +67,12 @@ $result['checks']['schema'] = $missing
 $uploadsDir = __DIR__ . '/../../uploads';
 $uploadsWritable = is_writable($uploadsDir);
 $result['checks']['uploads_dir_writable'] = ['ok' => $uploadsWritable, 'detail' => $uploadsWritable ? null : "{$uploadsDir} ist nicht beschreibbar"];
+
+$pendingMigrations = rj_pending_migrations($db);
+$result['checks']['migrations'] = [
+  'ok' => count($pendingMigrations) === 0,
+  'detail' => count($pendingMigrations) === 0 ? null : implode(', ', $pendingMigrations),
+];
 
 $mailAvailable = function_exists('mail');
 $result['checks']['mail_function_available'] = ['ok' => $mailAvailable, 'detail' => $mailAvailable ? null : 'mail() ist nicht verfügbar'];
