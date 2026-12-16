@@ -187,6 +187,7 @@
     <div id="adminContent" class="admin-content hidden">
       <nav id="adminTabs" class="admin-tabs" role="tablist" data-i18n-aria-label="admin.navAriaLabel" aria-label="Verwaltung">
         <button type="button" class="admin-tab" data-admin-tab="users" role="tab" data-i18n="admin.tabUsers">Nutzer</button>
+        <button type="button" class="admin-tab" data-admin-tab="usage" role="tab" data-i18n="admin.tabUsage">Nutzung</button>
         <button type="button" class="admin-tab" data-admin-tab="status" role="tab" data-i18n="admin.tabStatus">Status</button>
       </nav>
 
@@ -219,6 +220,32 @@
               </tr>
             </thead>
             <tbody id="adminUserRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="adminPanelUsage" class="admin-panel hidden" role="tabpanel">
+        <p class="field-hint" data-i18n="admin.usageHint">Anonyme, cookiefreie Nutzungsstatistik: Besuche und durchschnittliche Nutzungsdauer der letzten 30 Tage. Es werden keine IP-Adressen oder sonstige personenbezogenen Daten erfasst.</p>
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span id="adminUsageTotalVisits" class="admin-stat-value">0</span>
+            <span class="admin-stat-label" data-i18n="admin.usageTotalVisits">Besuche (30 Tage)</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminUsageAvgDuration" class="admin-stat-value">–</span>
+            <span class="admin-stat-label" data-i18n="admin.usageAvgDuration">Ø Nutzungsdauer</span>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.usageColDate">Datum</th>
+                <th data-i18n="admin.usageColVisits">Besuche</th>
+                <th data-i18n="admin.usageColDuration">Ø Dauer</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsageRows"></tbody>
           </table>
         </div>
       </section>
@@ -619,6 +646,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/consent.js"></script>
 <script src="js/ads.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/export.js"></script>

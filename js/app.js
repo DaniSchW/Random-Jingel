@@ -126,7 +126,11 @@
   const adminUserRows = document.getElementById('adminUserRows');
   const adminTabs = document.getElementById('adminTabs');
   const adminPanelUsers = document.getElementById('adminPanelUsers');
+  const adminPanelUsage = document.getElementById('adminPanelUsage');
   const adminPanelStatus = document.getElementById('adminPanelStatus');
+  const adminUsageTotalVisits = document.getElementById('adminUsageTotalVisits');
+  const adminUsageAvgDuration = document.getElementById('adminUsageAvgDuration');
+  const adminUsageRows = document.getElementById('adminUsageRows');
   const adminStatusUsers = document.getElementById('adminStatusUsers');
   const adminStatusJingles = document.getElementById('adminStatusJingles');
   const adminStatusStorage = document.getElementById('adminStatusStorage');
@@ -1337,6 +1341,7 @@
   }
 
   let adminStatusLoaded = false;
+  let adminUsageLoaded = false;
 
   function setAdminTab(tab) {
     for (const btn of adminTabs.querySelectorAll('.admin-tab')) {
@@ -1344,7 +1349,9 @@
       btn.setAttribute('aria-selected', String(btn.dataset.adminTab === tab));
     }
     adminPanelUsers.classList.toggle('hidden', tab !== 'users');
+    adminPanelUsage.classList.toggle('hidden', tab !== 'usage');
     adminPanelStatus.classList.toggle('hidden', tab !== 'status');
+    if (tab === 'usage' && !adminUsageLoaded) loadAdminUsage();
     if (tab === 'status' && !adminStatusLoaded) loadAdminStatus();
   }
 
@@ -1485,6 +1492,35 @@
       adminStatusLoaded = true;
     } catch (err) {
       console.error('Admin: Status laden fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    }
+  }
+
+  function renderAdminUsage(data) {
+    adminUsageTotalVisits.textContent = String(data.totals.visits);
+    adminUsageAvgDuration.textContent = data.totals.visits > 0 ? formatTime(data.totals.avg_duration_seconds) : '–';
+
+    adminUsageRows.innerHTML = '';
+    for (const row of data.days) {
+      const tr = document.createElement('tr');
+      const dateTd = document.createElement('td');
+      dateTd.textContent = formatAdminDate(row.date);
+      const visitsTd = document.createElement('td');
+      visitsTd.textContent = String(row.visits);
+      const durationTd = document.createElement('td');
+      durationTd.textContent = formatTime(row.avg_duration_seconds);
+      tr.append(dateTd, visitsTd, durationTd);
+      adminUsageRows.appendChild(tr);
+    }
+  }
+
+  async function loadAdminUsage() {
+    try {
+      const data = await RJSync.adminStatsOverview();
+      renderAdminUsage(data);
+      adminUsageLoaded = true;
+    } catch (err) {
+      console.error('Admin: Nutzungsstatistik laden fehlgeschlagen', err);
       showToast(RJI18n.t('admin.actionFailedToast'));
     }
   }
