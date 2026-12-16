@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Nächster"
   },
+  "grid": {
+    "readyHint": "Bereit zum Start"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Master-Lautstärke",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Wird lokal gespeichert und, sobald angemeldet, geräteübergreifend synchronisiert.",
+    "viewModeLabel": "Ansicht",
+    "viewModeScroll": "Horizontal-Scroll",
+    "viewModeGrid": "Raster (Cart-Wall)",
+    "viewModeHint": "Raster zeigt alle Jingles einer Kategorie als nummeriertes Grid – praktisch am PC mit Maus.",
     "dataLabel": "Daten",
     "exportButton": "Alle Daten exportieren",
     "importButton": "Daten importieren",

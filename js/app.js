@@ -10,9 +10,30 @@
     hotkeyMap: new Map(), // hotkey string -> jingle
   };
 
-  const jingleButtonEls = new Map(); // jingleId -> { btn, timeSpan, progressEl }
+  const jingleButtonEls = new Map(); // jingleId -> { btn, timeSpan, progressEl, hintEl? }
   const randomButtonEls = new Map(); // categoryId -> button element
   const sequenceProgressEls = new Map(); // categoryId -> "Jingle x von y" span (sequential mode only)
+
+  // ---- View mode (Settings -> Ansicht) ----
+  // Pure display preference, not synced across devices (unlike language):
+  // stored client-side only, same as the admin session token.
+  const VIEW_MODE_STORAGE_KEY = 'rj_view_mode';
+  const GRID_CATEGORY_STORAGE_KEY = 'rj_grid_category';
+
+  function getViewMode() {
+    try {
+      return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'grid' ? 'grid' : 'scroll';
+    } catch (err) {
+      return 'scroll';
+    }
+  }
+
+  function setViewMode(mode) {
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode === 'grid' ? 'grid' : 'scroll');
+    } catch (err) { /* private browsing etc. - just won't persist across reloads */ }
+    render();
+  }
 
   // ---- DOM refs ----
   const categoryListEl = document.getElementById('categoryList');
@@ -76,6 +97,7 @@
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsDialog = document.getElementById('settingsDialog');
   const languageSelect = document.getElementById('languageSelect');
+  const viewModeSelect = document.getElementById('viewModeSelect');
   const adConsentSelect = document.getElementById('adConsentSelect');
   const openTrashBtn = document.getElementById('openTrashBtn');
   const footerSupportBtn = document.getElementById('footerSupportBtn');
@@ -243,18 +265,18 @@
     }
     emptyStateEl.classList.add('hidden');
 
-    for (const cat of state.categories) {
-      categoryListEl.appendChild(renderCategoryRow(cat));
+    if (getViewMode() === 'grid') {
+      renderGridView();
+    } else {
+      for (const cat of state.categories) {
+        categoryListEl.appendChild(renderCategoryRow(cat));
+      }
     }
   }
 
-  function renderCategoryRow(cat) {
-    const jingles = state.jinglesByCategory.get(cat.id) || [];
-
-    const row = document.createElement('section');
-    row.className = 'category-row';
-    row.dataset.categoryId = String(cat.id);
-
+  // Shared between the scroll and grid views: category name/edit button,
+  // jingle count and (while in sequential mode) the "Jingle x von y" readout.
+  function buildCategoryHeading(cat, jingles) {
     const heading = document.createElement('div');
     heading.className = 'category-heading';
 
@@ -281,10 +303,12 @@
     updateSequenceProgressDisplay(cat.id, cat.sequentialIndex ?? 0, jingles.length);
 
     heading.append(dot, nameBtn, count, sequenceProgress);
+    return heading;
+  }
 
-    const body = document.createElement('div');
-    body.className = 'category-body';
-
+  // Shared between the scroll and grid views: the Random/Next button.
+  function buildRandomButton(cat, jingles) {
+    const isSequential = cat.playbackMode === 'sequential';
     const randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.className = 'random-btn';
@@ -300,6 +324,22 @@
     // a toast after the tap (see .random-btn:disabled in css/style.css).
     randomBtn.disabled = jingles.length === 0;
     randomButtonEls.set(cat.id, randomBtn);
+    return randomBtn;
+  }
+
+  function renderCategoryRow(cat) {
+    const jingles = state.jinglesByCategory.get(cat.id) || [];
+
+    const row = document.createElement('section');
+    row.className = 'category-row';
+    row.dataset.categoryId = String(cat.id);
+
+    const heading = buildCategoryHeading(cat, jingles);
+
+    const body = document.createElement('div');
+    body.className = 'category-body';
+
+    const randomBtn = buildRandomButton(cat, jingles);
 
     const scroll = document.createElement('div');
     scroll.className = 'jingle-scroll';
@@ -322,6 +362,138 @@
     body.append(randomBtn, scroll);
     row.append(heading, body);
     return row;
+  }
+
+  // ---- Grid / cart-wall view (alternative to the default horizontal
+  // scroll): one category visible at a time, picked via tabs, its jingles
+  // laid out as a numbered grid instead of a scroll strip -- closer to a
+  // classic radio cart wall, handy on a PC with a mouse. ----
+  function renderGridView() {
+    let activeId = null;
+    try { activeId = localStorage.getItem(GRID_CATEGORY_STORAGE_KEY); } catch (err) { /* ignore */ }
+    if (!state.categories.some((c) => String(c.id) === activeId)) {
+      activeId = String(state.categories[0].id);
+    }
+    const activeCat = state.categories.find((c) => String(c.id) === activeId);
+
+    const tabs = document.createElement('nav');
+    tabs.className = 'grid-tabs';
+    tabs.setAttribute('role', 'tablist');
+    for (const cat of state.categories) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'grid-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(cat.id) === activeId);
+      if (String(cat.id) === activeId) tab.classList.add('is-active');
+
+      const dot = document.createElement('span');
+      dot.className = 'grid-tab-dot';
+      dot.style.background = cat.color;
+
+      const label = document.createElement('span');
+      label.textContent = cat.name;
+
+      tab.append(dot, label);
+      tab.addEventListener('click', () => {
+        try { localStorage.setItem(GRID_CATEGORY_STORAGE_KEY, String(cat.id)); } catch (err) { /* ignore */ }
+        render();
+      });
+      tabs.appendChild(tab);
+    }
+    categoryListEl.appendChild(tabs);
+
+    if (activeCat) {
+      categoryListEl.appendChild(renderGridPanel(activeCat));
+    }
+  }
+
+  function renderGridPanel(cat) {
+    const jingles = state.jinglesByCategory.get(cat.id) || [];
+
+    const panel = document.createElement('section');
+    panel.className = 'grid-panel';
+    panel.dataset.categoryId = String(cat.id);
+
+    const headRow = document.createElement('div');
+    headRow.className = 'grid-panel-head';
+    headRow.append(buildCategoryHeading(cat, jingles), buildRandomButton(cat, jingles));
+
+    const grid = document.createElement('div');
+    grid.className = 'jingle-grid';
+    grid.dataset.i18nEmpty = RJI18n.t('empty.noJingles');
+
+    jingles.forEach((jingle, index) => {
+      grid.appendChild(renderGridJingleItem(jingle, index));
+    });
+
+    const addTile = document.createElement('button');
+    addTile.type = 'button';
+    addTile.className = 'grid-add-tile';
+    addTile.title = RJI18n.t('jingle.addToCategoryTitle');
+    addTile.textContent = '+';
+    addTile.addEventListener('click', () => openJingleDialog(null, cat.id));
+    grid.appendChild(addTile);
+
+    panel.append(headRow, grid);
+    return panel;
+  }
+
+  function renderGridJingleItem(jingle, index) {
+    const item = document.createElement('div');
+    item.className = 'grid-jingle-item';
+    item.dataset.jingleId = String(jingle.id);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'grid-jingle-btn';
+
+    const topRow = document.createElement('span');
+    topRow.className = 'grid-jingle-top-row';
+
+    const numberSpan = document.createElement('span');
+    numberSpan.className = 'grid-jingle-number';
+    numberSpan.textContent = String(index + 1).padStart(2, '0');
+    topRow.appendChild(numberSpan);
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'grid-jingle-name';
+    nameSpan.textContent = jingle.name;
+
+    const hintSpan = document.createElement('span');
+    hintSpan.className = 'grid-jingle-hint';
+    hintSpan.textContent = RJI18n.t('grid.readyHint');
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'grid-jingle-time hidden';
+
+    const progressEl = document.createElement('span');
+    progressEl.className = 'grid-jingle-progress';
+    progressEl.setAttribute('aria-hidden', 'true');
+
+    if (jingle.hotkey) {
+      const hotkeyBadge = document.createElement('span');
+      hotkeyBadge.className = 'grid-jingle-hotkey';
+      hotkeyBadge.textContent = formatHotkeyBadge(jingle.hotkey);
+      topRow.appendChild(hotkeyBadge);
+    }
+    btn.append(topRow, nameSpan, hintSpan, timeSpan, progressEl);
+    applyColorVars(btn, jingle.color || categoryColorOf(jingle.categoryId));
+    btn.addEventListener('click', () => playJingle(jingle, [btn]));
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'grid-jingle-edit-btn';
+    editBtn.title = RJI18n.t('jingle.editTitle');
+    editBtn.innerHTML = RJIcons.svg('pencil');
+    editBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openJingleDialog(jingle);
+    });
+
+    item.append(btn, editBtn);
+    jingleButtonEls.set(jingle.id, { btn, timeSpan, progressEl, hintEl: hintSpan });
+    return item;
   }
 
   // Toggles can-scroll-left/-right (see css/style.css) so the edge fade
@@ -504,6 +676,7 @@
     refs.progressEl.style.width = `${pct}%`;
     refs.timeSpan.textContent = `${formatTime(elapsed)} / ${formatTime(total)}`;
     refs.timeSpan.classList.remove('hidden');
+    if (refs.hintEl) refs.hintEl.classList.add('hidden');
   }
 
   function resetJingleProgress(refs) {
@@ -511,6 +684,7 @@
     refs.progressEl.style.width = '0%';
     refs.timeSpan.textContent = '';
     refs.timeSpan.classList.add('hidden');
+    if (refs.hintEl) refs.hintEl.classList.remove('hidden');
   }
 
   async function playJingle(jingle, extraButtons = []) {
@@ -1611,9 +1785,10 @@
     applyRoute();
   });
 
-  // ---- Settings (language + ad-cookie consent) ----
+  // ---- Settings (language + view mode + ad-cookie consent) ----
   settingsBtn.addEventListener('click', () => {
     languageSelect.value = RJI18n.getLanguage();
+    viewModeSelect.value = getViewMode();
     adConsentSelect.value = RJConsent.getStatus() === 'granted' ? 'granted' : 'denied';
     settingsDialog.showModal();
   });
@@ -1624,6 +1799,10 @@
 
   languageSelect.addEventListener('change', () => {
     RJI18n.setLanguage(languageSelect.value).then(() => RJSync.pushSoon());
+  });
+
+  viewModeSelect.addEventListener('change', () => {
+    setViewMode(viewModeSelect.value);
   });
 
   adConsentSelect.addEventListener('change', () => {

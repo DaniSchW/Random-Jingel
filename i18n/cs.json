@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Další"
   },
+  "grid": {
+    "readyHint": "Připraveno k přehrání"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Hlavní hlasitost",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Ukládá se lokálně a po přihlášení se synchronizuje mezi vašimi zařízeními.",
+    "viewModeLabel": "Zobrazení",
+    "viewModeScroll": "Vodorovné posouvání",
+    "viewModeGrid": "Mřížka (cart wall)",
+    "viewModeHint": "Mřížka zobrazí všechny znělky kategorie jako očíslovanou mřížku – praktické na PC s myší.",
     "dataLabel": "Data",
     "exportButton": "Exportovat všechna data",
     "importButton": "Importovat data",

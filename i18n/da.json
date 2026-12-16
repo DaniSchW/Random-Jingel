@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Næste"
   },
+  "grid": {
+    "readyHint": "Klar til afspilning"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Hovedlydstyrke",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Gemmes lokalt og, når du er logget ind, synkroniseres på tværs af dine enheder.",
+    "viewModeLabel": "Visning",
+    "viewModeScroll": "Vandret rul",
+    "viewModeGrid": "Gitter (cart-wall)",
+    "viewModeHint": "Gitter viser alle jingler i en kategori som et nummereret gitter – praktisk på en pc med mus.",
     "dataLabel": "Data",
     "exportButton": "Eksportér alle data",
     "importButton": "Importér data",

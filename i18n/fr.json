@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Suivant"
   },
+  "grid": {
+    "readyHint": "Être prêt à démarrer"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Volume principal",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Enregistré localement et, une fois connecté, synchronisé entre vos appareils.",
+    "viewModeLabel": "Affichage",
+    "viewModeScroll": "Défilement horizontal",
+    "viewModeGrid": "Grille (mur de carts)",
+    "viewModeHint": "La grille affiche tous les jingles d'une catégorie sous forme de grille numérotée – pratique sur PC avec une souris.",
     "dataLabel": "Données",
     "exportButton": "Exporter toutes les données",
     "importButton": "Importer des données",

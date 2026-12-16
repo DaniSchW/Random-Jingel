@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Successivo"
   },
+  "grid": {
+    "readyHint": "Pronto per la riproduzione"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Volume principale",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Salvato in locale e, una volta effettuato l'accesso, sincronizzato tra i tuoi dispositivi.",
+    "viewModeLabel": "Vista",
+    "viewModeScroll": "Scorrimento orizzontale",
+    "viewModeGrid": "Griglia (cart wall)",
+    "viewModeHint": "La griglia mostra tutti i jingle di una categoria come griglia numerata – comoda su PC con mouse.",
     "dataLabel": "Dati",
     "exportButton": "Esporta tutti i dati",
     "importButton": "Importa dati",

@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Volgende"
   },
+  "grid": {
+    "readyHint": "Klaar om af te spelen"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Hoofdvolume",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Wordt lokaal opgeslagen en, zodra je bent aangemeld, gesynchroniseerd op al je apparaten.",
+    "viewModeLabel": "Weergave",
+    "viewModeScroll": "Horizontaal scrollen",
+    "viewModeGrid": "Raster (cart-wall)",
+    "viewModeHint": "Raster toont alle jingles van een categorie als genummerd rooster – handig op een pc met muis.",
     "dataLabel": "Gegevens",
     "exportButton": "Alle gegevens exporteren",
     "importButton": "Gegevens importeren",

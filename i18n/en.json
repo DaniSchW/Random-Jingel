@@ -34,6 +34,9 @@
     "label": "Random",
     "nextLabel": "Next"
   },
+  "grid": {
+    "readyHint": "Ready to play"
+  },
   "bottomBar": {
     "volumeAriaLabel": "Master volume",
     "stopAll": "Stop All"
@@ -157,6 +160,10 @@
     "languageCzech": "Čeština",
     "languageItalian": "Italiano",
     "languageHint": "Saved locally and, once signed in, synced across your devices.",
+    "viewModeLabel": "View",
+    "viewModeScroll": "Horizontal scroll",
+    "viewModeGrid": "Grid (cart wall)",
+    "viewModeHint": "Grid shows all jingles of a category as a numbered grid – handy on a PC with a mouse.",
     "dataLabel": "Data",
     "exportButton": "Export all data",
     "importButton": "Import data",
