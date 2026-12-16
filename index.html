@@ -66,17 +66,15 @@
       Noch keine Kategorien vorhanden. Tippe oben rechts auf <strong>+</strong>, um deine erste Kategorie anzulegen.
     </p>
     <div id="adArea" class="ad-area">
-      <!-- Shown only once ad-cookie consent is granted (RJConsent) and the
-           device is online — decided in app.js. The iframe's src is only
-           ever set by js/ads.js at that point and is absent from the
-           static HTML, so nothing is requested from a-ads.com
-           speculatively. A-Ads needs no loader script (unlike AdSense) —
-           the iframe itself fetches and renders the ad — so there's no
-           separate "script loaded" step to wait for. See .ad-slot in
-           css/style.css, which deliberately has no decorative placeholder
-           box of its own. -->
-      <div id="adSlotAads" class="ad-slot ad-slot-aads hidden" role="complementary" aria-label="Werbung" data-i18n-aria-label="ads.ariaLabel">
-        <iframe id="aadsFrame" data-aa="2465943" title="Werbung" data-i18n-title="ads.ariaLabel" loading="lazy"></iframe>
+      <!-- A-Ads ad unit 2465943, embedded exactly as provided by A-Ads
+           (div#frame + iframe, inline style, data-aa) with two additions
+           only: the "hidden" class (toggled by app.js) and the iframe's
+           src attribute itself, both left out of the static markup and
+           only ever added once ad-cookie consent is granted (RJConsent)
+           and the device is online. Nothing is requested from a-ads.com
+           speculatively. -->
+      <div id="frame" class="hidden" style="width: 100%;margin: auto;position: relative; z-index: 99998;" role="complementary" aria-label="Werbung" data-i18n-aria-label="ads.ariaLabel">
+        <iframe data-aa='2465943' title="Werbung" data-i18n-title="ads.ariaLabel" style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
       </div>
     </div>
 

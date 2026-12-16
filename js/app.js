@@ -84,8 +84,8 @@
   const trashList = document.getElementById('trashList');
   const trashEmptyHint = document.getElementById('trashEmptyHint');
 
-  const adSlotAads = document.getElementById('adSlotAads');
-  const aadsFrame = document.getElementById('aadsFrame');
+  const adSlotAads = document.getElementById('frame');
+  const aadsFrame = adSlotAads ? adSlotAads.querySelector('iframe') : null;
   const consentBanner = document.getElementById('consentBanner');
   const consentAcceptBtn = document.getElementById('consentAcceptBtn');
   const consentDeclineBtn = document.getElementById('consentDeclineBtn');

@@ -234,26 +234,16 @@ button {
   padding: 0 16px;
 }
 
-/* Ad area: #adSlotAads is only unhidden once consent is granted and the
-   device is online (app.js, driven by RJConsent + navigator.onLine).
-   Deliberately no decorative placeholder box (min-height/border/background)
-   here — an empty/hidden slot has zero visual footprint instead of a
-   leftover empty box. Scrolls with the page — never in the fixed bottom bar
-   or the sticky random-button column. */
+/* Ad area: #frame (the A-Ads unit) is only unhidden once consent is
+   granted and the device is online (app.js, driven by RJConsent +
+   navigator.onLine) — see the "hidden" utility class above. Deliberately
+   no decorative placeholder box (min-height/border/background) added here
+   — a hidden slot has zero visual footprint instead of a leftover empty
+   box. Scrolls with the page — never in the fixed bottom bar or the
+   sticky random-button column. Sizing/layout of #frame and its iframe are
+   A-Ads' own inline style, left untouched on purpose. */
 .ad-area {
   margin: 18px 16px 0;
-}
-
-.ad-slot.hidden { display: none; }
-
-.ad-slot-aads iframe {
-  display: block;
-  width: 70%;
-  height: auto;
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
 }
 
 /* ---------- Guide/help accordion ---------- */
