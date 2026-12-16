@@ -3,4 +3,8 @@
 # build in this repo never includes this file, on purpose, so it can
 # never end up on the wrong host by accident). Upload this file directly
 # to random-jingle.com's webroot as /ads.txt.
-google.com, pub-8453553622026562, DIRECT, f08c47fec0942fa0
+#
+# No entry currently needed: the app now uses A-Ads (aads.com) instead of
+# Google AdSense, which doesn't rely on an ads.txt authorized-sellers
+# record the way Google's ad ecosystem does. Delete this file from the
+# live webroot (or leave it empty like this) now that AdSense is gone.

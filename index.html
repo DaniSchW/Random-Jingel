@@ -67,21 +67,16 @@
     </p>
     <div id="adArea" class="ad-area">
       <!-- Shown only once ad-cookie consent is granted (RJConsent) and the
-           device is online — decided in app.js. The AdSense script itself
-           is injected dynamically by js/ads.js at that point, never loaded
-           upfront, and adsbygoogle.push() (also in app.js) only ever runs
-           after that script has finished loading. in-article/fluid sizes
-           itself to fit here between the category rows, and collapses to
-           nothing (AdSense sets the <ins> to display:none itself) on a
-           no-fill impression — see .ad-slot in css/style.css, which
-           deliberately has no decorative placeholder box of its own. -->
-      <div id="adSlotAdsense" class="ad-slot ad-slot-adsense hidden" role="complementary" aria-label="Werbung" data-i18n-aria-label="ads.ariaLabel">
-        <ins class="adsbygoogle"
-             style="display:block; text-align:center;"
-             data-ad-layout="in-article"
-             data-ad-format="fluid"
-             data-ad-client="ca-pub-8453553622026562"
-             data-ad-slot="9134213973"></ins>
+           device is online — decided in app.js. The iframe's src is only
+           ever set by js/ads.js at that point and is absent from the
+           static HTML, so nothing is requested from a-ads.com
+           speculatively. A-Ads needs no loader script (unlike AdSense) —
+           the iframe itself fetches and renders the ad — so there's no
+           separate "script loaded" step to wait for. See .ad-slot in
+           css/style.css, which deliberately has no decorative placeholder
+           box of its own. -->
+      <div id="adSlotAads" class="ad-slot ad-slot-aads hidden" role="complementary" aria-label="Werbung" data-i18n-aria-label="ads.ariaLabel">
+        <iframe id="aadsFrame" data-aa="2465943" title="Werbung" data-i18n-title="ads.ariaLabel" loading="lazy"></iframe>
       </div>
     </div>
 
@@ -253,12 +248,12 @@
 </main>
 
 <!-- Ad-cookie consent banner: only shown while RJConsent.getStatus() is
-     null (no decision yet). Accept -> AdSense loads and the ad slot shows;
+     null (no decision yet). Accept -> A-Ads loads and the ad slot shows;
      Decline -> no ad slot at all (there's no non-consent-requiring fallback
      provider anymore). Reachable again later via Settings. -->
 <div id="consentBanner" class="consent-banner hidden" role="region" aria-label="Cookie-Einstellungen" data-i18n-aria-label="consent.bannerAriaLabel">
   <p data-i18n="consent.text">
-    Wir würden dir gerne Werbung über Google AdSense zeigen — dafür setzen
+    Wir würden dir gerne Werbung über A-Ads zeigen — dafür setzen
     wir Werbe-Cookies. Lehnst du ab, wird keine Werbung angezeigt.
   </p>
   <!-- Both buttons deliberately share the exact same visual weight (size,
@@ -532,7 +527,7 @@
       <span data-i18n="consent.settingsLabel">Werbe-Cookies</span>
       <select id="adConsentSelect">
         <option value="denied" data-i18n="consent.settingsDenied">Abgelehnt (keine Werbung)</option>
-        <option value="granted" data-i18n="consent.settingsGranted">Akzeptiert (AdSense)</option>
+        <option value="granted" data-i18n="consent.settingsGranted">Akzeptiert (A-Ads)</option>
       </select>
     </label>
 

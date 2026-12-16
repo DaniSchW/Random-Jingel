@@ -84,7 +84,8 @@
   const trashList = document.getElementById('trashList');
   const trashEmptyHint = document.getElementById('trashEmptyHint');
 
-  const adSlotAdsense = document.getElementById('adSlotAdsense');
+  const adSlotAads = document.getElementById('adSlotAads');
+  const aadsFrame = document.getElementById('aadsFrame');
   const consentBanner = document.getElementById('consentBanner');
   const consentAcceptBtn = document.getElementById('consentAcceptBtn');
   const consentDeclineBtn = document.getElementById('consentDeclineBtn');
@@ -1720,25 +1721,16 @@
     updateLegalLinks();
   });
 
-  // ---- Ad area: AdSense only ever loads/shows after explicit consent +
-  // while online — never speculatively. adRequested guards against asking
-  // AdSense to fill the same <ins> more than once (it throws on that).
-  let adRequested = false;
-  async function updateAdArea() {
+  // ---- Ad area: A-Ads only ever loads/shows after explicit consent +
+  // while online — never speculatively. RJAds.requestAd() itself guards
+  // against re-pointing the iframe at the ad src more than once.
+  function updateAdArea() {
     const online = navigator.onLine;
     const consent = RJConsent.getStatus();
     const shouldShowAds = online && consent === 'granted';
-    adSlotAdsense.classList.toggle('hidden', !shouldShowAds);
+    adSlotAads.classList.toggle('hidden', !shouldShowAds);
     if (!shouldShowAds) return;
-    try {
-      await RJAds.load();
-      if (!adRequested) {
-        RJAds.requestAd();
-        adRequested = true;
-      }
-    } catch (err) {
-      console.warn('AdSense konnte nicht geladen werden', err);
-    }
+    RJAds.requestAd(aadsFrame);
   }
 
   function updateConsentBanner() {

@@ -185,11 +185,11 @@
   },
   "consent": {
     "bannerAriaLabel": "Nastavení cookies",
-    "text": "Rádi bychom vám zobrazovali reklamy prostřednictvím Google AdSense — k tomu jsou potřeba reklamní cookies. Pokud odmítnete, žádná reklama se nezobrazí.",
+    "text": "Rádi bychom vám zobrazovali reklamy prostřednictvím A-Ads — k tomu jsou potřeba reklamní cookies. Pokud odmítnete, žádná reklama se nezobrazí.",
     "accept": "Přijmout reklamní cookies",
     "decline": "Odmítnout",
     "settingsLabel": "Reklamní cookies",
-    "settingsGranted": "Přijato (AdSense)",
+    "settingsGranted": "Přijato (A-Ads)",
     "settingsDenied": "Odmítnuto (žádná reklama)"
   },
   "importChoice": {

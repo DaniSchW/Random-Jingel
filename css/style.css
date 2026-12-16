@@ -234,12 +234,10 @@ button {
   padding: 0 16px;
 }
 
-/* Ad area: #adSlotAdsense is only unhidden once consent is granted and the
+/* Ad area: #adSlotAads is only unhidden once consent is granted and the
    device is online (app.js, driven by RJConsent + navigator.onLine).
    Deliberately no decorative placeholder box (min-height/border/background)
-   here — the in-article/fluid <ins> inside sizes itself to its actual ad
-   content and collapses to display:none (AdSense's own doing) on a no-fill
-   impression, so an empty slot has zero visual footprint instead of a
+   here — an empty/hidden slot has zero visual footprint instead of a
    leftover empty box. Scrolls with the page — never in the fixed bottom bar
    or the sticky random-button column. */
 .ad-area {
@@ -247,6 +245,16 @@ button {
 }
 
 .ad-slot.hidden { display: none; }
+
+.ad-slot-aads iframe {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
 
 /* ---------- Guide/help accordion ---------- */
 .help-section {

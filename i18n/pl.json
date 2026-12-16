@@ -185,11 +185,11 @@
   },
   "consent": {
     "bannerAriaLabel": "Ustawienia plików cookie",
-    "text": "Chcielibyśmy wyświetlać Ci reklamy za pośrednictwem Google AdSense — wymaga to plików cookie reklamowych. Jeśli odmówisz, żadne reklamy nie będą wyświetlane.",
+    "text": "Chcielibyśmy wyświetlać Ci reklamy za pośrednictwem A-Ads — wymaga to plików cookie reklamowych. Jeśli odmówisz, żadne reklamy nie będą wyświetlane.",
     "accept": "Akceptuj pliki cookie reklamowe",
     "decline": "Odmów",
     "settingsLabel": "Pliki cookie reklamowe",
-    "settingsGranted": "Zaakceptowano (AdSense)",
+    "settingsGranted": "Zaakceptowano (A-Ads)",
     "settingsDenied": "Odrzucono (brak reklam)"
   },
   "importChoice": {

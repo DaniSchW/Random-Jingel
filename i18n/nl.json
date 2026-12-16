@@ -185,11 +185,11 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookie-instellingen",
-    "text": "We willen je graag advertenties via Google AdSense laten zien — daarvoor zijn advertentiecookies nodig. Als je weigert, wordt er geen advertentie getoond.",
+    "text": "We willen je graag advertenties via A-Ads laten zien — daarvoor zijn advertentiecookies nodig. Als je weigert, wordt er geen advertentie getoond.",
     "accept": "Advertentiecookies accepteren",
     "decline": "Weigeren",
     "settingsLabel": "Advertentiecookies",
-    "settingsGranted": "Geaccepteerd (AdSense)",
+    "settingsGranted": "Geaccepteerd (A-Ads)",
     "settingsDenied": "Geweigerd (geen advertenties)"
   },
   "importChoice": {
