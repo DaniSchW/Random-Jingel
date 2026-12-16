@@ -119,7 +119,11 @@ button {
   text-decoration: none;
 }
 
-.logo-mark { font-size: 1.4rem; }
+.logo-lockup {
+  height: 28px;
+  width: auto;
+  display: block;
+}
 
 .header-actions {
   display: flex;
