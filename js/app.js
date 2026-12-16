@@ -1721,10 +1721,18 @@
     updateLegalLinks();
   });
 
-  // ---- Ad area: A-Ads only ever loads/shows after explicit consent +
-  // while online — never speculatively. RJAds.requestAd() itself guards
-  // against re-pointing the iframe at the ad src more than once.
+  // ---- Ad area ----
+  // Shelved, not removed: the ad-cookie consent banner/gate is paused for
+  // now, and the A-Ads unit in index.html is embedded directly with a
+  // static src instead. To turn consent-gating back on: set this to true,
+  // remove the "hidden" class from the Werbe-Cookies field in the
+  // settings dialog, and drop the static src/add the "hidden" class back
+  // onto #frame in index.html (see git history on this file for the
+  // previous consent-gated version).
+  const ADS_CONSENT_GATE_ENABLED = false;
+
   function updateAdArea() {
+    if (!ADS_CONSENT_GATE_ENABLED) return;
     const online = navigator.onLine;
     const consent = RJConsent.getStatus();
     const shouldShowAds = online && consent === 'granted';
@@ -1734,6 +1742,10 @@
   }
 
   function updateConsentBanner() {
+    if (!ADS_CONSENT_GATE_ENABLED) {
+      consentBanner.classList.add('hidden');
+      return;
+    }
     consentBanner.classList.toggle('hidden', RJConsent.getStatus() !== null);
   }
 

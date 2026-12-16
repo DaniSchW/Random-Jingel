@@ -991,6 +991,8 @@ button.footer-link {
   color: var(--text-muted);
 }
 
+.field.hidden { display: none; }
+
 .field input[type="text"],
 .field input[type="number"],
 .field select {
