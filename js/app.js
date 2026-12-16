@@ -1758,14 +1758,9 @@
   });
 
   // ---- Ad area ----
-  // Shelved, not removed: the ad-cookie consent banner/gate is paused for
-  // now, and the A-Ads unit in index.html is embedded directly with a
-  // static src instead. To turn consent-gating back on: set this to true,
-  // remove the "hidden" class from the Werbe-Cookies field in the
-  // settings dialog, and drop the static src/add the "hidden" class back
-  // onto #frame in index.html (see git history on this file for the
-  // previous consent-gated version).
-  const ADS_CONSENT_GATE_ENABLED = false;
+  // The A-Ads iframe only gets its src (via RJAds.requestAd) once ad-cookie
+  // consent is granted; see js/ads.js and the index.html comment on #frame.
+  const ADS_CONSENT_GATE_ENABLED = true;
 
   function updateAdArea() {
     if (!ADS_CONSENT_GATE_ENABLED) return;
