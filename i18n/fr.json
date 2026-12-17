@@ -271,6 +271,7 @@
       "migrations": "Migrations de base de données",
       "uploads_dir_writable": "Dossier d'upload accessible en écriture",
       "mail_function_available": "Envoi d'e-mails disponible",
+      "stripe_configured": "Identifiants Stripe configurés",
       "disk_free": "Espace disque libre",
       "ssl": "Certificat SSL"
     },

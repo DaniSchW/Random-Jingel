@@ -41,11 +41,14 @@ return [
   // endpoint refusing every request, since anyone can reach its URL.
   'CRON_TOKEN' => 'change-me',
 
-  // Stripe ("Werbefrei"-Abo, server/lib/billing.php). STRIPE_SECRET_KEY and
-  // STRIPE_WEBHOOK_SECRET are real secrets - never commit real values here,
-  // never share them outside this file. The matching publishable key is
-  // NOT secret and goes in js/config.js instead (STRIPE_PUBLISHABLE_KEY),
-  // same treatment as FREESOUND_API_KEY/JAMENDO_CLIENT_ID there.
+  // Stripe ("Werbefrei"-Abo, server/lib/billing.php). All three values
+  // below are real secrets - never commit real values here, never share
+  // them outside this file (same treatment as DB_PASS above). There is no
+  // client-side Stripe key anywhere - Checkout/Billing Portal are plain
+  // server-side redirects, nothing Stripe.js-based runs in the browser.
+  // Verwaltung > Status (superadmin) shows whether these three are set,
+  // without ever exposing the values themselves, so you can check this
+  // was done right without opening this file again.
   //
   // Setup in the Stripe Dashboard:
   //  1. Products -> add a recurring yearly price (e.g. "Random Jingle -
@@ -57,10 +60,13 @@ return [
   //     customer.subscription.deleted, invoice.paid -> copy the signing
   //     secret (whsec_...) into STRIPE_WEBHOOK_SECRET below.
   //  3. Developers -> API keys -> copy the secret key (sk_... in test
-  //     mode, sk_live_... once ready) into STRIPE_SECRET_KEY, and the
-  //     publishable key (pk_...) into js/config.js.
+  //     mode, sk_live_... once ready) into STRIPE_SECRET_KEY below.
   //  4. Settings -> Billing -> Customer portal: make sure it's activated
   //     (lets subscribers cancel/update payment method themselves).
+  // Checkout itself always asks for the buyer's full name and address
+  // (billing_address_collection=required, set in rj_stripe_create_checkout_session())
+  // so every invoice carries a complete address, not just an email - no
+  // separate setup needed for that.
   'STRIPE_SECRET_KEY' => 'change-me',
   'STRIPE_WEBHOOK_SECRET' => 'change-me',
   'STRIPE_PRICE_ID_ADFREE_YEARLY' => 'change-me',

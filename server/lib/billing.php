@@ -85,6 +85,12 @@ function rj_stripe_create_checkout_session(array $user, string $successUrl, stri
     'metadata' => ['user_id' => $user['id']],
     'subscription_data' => ['metadata' => ['user_id' => $user['id']]],
     'allow_promotion_codes' => 'true',
+    // Required so every invoice (including yearly renewals, which Stripe
+    // generates straight from the Customer record with no further Checkout
+    // involved) carries a full name/address - see server/lib/invoice.php
+    // and rj_webhook_handle_invoice_paid() below for where that's read
+    // back out.
+    'billing_address_collection' => 'required',
   ];
 
   $existingCustomerId = rj_db()->prepare('SELECT stripe_customer_id FROM users WHERE id = ?');
@@ -93,6 +99,10 @@ function rj_stripe_create_checkout_session(array $user, string $successUrl, stri
 
   if ($customerId) {
     $params['customer'] = $customerId;
+    // Without this, Checkout collects the address but never writes it back
+    // onto an already-existing Customer, so a repeat purchase would ask
+    // for the address again and still not persist it for the next renewal.
+    $params['customer_update'] = ['name' => 'auto', 'address' => 'auto'];
   } else {
     $params['customer_email'] = $user['email'];
   }
@@ -277,6 +287,23 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
   $periodStartTs = $line['period']['start'] ?? null;
   $periodEndTs = $line['period']['end'] ?? null;
 
+  // Stripe snapshots the Customer's name/address onto every invoice object
+  // (including yearly renewals) at the moment it's finalized - collected
+  // once via Checkout's billing_address_collection=required (see
+  // rj_stripe_create_checkout_session() above), so this is always present
+  // for invoices created after that was turned on. Older invoices/accounts
+  // from before this existed simply fall back to null (rj_create_invoice()
+  // handles that - see server/lib/invoice.php).
+  $address = $invoice['customer_address'] ?? null;
+  $billingAddress = $address ? [
+    'name' => $invoice['customer_name'] ?? null,
+    'line1' => $address['line1'] ?? null,
+    'line2' => $address['line2'] ?? null,
+    'zip' => $address['postal_code'] ?? null,
+    'city' => $address['city'] ?? null,
+    'country' => $address['country'] ?? null,
+  ] : null;
+
   rj_create_invoice($db, $user['id'], $user['email'], [
     'amount_gross_cents' => (int) ($invoice['amount_paid'] ?? 0),
     'currency' => $invoice['currency'] ?? 'eur',
@@ -284,5 +311,5 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
     'period_end' => $periodEndTs !== null ? new DateTime('@' . $periodEndTs) : null,
     'stripe_invoice_id' => $stripeInvoiceId,
     'stripe_payment_intent_id' => $invoice['payment_intent'] ?? null,
-  ]);
+  ], $billingAddress);
 }

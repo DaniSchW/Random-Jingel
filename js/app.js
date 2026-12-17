@@ -191,6 +191,7 @@
   // ---- Utilities ----
   let toastTimer = null;
   let lastAdminAuthKey = null;
+  let lastAccountAuthKey = null;
   // The /platform route path. Declared this early (rather than down by
   // isAdminRouteActive()) because RJSync.onStatusChange's callback below
   // fires synchronously on registration and already calls
@@ -1577,7 +1578,15 @@
     accountBtn.title = status.authenticated
       ? RJI18n.t('header.accountTitleLoggedIn', { email: status.email })
       : RJI18n.t('header.accountTitleLoggedOut');
-    if (accountDialog.open) refreshAccountDialog();
+    // Re-run refreshAccountDialog() only when who's signed in actually
+    // changes, not on every status tick - refreshAccountDialog() itself
+    // calls refreshBillingStatus(), which calls setStatus({adFree}) and
+    // would otherwise re-trigger this very callback, hammering
+    // /billing/status.php in a tight loop for as long as the dialog stays
+    // open (same hazard the lastAdminAuthKey check below guards against).
+    const accountAuthKey = `${status.authenticated}|${status.email}`;
+    if (accountDialog.open && accountAuthKey !== lastAccountAuthKey) refreshAccountDialog();
+    lastAccountAuthKey = accountAuthKey;
     updateAdArea();
     updateConsentBanner();
 

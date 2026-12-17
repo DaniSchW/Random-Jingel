@@ -7,17 +7,16 @@
  * server/lib/billing.php for the Stripe side and the VAT/invoice-number
  * bookkeeping this relies on.
  *
- * Kleinbetragsrechnung (§ 33 UStDV): at 1,49 EUR gross this invoice is far
- * under the 250 EUR threshold, so German VAT law does not require the
- * recipient's name/address to appear on the PDF at all - only the issuer's
- * full name/address, the date, a description, the gross amount and the
- * applicable tax rate (or exemption reference) are mandatory. This backend
- * never collects a billing name/address (accounts are email-only), so the
- * plain PDF only shows the customer's email as a courtesy reference, not a
- * legally required field. The XRechnung/ZUGFeRD *schemas* do have a
- * mandatory BuyerTradeParty name (BT-44) regardless of invoice amount -
- * the customer's email is used to fill it, which is the best this backend
- * can offer without collecting a real name.
+ * Kleinbetragsrechnung (§ 33 UStDV): at 1,49 EUR gross this invoice would be
+ * far under the 250 EUR threshold that requires a recipient name/address at
+ * all - but a full buyer name/address is collected anyway (via Stripe
+ * Checkout's billing_address_collection, see server/lib/billing.php) and
+ * put on every invoice regardless, both because the XRechnung/ZUGFeRD
+ * *schemas* have a mandatory BuyerTradeParty name (BT-44) independent of
+ * invoice amount, and so every invoice looks like a complete, normal
+ * invoice rather than relying on a small-amount exemption. $billingAddress
+ * is null only for invoices created before this existed (or if Stripe
+ * didn't return one for some reason) - those fall back to the email alone.
  */
 
 require_once __DIR__ . '/db.php';
@@ -74,6 +73,7 @@ function rj_build_plain_invoice_pdf(
   ?DateTimeInterface $periodStart,
   ?DateTimeInterface $periodEnd,
   string $customerEmail,
+  ?array $billingAddress,
   string $description,
   int $grossCents,
   int $netCents,
@@ -97,8 +97,17 @@ function rj_build_plain_invoice_pdf(
   if ($periodStart && $periodEnd) {
     $pdf->Cell(0, 6, 'Leistungszeitraum: ' . $periodStart->format('d.m.Y') . ' - ' . $periodEnd->format('d.m.Y'), 0, 1);
   }
-  $pdf->Cell(0, 6, 'Kunde: ' . $customerEmail, 0, 1);
-  $pdf->Ln(8);
+  $pdf->Ln(4);
+  if ($billingAddress && $billingAddress['name']) {
+    $pdf->SetFont('Helvetica', '', 10);
+    $pdf->Cell(0, 5, $billingAddress['name'], 0, 1);
+    if ($billingAddress['line1']) $pdf->Cell(0, 5, $billingAddress['line1'], 0, 1);
+    if ($billingAddress['line2']) $pdf->Cell(0, 5, $billingAddress['line2'], 0, 1);
+    $cityLine = trim(($billingAddress['zip'] ?? '') . ' ' . ($billingAddress['city'] ?? ''));
+    if ($cityLine !== '') $pdf->Cell(0, 5, $cityLine, 0, 1);
+  }
+  $pdf->Cell(0, 5, $customerEmail, 0, 1);
+  $pdf->Ln(6);
 
   $pdf->SetFont('Helvetica', 'B', 10);
   $pdf->Cell(130, 7, 'Beschreibung', 0, 0);
@@ -147,6 +156,7 @@ function rj_build_invoice_xml(
   ?DateTimeInterface $periodStart,
   ?DateTimeInterface $periodEnd,
   string $customerEmail,
+  ?array $billingAddress,
   string $description,
   int $grossCents,
   int $netCents,
@@ -173,9 +183,20 @@ function rj_build_invoice_xml(
   $b->setDocumentSellerAddress(RJ_SELLER_STREET, '', '', RJ_SELLER_ZIP, RJ_SELLER_CITY, ZugferdCountryCodes::GERMANY);
   $b->setDocumentSellerContact('', '', RJ_SELLER_PHONE, '', RJ_SELLER_EMAIL);
 
-  // No real name/address is collected (see file header comment) - the
-  // email fills the schema-mandatory buyer name (BT-44).
-  $b->setDocumentBuyer($customerEmail);
+  // Falls back to the email for the schema-mandatory buyer name (BT-44)
+  // only for invoices that predate billing_address_collection (see file
+  // header comment) - normally $billingAddress['name'] is the real name.
+  $b->setDocumentBuyer($billingAddress['name'] ?? $customerEmail);
+  if ($billingAddress && ($billingAddress['line1'] || $billingAddress['city'])) {
+    $b->setDocumentBuyerAddress(
+      $billingAddress['line1'] ?? '',
+      $billingAddress['line2'] ?? '',
+      '',
+      $billingAddress['zip'] ?? '',
+      $billingAddress['city'] ?? '',
+      $billingAddress['country'] ?? ''
+    );
+  }
   if ($profile === ZugferdProfiles::PROFILE_XRECHNUNG_3) {
     // BT-10 (Buyer reference): mandatory in XRechnung. There is no German
     // public-sector "Leitweg-ID" here (this is a private B2C sale), so the
@@ -204,7 +225,7 @@ function rj_build_invoice_xml(
 // files to disk, and records the invoice row. Returns the inserted row
 // (including the relative file paths) so callers (the Stripe webhook
 // handler) can use it as-is.
-function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array $charge): array {
+function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array $charge, ?array $billingAddress = null): array {
   $issuedAt = new DateTime('now', new DateTimeZone('UTC'));
   $year = (int) $issuedAt->format('Y');
   $vat = rj_current_vat_setting($db, $issuedAt);
@@ -236,13 +257,13 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
   $xrechnungXmlAbs = $dir . '/' . $paths['xrechnung'];
 
   rj_build_plain_invoice_pdf(
-    $invoiceNumber, $issuedAt, $periodStart, $periodEnd, $customerEmail, $description,
+    $invoiceNumber, $issuedAt, $periodStart, $periodEnd, $customerEmail, $billingAddress, $description,
     $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer, $plainPdfAbs
   );
 
   $zugferdBuilder = rj_build_invoice_xml(
     ZugferdProfiles::PROFILE_EN16931, $invoiceNumber, $issuedAt, $periodStart, $periodEnd,
-    $customerEmail, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
+    $customerEmail, $billingAddress, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
   );
   $pdfMerger = ZugferdDocumentPdfBuilder::fromPdfFile($zugferdBuilder, $plainPdfAbs);
   $pdfMerger->generateDocument();
@@ -251,7 +272,7 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
 
   $xrechnungBuilder = rj_build_invoice_xml(
     ZugferdProfiles::PROFILE_XRECHNUNG_3, $invoiceNumber, $issuedAt, $periodStart, $periodEnd,
-    $customerEmail, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
+    $customerEmail, $billingAddress, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
   );
   @mkdir(dirname($xrechnungXmlAbs), 0775, true);
   $xrechnungBuilder->writeFile($xrechnungXmlAbs);
@@ -262,8 +283,9 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
       id, user_id, invoice_number, issued_at, stripe_invoice_id, stripe_payment_intent_id,
       period_start, period_end, currency, amount_gross_cents, amount_net_cents,
       vat_rate_percent, vat_amount_cents, kleinunternehmer, customer_name, customer_email,
+      customer_address_line1, customer_address_line2, customer_zip, customer_city, customer_country,
       pdf_path, zugferd_path, xrechnung_path
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   );
   $stmt->execute([
     $invoiceId,
@@ -280,8 +302,13 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     $vatRatePercent,
     $vatCents,
     $kleinunternehmer ? 1 : 0,
-    null,
+    $billingAddress['name'] ?? null,
     $customerEmail,
+    $billingAddress['line1'] ?? null,
+    $billingAddress['line2'] ?? null,
+    $billingAddress['zip'] ?? null,
+    $billingAddress['city'] ?? null,
+    $billingAddress['country'] ?? null,
     $paths['pdf'],
     $paths['zugferd'],
     $paths['xrechnung'],

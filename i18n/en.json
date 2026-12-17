@@ -271,6 +271,7 @@
       "migrations": "Database migrations",
       "uploads_dir_writable": "Upload folder writable",
       "mail_function_available": "Mail sending available",
+      "stripe_configured": "Stripe credentials configured",
       "disk_free": "Free disk space",
       "ssl": "SSL certificate"
     },

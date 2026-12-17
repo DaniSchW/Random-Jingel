@@ -271,6 +271,7 @@
       "migrations": "Database-migraties",
       "uploads_dir_writable": "Uploadmap beschrijfbaar",
       "mail_function_available": "E-mailverzending beschikbaar",
+      "stripe_configured": "Stripe-gegevens geconfigureerd",
       "disk_free": "Vrije schijfruimte",
       "ssl": "SSL-certificaat"
     },

@@ -271,6 +271,7 @@
       "migrations": "Migrazioni del database",
       "uploads_dir_writable": "Cartella di caricamento scrivibile",
       "mail_function_available": "Invio e-mail disponibile",
+      "stripe_configured": "Credenziali Stripe configurate",
       "disk_free": "Spazio libero su disco",
       "ssl": "Certificato SSL"
     },

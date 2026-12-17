@@ -271,6 +271,7 @@
       "migrations": "Database-migreringer",
       "uploads_dir_writable": "Upload-mappe skrivbar",
       "mail_function_available": "E-mailafsendelse tilgængelig",
+      "stripe_configured": "Stripe-loginoplysninger konfigureret",
       "disk_free": "Ledig diskplads",
       "ssl": "SSL-certifikat"
     },

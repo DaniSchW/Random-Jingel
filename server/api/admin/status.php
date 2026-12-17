@@ -77,6 +77,24 @@ $result['checks']['migrations'] = [
 $mailAvailable = function_exists('mail');
 $result['checks']['mail_function_available'] = ['ok' => $mailAvailable, 'detail' => $mailAvailable ? null : 'mail() ist nicht verfügbar'];
 
+// Never exposes the actual key/secret values (not even partially) - just
+// whether they were set at all, so an admin can tell at a glance if the
+// "Werbefrei"-Abo is actually wired up. The values themselves are only
+// ever edited directly in server/config.php (same place as DB_PASS) -
+// see server/config.example.php for the full setup steps; there's
+// deliberately no web UI to enter them, since that would mean a real
+// Stripe secret key and webhook signing secret could leak through a web
+// response/XSS, whereas editing config.php requires actual server/SSH
+// access, exactly like DB_PASS already does.
+$stripeCfg = rj_config();
+$stripeKeysSet = !in_array($stripeCfg['STRIPE_SECRET_KEY'] ?? '', ['', 'change-me'], true)
+  && !in_array($stripeCfg['STRIPE_WEBHOOK_SECRET'] ?? '', ['', 'change-me'], true)
+  && !in_array($stripeCfg['STRIPE_PRICE_ID_ADFREE_YEARLY'] ?? '', ['', 'change-me'], true);
+$result['checks']['stripe_configured'] = [
+  'ok' => $stripeKeysSet,
+  'detail' => $stripeKeysSet ? null : 'In server/config.php eintragen (siehe server/config.example.php)',
+];
+
 $diskFree = @disk_free_space($uploadsDir);
 $result['checks']['disk_free'] = ['ok' => $diskFree === false || $diskFree > 500 * 1024 * 1024, 'detail' => $diskFree === false ? null : $diskFree];
 

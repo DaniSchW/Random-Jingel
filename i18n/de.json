@@ -271,6 +271,7 @@
       "migrations": "Datenbank-Migrationen",
       "uploads_dir_writable": "Upload-Ordner beschreibbar",
       "mail_function_available": "E-Mail-Versand verfügbar",
+      "stripe_configured": "Stripe-Zugangsdaten hinterlegt",
       "disk_free": "Freier Speicherplatz",
       "ssl": "SSL-Zertifikat"
     },

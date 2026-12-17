@@ -127,6 +127,78 @@ CREATE TABLE IF NOT EXISTS user_settings (
   CONSTRAINT user_settings_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Minimal, cookieless usage statistics (server/migrations/0003_stats_visits.sql).
+CREATE TABLE IF NOT EXISTS stats_visits (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  visited_at DATETIME NOT NULL,
+  duration_seconds INT UNSIGNED NOT NULL,
+  INDEX idx_visited_at (visited_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Stripe-Abo ("Werbefrei") + Rechnungsstellung (server/migrations/0004_billing.sql,
+-- 0005_invoice_buyer_address.sql). See server/lib/billing.php und server/lib/invoice.php.
+ALTER TABLE users
+  ADD COLUMN stripe_customer_id VARCHAR(255) NULL,
+  ADD COLUMN stripe_subscription_id VARCHAR(255) NULL,
+  ADD COLUMN subscription_status VARCHAR(32) NULL,
+  ADD COLUMN subscription_current_period_end DATETIME NULL;
+
+CREATE INDEX users_stripe_customer_idx ON users (stripe_customer_id);
+
+CREATE TABLE IF NOT EXISTS invoice_counters (
+  year INT NOT NULL PRIMARY KEY,
+  last_number INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS billing_vat_settings (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  effective_from DATETIME NOT NULL,
+  kleinunternehmer TINYINT(1) NOT NULL,
+  vat_rate_percent DECIMAL(5,2) NOT NULL DEFAULT 19.00,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX billing_vat_settings_effective_idx ON billing_vat_settings (effective_from);
+
+-- Startzustand: Kleinunternehmer ab sofort (siehe rj_current_vat_setting() in
+-- server/lib/billing.php für die Semantik von vat_rate_percent=0.00 hier).
+INSERT INTO billing_vat_settings (effective_from, kleinunternehmer, vat_rate_percent)
+SELECT '2000-01-01 00:00:00', 1, 0.00
+WHERE NOT EXISTS (SELECT 1 FROM billing_vat_settings);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  invoice_number VARCHAR(32) NOT NULL,
+  issued_at DATETIME NOT NULL,
+  stripe_invoice_id VARCHAR(255) NULL,
+  stripe_payment_intent_id VARCHAR(255) NULL,
+  period_start DATETIME NULL,
+  period_end DATETIME NULL,
+  currency VARCHAR(8) NOT NULL DEFAULT 'eur',
+  amount_gross_cents INT NOT NULL,
+  amount_net_cents INT NOT NULL,
+  vat_rate_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  vat_amount_cents INT NOT NULL DEFAULT 0,
+  kleinunternehmer TINYINT(1) NOT NULL,
+  customer_name VARCHAR(255) NULL,
+  customer_email VARCHAR(255) NOT NULL,
+  customer_address_line1 VARCHAR(255) NULL,
+  customer_address_line2 VARCHAR(255) NULL,
+  customer_zip VARCHAR(32) NULL,
+  customer_city VARCHAR(255) NULL,
+  customer_country VARCHAR(8) NULL,
+  pdf_path VARCHAR(512) NULL,
+  zugferd_path VARCHAR(512) NULL,
+  xrechnung_path VARCHAR(512) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT invoices_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY invoices_number_uk (invoice_number),
+  UNIQUE KEY invoices_stripe_invoice_uk (stripe_invoice_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX invoices_user_id_idx ON invoices (user_id);
+
 -- One-time: promote a specific account to superadmin (full Verwaltung
 -- access, including roles and account deletion) once they've signed in at
 -- least once (this is a no-op / 0 rows affected until then - re-run after
