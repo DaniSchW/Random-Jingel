@@ -146,6 +146,24 @@
       "offline": "Hors ligne — la synchronisation reprendra dès le retour en ligne.",
       "lastSync": "Dernière synchronisation : {time}",
       "never": "Pas encore synchronisé."
+    },
+    "billing": {
+      "title": "Sans publicité",
+      "activeStatus": "Sans publicité actif – merci pour votre soutien ! Valable jusqu'au {date} (renouvellement automatique).",
+      "activeStatusNoDate": "Sans publicité actif – merci pour votre soutien !",
+      "inactiveHint": "Avec « Sans publicité » (1,49 € / an), la publicité disparaît complètement et vous soutenez le développement de l'application.",
+      "buyButton": "Passer sans publicité",
+      "manageButton": "Gérer l'abonnement",
+      "checkoutFailed": "Impossible de démarrer le paiement : {error}",
+      "portalFailed": "Impossible d'ouvrir la gestion de l'abonnement : {error}",
+      "successToast": "Merci ! Votre abonnement sans publicité est en cours d'activation – cela peut prendre un instant.",
+      "cancelToast": "Achat annulé.",
+      "invoicesTitle": "Factures",
+      "noInvoicesYet": "Aucune facture pour le moment.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Échec du téléchargement."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "Envoi d'e-mails disponible",
       "disk_free": "Espace disque libre",
       "ssl": "Certificat SSL"
-    }
+    },
+    "tabVat": "Taxe",
+    "vatHint": "Régime de TVA programmé pour les factures (PDF/ZUGFeRD/XRechnung). Une nouvelle entrée s'applique automatiquement à partir de la date choisie – les factures déjà émises ne sont jamais modifiées rétroactivement.",
+    "vatCurrentRegime": "Actuellement en vigueur",
+    "vatColEffectiveFrom": "Valable à partir de",
+    "vatColRegime": "Régime",
+    "vatColRate": "Taux de TVA",
+    "vatColStatus": "Statut",
+    "vatStatusActive": "Actif",
+    "vatStatusUpcoming": "Programmé",
+    "vatStatusPast": "Passé",
+    "vatRegimeKleinunternehmer": "Micro-entrepreneur (§ 19 UStG)",
+    "vatRegimeRegular": "Imposition standard",
+    "vatFormTitle": "Créer une nouvelle entrée",
+    "vatFormEffectiveFromLabel": "Valable à partir de",
+    "vatFormRegimeLabel": "Régime",
+    "vatFormRateLabel": "Taux de TVA (%)",
+    "vatFormSubmit": "Créer",
+    "vatCreatedToast": "Nouvelle entrée enregistrée.",
+    "vatCreateFailedToast": "Impossible de créer l'entrée.",
+    "vatDeleteConfirm": "Vraiment supprimer l'entrée programmée à partir du « {date} » ?",
+    "vatDeletedToast": "Entrée supprimée."
   },
   "help": {
     "toggleTitle": "Guide et aide",

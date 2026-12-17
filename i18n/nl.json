@@ -146,6 +146,24 @@
       "offline": "Offline — wordt gesynchroniseerd zodra je weer online bent.",
       "lastSync": "Laatst gesynchroniseerd: {time}",
       "never": "Nog niet gesynchroniseerd."
+    },
+    "billing": {
+      "title": "Advertentievrij",
+      "activeStatus": "Advertentievrij actief – bedankt voor je steun! Loopt tot {date} (wordt automatisch verlengd).",
+      "activeStatusNoDate": "Advertentievrij actief – bedankt voor je steun!",
+      "inactiveHint": "Met 'Advertentievrij' (€ 1,49 / jaar) verdwijnt reclame volledig en steun je de verdere ontwikkeling van de app.",
+      "buyButton": "Nu advertentievrij worden",
+      "manageButton": "Abonnement beheren",
+      "checkoutFailed": "Afrekenen kon niet worden gestart: {error}",
+      "portalFailed": "Abonnementsbeheer kon niet worden geopend: {error}",
+      "successToast": "Bedankt! Je advertentievrije abonnement wordt geactiveerd – dit kan even duren.",
+      "cancelToast": "Aankoop geannuleerd.",
+      "invoicesTitle": "Facturen",
+      "noInvoicesYet": "Nog geen facturen beschikbaar.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Download mislukt."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "E-mailverzending beschikbaar",
       "disk_free": "Vrije schijfruimte",
       "ssl": "SSL-certificaat"
-    }
+    },
+    "tabVat": "Belasting",
+    "vatHint": "Tijdgestuurde btw-regeling voor facturen (PDF/ZUGFeRD/XRechnung). Een nieuw aangemaakte regeling geldt automatisch vanaf het gekozen tijdstip – reeds uitgegeven facturen worden hierdoor nooit met terugwerkende kracht gewijzigd.",
+    "vatCurrentRegime": "Momenteel geldig",
+    "vatColEffectiveFrom": "Geldig vanaf",
+    "vatColRegime": "Regeling",
+    "vatColRate": "Btw-tarief",
+    "vatColStatus": "Status",
+    "vatStatusActive": "Actief",
+    "vatStatusUpcoming": "Gepland",
+    "vatStatusPast": "Verleden",
+    "vatRegimeKleinunternehmer": "Kleine ondernemer (§ 19 UStG)",
+    "vatRegimeRegular": "Normale belasting",
+    "vatFormTitle": "Nieuwe regeling aanmaken",
+    "vatFormEffectiveFromLabel": "Geldig vanaf",
+    "vatFormRegimeLabel": "Regeling",
+    "vatFormRateLabel": "Btw-tarief (%)",
+    "vatFormSubmit": "Aanmaken",
+    "vatCreatedToast": "Nieuwe regeling opgeslagen.",
+    "vatCreateFailedToast": "Regeling kon niet worden aangemaakt.",
+    "vatDeleteConfirm": "Geplande regeling vanaf '{date}' echt verwijderen?",
+    "vatDeletedToast": "Regeling verwijderd."
   },
   "help": {
     "toggleTitle": "Handleiding & hulp",

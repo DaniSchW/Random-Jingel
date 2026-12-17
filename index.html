@@ -193,6 +193,7 @@
         <button type="button" class="admin-tab" data-admin-tab="users" role="tab" data-i18n="admin.tabUsers">Nutzer</button>
         <button type="button" class="admin-tab" data-admin-tab="usage" role="tab" data-i18n="admin.tabUsage">Nutzung</button>
         <button type="button" class="admin-tab" data-admin-tab="status" role="tab" data-i18n="admin.tabStatus">Status</button>
+        <button type="button" class="admin-tab" data-admin-tab="vat" role="tab" data-i18n="admin.tabVat">Steuer</button>
       </nav>
 
       <section id="adminPanelUsers" class="admin-panel" role="tabpanel">
@@ -274,6 +275,51 @@
           </div>
         </div>
         <ul id="adminStatusChecks" class="admin-status-list"></ul>
+      </section>
+
+      <section id="adminPanelVat" class="admin-panel hidden" role="tabpanel">
+        <p class="field-hint" data-i18n="admin.vatHint">Zeitgesteuerte Umsatzsteuer-Regelung für Rechnungen (PDF/ZUGFeRD/XRechnung). Eine neu angelegte Regelung gilt automatisch ab dem gewählten Zeitpunkt – bereits ausgestellte Rechnungen werden dadurch nie rückwirkend verändert.</p>
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span id="adminVatCurrentRegime" class="admin-stat-value">–</span>
+            <span class="admin-stat-label" data-i18n="admin.vatCurrentRegime">Aktuell gültig</span>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.vatColEffectiveFrom">Gültig ab</th>
+                <th data-i18n="admin.vatColRegime">Regelung</th>
+                <th data-i18n="admin.vatColRate">MwSt.-Satz</th>
+                <th data-i18n="admin.vatColStatus">Status</th>
+                <th><span class="sr-only" data-i18n="admin.colActions">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody id="adminVatRows"></tbody>
+          </table>
+        </div>
+
+        <form id="adminVatForm" class="admin-vat-form">
+          <h3 data-i18n="admin.vatFormTitle">Neue Regelung anlegen</h3>
+          <label class="field">
+            <span data-i18n="admin.vatFormEffectiveFromLabel">Gültig ab</span>
+            <input id="adminVatEffectiveFrom" type="datetime-local" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.vatFormRegimeLabel">Regelung</span>
+            <select id="adminVatRegime">
+              <option value="kleinunternehmer" data-i18n="admin.vatRegimeKleinunternehmer">Kleinunternehmer (§ 19 UStG)</option>
+              <option value="regular" data-i18n="admin.vatRegimeRegular">Regelbesteuerung</option>
+            </select>
+          </label>
+          <label class="field" id="adminVatRateField">
+            <span data-i18n="admin.vatFormRateLabel">MwSt.-Satz (%)</span>
+            <input id="adminVatRate" type="number" min="0" max="100" step="0.01" value="19">
+          </label>
+          <p id="adminVatFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary" data-i18n="admin.vatFormSubmit">Anlegen</button>
+        </form>
       </section>
     </div>
   </div>
@@ -523,6 +569,27 @@
         <span data-i18n="account.loggedInAs">Angemeldet als</span> <strong id="authUserEmail"></strong>
       </p>
       <p id="syncStatusText" class="field-hint" style="margin-bottom: 14px;"></p>
+
+      <!-- "Werbefrei" (Stripe-Abo): account-bound, server/api/billing/*.php.
+           Hidden entirely while the backend isn't configured - same
+           convention as every other account-only feature here. -->
+      <div id="billingSection" class="billing-section">
+        <h3 data-i18n="account.billing.title">Werbefrei</h3>
+        <p id="billingActiveStatus" class="field-hint hidden"></p>
+        <p id="billingInactiveHint" class="field-hint hidden" data-i18n="account.billing.inactiveHint">
+          Mit „Werbefrei“ (1,49 € / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App.
+        </p>
+        <div class="dialog-actions" style="margin-bottom: 14px;">
+          <button type="button" id="billingBuyBtn" class="btn btn-primary hidden" data-i18n="account.billing.buyButton">Jetzt werbefrei werden</button>
+          <button type="button" id="billingManageBtn" class="btn btn-ghost hidden" data-i18n="account.billing.manageButton">Abo verwalten</button>
+        </div>
+        <p id="billingMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+
+        <h3 data-i18n="account.billing.invoicesTitle">Rechnungen</h3>
+        <p id="billingNoInvoices" class="field-hint hidden" data-i18n="account.billing.noInvoicesYet">Noch keine Rechnungen vorhanden.</p>
+        <ul id="billingInvoiceList" class="billing-invoice-list"></ul>
+      </div>
+
       <div class="dialog-actions">
         <button type="button" id="signOutBtn" class="btn btn-danger" data-i18n="account.signOut">Abmelden</button>
         <span class="spacer"></span>

@@ -14,4 +14,8 @@ window.RJ_CONFIG = {
   // Optional: leave empty to hide the Music search tab entirely.
   // Get a free client_id at https://devportal.jamendo.com/
   JAMENDO_CLIENT_ID: '',
+  // Stripe publishable key (pk_... / pk_live_...) - NOT secret, safe here.
+  // The matching secret key lives server-side in server/config.php. Leave
+  // empty to hide the "Werbefrei" purchase button entirely.
+  STRIPE_PUBLISHABLE_KEY: '',
 };

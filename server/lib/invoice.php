@@ -1,0 +1,303 @@
+<?php
+/* Generates the three invoice artifacts for a "Werbefrei" subscription
+ * charge: a plain human-readable PDF, a ZUGFeRD-compliant hybrid PDF/A-3
+ * (the same layout, with the EN16931/Comfort-profile CII XML embedded),
+ * and a standalone XRechnung XML (CII, XRechnung 3.x profile). Built with
+ * horstoeko/zugferd + setasign/fpdf/fpdi (server/composer.json) - see
+ * server/lib/billing.php for the Stripe side and the VAT/invoice-number
+ * bookkeeping this relies on.
+ *
+ * Kleinbetragsrechnung (§ 33 UStDV): at 1,49 EUR gross this invoice is far
+ * under the 250 EUR threshold, so German VAT law does not require the
+ * recipient's name/address to appear on the PDF at all - only the issuer's
+ * full name/address, the date, a description, the gross amount and the
+ * applicable tax rate (or exemption reference) are mandatory. This backend
+ * never collects a billing name/address (accounts are email-only), so the
+ * plain PDF only shows the customer's email as a courtesy reference, not a
+ * legally required field. The XRechnung/ZUGFeRD *schemas* do have a
+ * mandatory BuyerTradeParty name (BT-44) regardless of invoice amount -
+ * the customer's email is used to fill it, which is the best this backend
+ * can offer without collecting a real name.
+ */
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/billing.php';
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use horstoeko\zugferd\codelists\ZugferdCountryCodes;
+use horstoeko\zugferd\codelists\ZugferdCurrencyCodes;
+use horstoeko\zugferd\codelists\ZugferdInvoiceType;
+use horstoeko\zugferd\codelists\ZugferdUnitCodes;
+use horstoeko\zugferd\codelists\ZugferdVatCategoryCodes;
+use horstoeko\zugferd\codelists\ZugferdVatTypeCodes;
+use horstoeko\zugferd\ZugferdDocumentBuilder;
+use horstoeko\zugferd\ZugferdDocumentPdfBuilder;
+use horstoeko\zugferd\ZugferdProfiles;
+
+// Fixed business facts (same as impressum.html) - this is a single-tenant
+// app, not a multi-customer SaaS, so these are constants, not config. If
+// the legal entity/address ever changes, update both places.
+const RJ_SELLER_NAME = 'Daniel Schwarz - WEB Schwarz';
+const RJ_SELLER_STREET = 'Meergässle 8';
+const RJ_SELLER_ZIP = '89180';
+const RJ_SELLER_CITY = 'Berghülen';
+const RJ_SELLER_PHONE = '016096837183';
+const RJ_SELLER_EMAIL = 'service@web-schwarz.de';
+const RJ_SELLER_VAT_ID = 'DE447283655';
+
+function rj_invoices_dir(): string {
+  return __DIR__ . '/../invoices';
+}
+
+// Relative (to rj_invoices_dir()) paths for a given invoice number, e.g.
+// "2026/RJ-2026-0001.pdf". Kept in one place so storage and the DB row
+// always agree on the naming scheme.
+function rj_invoice_file_paths(string $invoiceNumber, int $year): array {
+  return [
+    'pdf' => "{$year}/{$invoiceNumber}.pdf",
+    'zugferd' => "{$year}/{$invoiceNumber}-zugferd.pdf",
+    'xrechnung' => "{$year}/{$invoiceNumber}-xrechnung.xml",
+  ];
+}
+
+function rj_format_cents(int $cents): string {
+  return number_format($cents / 100, 2, ',', '.');
+}
+
+// Builds the plain, human-readable one-page invoice PDF (no embedded XML -
+// that's added afterwards by rj_merge_zugferd_pdf()). FPDI/FPDF are already
+// pulled in transitively via horstoeko/zugferd.
+function rj_build_plain_invoice_pdf(
+  string $invoiceNumber,
+  DateTimeInterface $issuedAt,
+  ?DateTimeInterface $periodStart,
+  ?DateTimeInterface $periodEnd,
+  string $customerEmail,
+  string $description,
+  int $grossCents,
+  int $netCents,
+  int $vatCents,
+  float $vatRatePercent,
+  bool $kleinunternehmer,
+  string $outPath
+): void {
+  $pdf = new \setasign\Fpdi\Fpdi();
+  $pdf->SetMargins(20, 18, 20);
+  $pdf->AddPage();
+
+  $pdf->SetFont('Helvetica', '', 9);
+  $pdf->Cell(0, 5, RJ_SELLER_NAME . ' · ' . RJ_SELLER_STREET . ' · ' . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY, 0, 1);
+  $pdf->Ln(6);
+
+  $pdf->SetFont('Helvetica', 'B', 16);
+  $pdf->Cell(0, 8, 'Rechnung ' . $invoiceNumber, 0, 1);
+  $pdf->SetFont('Helvetica', '', 10);
+  $pdf->Cell(0, 6, 'Rechnungsdatum: ' . $issuedAt->format('d.m.Y'), 0, 1);
+  if ($periodStart && $periodEnd) {
+    $pdf->Cell(0, 6, 'Leistungszeitraum: ' . $periodStart->format('d.m.Y') . ' - ' . $periodEnd->format('d.m.Y'), 0, 1);
+  }
+  $pdf->Cell(0, 6, 'Kunde: ' . $customerEmail, 0, 1);
+  $pdf->Ln(8);
+
+  $pdf->SetFont('Helvetica', 'B', 10);
+  $pdf->Cell(130, 7, 'Beschreibung', 0, 0);
+  $pdf->Cell(0, 7, 'Betrag', 0, 1, 'R');
+  $pdf->SetDrawColor(200, 200, 200);
+  $pdf->Line($pdf->GetX(), $pdf->GetY(), 190, $pdf->GetY());
+  $pdf->Ln(2);
+
+  $pdf->SetFont('Helvetica', '', 10);
+  $pdf->Cell(130, 7, $description, 0, 0);
+  $pdf->Cell(0, 7, rj_format_cents($netCents) . ' EUR', 0, 1, 'R');
+
+  if (!$kleinunternehmer && $vatCents > 0) {
+    $pdf->Cell(130, 7, sprintf('zzgl. %s%% MwSt.', rtrim(rtrim(number_format($vatRatePercent, 2, ',', '.'), '0'), ',')), 0, 0);
+    $pdf->Cell(0, 7, rj_format_cents($vatCents) . ' EUR', 0, 1, 'R');
+  }
+
+  $pdf->Ln(2);
+  $pdf->Line($pdf->GetX(), $pdf->GetY(), 190, $pdf->GetY());
+  $pdf->Ln(2);
+  $pdf->SetFont('Helvetica', 'B', 11);
+  $pdf->Cell(130, 8, 'Gesamtbetrag', 0, 0);
+  $pdf->Cell(0, 8, rj_format_cents($grossCents) . ' EUR', 0, 1, 'R');
+
+  $pdf->Ln(10);
+  $pdf->SetFont('Helvetica', '', 9);
+  if ($kleinunternehmer) {
+    $pdf->MultiCell(0, 5, 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
+  }
+  $pdf->Ln(4);
+  $pdf->MultiCell(0, 5, RJ_SELLER_NAME . "\n" . RJ_SELLER_STREET . "\n" . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY
+    . "\nTel. " . RJ_SELLER_PHONE . ' · ' . RJ_SELLER_EMAIL
+    . "\nUSt-IdNr.: " . RJ_SELLER_VAT_ID);
+
+  @mkdir(dirname($outPath), 0775, true);
+  $pdf->Output('F', $outPath);
+}
+
+// Builds the ZUGFeRD/XRechnung XML document (shared between the ZUGFeRD
+// hybrid PDF and the standalone XRechnung file - only the profile and the
+// buyer-reference requirement differ, see rj_create_invoice() below).
+function rj_build_invoice_xml(
+  string $profile,
+  string $invoiceNumber,
+  DateTimeInterface $issuedAt,
+  ?DateTimeInterface $periodStart,
+  ?DateTimeInterface $periodEnd,
+  string $customerEmail,
+  string $description,
+  int $grossCents,
+  int $netCents,
+  int $vatCents,
+  float $vatRatePercent,
+  bool $kleinunternehmer
+): ZugferdDocumentBuilder {
+  $gross = $grossCents / 100;
+  $net = $netCents / 100;
+  $vat = $vatCents / 100;
+
+  $b = ZugferdDocumentBuilder::createNew($profile);
+  $b->setDocumentInformation($invoiceNumber, ZugferdInvoiceType::INVOICE, DateTime::createFromInterface($issuedAt), ZugferdCurrencyCodes::EURO);
+  if ($periodStart && $periodEnd) {
+    $b->setDocumentBillingPeriod(
+      DateTime::createFromInterface($periodStart),
+      DateTime::createFromInterface($periodEnd),
+      $periodStart->format('d.m.Y') . ' - ' . $periodEnd->format('d.m.Y')
+    );
+  }
+
+  $b->setDocumentSeller(RJ_SELLER_NAME);
+  $b->addDocumentSellerVATRegistrationNumber(RJ_SELLER_VAT_ID);
+  $b->setDocumentSellerAddress(RJ_SELLER_STREET, '', '', RJ_SELLER_ZIP, RJ_SELLER_CITY, ZugferdCountryCodes::GERMANY);
+  $b->setDocumentSellerContact('', '', RJ_SELLER_PHONE, '', RJ_SELLER_EMAIL);
+
+  // No real name/address is collected (see file header comment) - the
+  // email fills the schema-mandatory buyer name (BT-44).
+  $b->setDocumentBuyer($customerEmail);
+  if ($profile === ZugferdProfiles::PROFILE_XRECHNUNG_3) {
+    // BT-10 (Buyer reference): mandatory in XRechnung. There is no German
+    // public-sector "Leitweg-ID" here (this is a private B2C sale), so the
+    // customer's own email is used as a free-text reference instead.
+    $b->setDocumentBuyerReference($customerEmail);
+  }
+
+  $categoryCode = $kleinunternehmer ? ZugferdVatCategoryCodes::EXEM_FROM_TAX : ZugferdVatCategoryCodes::STAN_RATE;
+  $exemptionReason = $kleinunternehmer ? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' : null;
+
+  $b->addNewPosition('1');
+  $b->setDocumentPositionProductDetails($description);
+  $b->setDocumentPositionNetPrice($net);
+  $b->setDocumentPositionQuantity(1, ZugferdUnitCodes::REC20_PIECE);
+  $b->addDocumentPositionTax($categoryCode, ZugferdVatTypeCodes::VALUE_ADDED_TAX, $vatRatePercent, null, $exemptionReason);
+  $b->setDocumentPositionLineSummation($net);
+
+  $b->addDocumentTax($categoryCode, ZugferdVatTypeCodes::VALUE_ADDED_TAX, $net, $vat, $vatRatePercent, $exemptionReason);
+  $b->setDocumentSummation($gross, $gross, $net, 0.0, 0.0, $net, $vat);
+
+  return $b;
+}
+
+// Full pipeline for one subscription charge: determines the VAT regime in
+// effect right now, reserves the next invoice number, renders all three
+// files to disk, and records the invoice row. Returns the inserted row
+// (including the relative file paths) so callers (the Stripe webhook
+// handler) can use it as-is.
+function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array $charge): array {
+  $issuedAt = new DateTime('now', new DateTimeZone('UTC'));
+  $year = (int) $issuedAt->format('Y');
+  $vat = rj_current_vat_setting($db, $issuedAt);
+  $kleinunternehmer = $vat['kleinunternehmer'];
+  $vatRatePercent = $vat['vat_rate_percent'];
+
+  $grossCents = (int) $charge['amount_gross_cents'];
+  if ($kleinunternehmer) {
+    $netCents = $grossCents;
+    $vatCents = 0;
+  } else {
+    // The configured price is VAT-inclusive (what Stripe actually charges);
+    // back out the net amount, round to the nearest cent, and let VAT be
+    // the remainder so net+VAT always reconciles exactly to the gross
+    // amount actually charged (no double-rounding mismatch).
+    $netCents = (int) round($grossCents / (1 + $vatRatePercent / 100));
+    $vatCents = $grossCents - $netCents;
+  }
+
+  $invoiceNumber = rj_next_invoice_number($db, $year);
+  $description = $charge['description'] ?? 'Random Jingle - Werbefrei (Jahresabo)';
+  $periodStart = $charge['period_start'] ?? null;
+  $periodEnd = $charge['period_end'] ?? null;
+
+  $paths = rj_invoice_file_paths($invoiceNumber, $year);
+  $dir = rj_invoices_dir();
+  $plainPdfAbs = $dir . '/' . $paths['pdf'];
+  $zugferdPdfAbs = $dir . '/' . $paths['zugferd'];
+  $xrechnungXmlAbs = $dir . '/' . $paths['xrechnung'];
+
+  rj_build_plain_invoice_pdf(
+    $invoiceNumber, $issuedAt, $periodStart, $periodEnd, $customerEmail, $description,
+    $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer, $plainPdfAbs
+  );
+
+  $zugferdBuilder = rj_build_invoice_xml(
+    ZugferdProfiles::PROFILE_EN16931, $invoiceNumber, $issuedAt, $periodStart, $periodEnd,
+    $customerEmail, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
+  );
+  $pdfMerger = ZugferdDocumentPdfBuilder::fromPdfFile($zugferdBuilder, $plainPdfAbs);
+  $pdfMerger->generateDocument();
+  @mkdir(dirname($zugferdPdfAbs), 0775, true);
+  $pdfMerger->saveDocument($zugferdPdfAbs);
+
+  $xrechnungBuilder = rj_build_invoice_xml(
+    ZugferdProfiles::PROFILE_XRECHNUNG_3, $invoiceNumber, $issuedAt, $periodStart, $periodEnd,
+    $customerEmail, $description, $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer
+  );
+  @mkdir(dirname($xrechnungXmlAbs), 0775, true);
+  $xrechnungBuilder->writeFile($xrechnungXmlAbs);
+
+  $invoiceId = rj_uuid4();
+  $stmt = $db->prepare(
+    'INSERT INTO invoices (
+      id, user_id, invoice_number, issued_at, stripe_invoice_id, stripe_payment_intent_id,
+      period_start, period_end, currency, amount_gross_cents, amount_net_cents,
+      vat_rate_percent, vat_amount_cents, kleinunternehmer, customer_name, customer_email,
+      pdf_path, zugferd_path, xrechnung_path
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  $stmt->execute([
+    $invoiceId,
+    $userId,
+    $invoiceNumber,
+    $issuedAt->format('Y-m-d H:i:s'),
+    $charge['stripe_invoice_id'] ?? null,
+    $charge['stripe_payment_intent_id'] ?? null,
+    $periodStart ? $periodStart->format('Y-m-d H:i:s') : null,
+    $periodEnd ? $periodEnd->format('Y-m-d H:i:s') : null,
+    $charge['currency'] ?? 'eur',
+    $grossCents,
+    $netCents,
+    $vatRatePercent,
+    $vatCents,
+    $kleinunternehmer ? 1 : 0,
+    null,
+    $customerEmail,
+    $paths['pdf'],
+    $paths['zugferd'],
+    $paths['xrechnung'],
+  ]);
+
+  return [
+    'id' => $invoiceId,
+    'invoice_number' => $invoiceNumber,
+    'issued_at' => $issuedAt->format(DateTime::ATOM),
+    'amount_gross_cents' => $grossCents,
+    'amount_net_cents' => $netCents,
+    'vat_rate_percent' => $vatRatePercent,
+    'vat_amount_cents' => $vatCents,
+    'kleinunternehmer' => $kleinunternehmer,
+    'pdf_path' => $paths['pdf'],
+    'zugferd_path' => $paths['zugferd'],
+    'xrechnung_path' => $paths['xrechnung'],
+  ];
+}

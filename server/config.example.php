@@ -40,4 +40,28 @@ return [
   // every few hours. Leaving this as 'change-me' (or empty) keeps that
   // endpoint refusing every request, since anyone can reach its URL.
   'CRON_TOKEN' => 'change-me',
+
+  // Stripe ("Werbefrei"-Abo, server/lib/billing.php). STRIPE_SECRET_KEY and
+  // STRIPE_WEBHOOK_SECRET are real secrets - never commit real values here,
+  // never share them outside this file. The matching publishable key is
+  // NOT secret and goes in js/config.js instead (STRIPE_PUBLISHABLE_KEY),
+  // same treatment as FREESOUND_API_KEY/JAMENDO_CLIENT_ID there.
+  //
+  // Setup in the Stripe Dashboard:
+  //  1. Products -> add a recurring yearly price (e.g. "Random Jingle -
+  //     Werbefrei", 1,49 EUR / Jahr) -> copy its Price ID (price_...) into
+  //     STRIPE_PRICE_ID_ADFREE_YEARLY below.
+  //  2. Developers -> Webhooks -> add endpoint, URL
+  //     https://.../server/api/billing/webhook.php, events: checkout.session.completed,
+  //     customer.subscription.created, customer.subscription.updated,
+  //     customer.subscription.deleted, invoice.paid -> copy the signing
+  //     secret (whsec_...) into STRIPE_WEBHOOK_SECRET below.
+  //  3. Developers -> API keys -> copy the secret key (sk_... in test
+  //     mode, sk_live_... once ready) into STRIPE_SECRET_KEY, and the
+  //     publishable key (pk_...) into js/config.js.
+  //  4. Settings -> Billing -> Customer portal: make sure it's activated
+  //     (lets subscribers cancel/update payment method themselves).
+  'STRIPE_SECRET_KEY' => 'change-me',
+  'STRIPE_WEBHOOK_SECRET' => 'change-me',
+  'STRIPE_PRICE_ID_ADFREE_YEARLY' => 'change-me',
 ];

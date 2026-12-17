@@ -1,0 +1,12 @@
+# Generated invoice files (PDF/ZUGFeRD/XRechnung) live here, one set per
+# invoice. They must NEVER be directly reachable by URL - only
+# server/api/billing/invoice-download.php may read them, after checking the
+# requesting session actually owns the invoice. Same deny-all pattern as
+# server/uploads/.htaccess.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

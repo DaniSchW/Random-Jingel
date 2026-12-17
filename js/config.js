@@ -16,9 +16,16 @@
  * every request (https://developer.jamendo.com/v3.0) — not a secret, no
  * OAuth2 involved for search/streaming. Leave it empty to keep the Music
  * tab hidden entirely. Free client_id: https://devportal.jamendo.com/
+ *
+ * STRIPE_PUBLISHABLE_KEY is Stripe's publishable key (pk_... / pk_live_...)
+ * — by design not a secret (it can only create tokens/checkout sessions,
+ * never move money or read account data). The matching secret key lives
+ * server-side in server/config.php. Leave it empty to hide the "Werbefrei"
+ * purchase button entirely — see server/config.example.php for setup.
  */
 window.RJ_CONFIG = {
   "API_BASE_URL": "/server/api",
   "FREESOUND_API_KEY": "kjFgYPaUtNOMakFWpq5FOtO04xtShhSApAUB91FC",
-  "JAMENDO_CLIENT_ID": "1ce2becb"
+  "JAMENDO_CLIENT_ID": "1ce2becb",
+  "STRIPE_PUBLISHABLE_KEY": ""
 };

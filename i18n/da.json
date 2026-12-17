@@ -146,6 +146,24 @@
       "offline": "Offline — synkroniseres, når du er online igen.",
       "lastSync": "Sidst synkroniseret: {time}",
       "never": "Endnu ikke synkroniseret."
+    },
+    "billing": {
+      "title": "Reklamefri",
+      "activeStatus": "Reklamefri er aktiv – tak for din støtte! Gælder til {date} (fornyes automatisk).",
+      "activeStatusNoDate": "Reklamefri er aktiv – tak for din støtte!",
+      "inactiveHint": "Med \"Reklamefri\" (1,49 € / år) forsvinder reklamer helt, og du støtter den videre udvikling af appen.",
+      "buyButton": "Bliv reklamefri nu",
+      "manageButton": "Administrer abonnement",
+      "checkoutFailed": "Kunne ikke starte betaling: {error}",
+      "portalFailed": "Kunne ikke åbne abonnementsstyring: {error}",
+      "successToast": "Tak! Dit reklamefri-abonnement aktiveres – det kan tage et øjeblik.",
+      "cancelToast": "Køb annulleret.",
+      "invoicesTitle": "Fakturaer",
+      "noInvoicesYet": "Ingen fakturaer endnu.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Download mislykkedes."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "E-mailafsendelse tilgængelig",
       "disk_free": "Ledig diskplads",
       "ssl": "SSL-certifikat"
-    }
+    },
+    "tabVat": "Skat",
+    "vatHint": "Tidsstyret momsregel for fakturaer (PDF/ZUGFeRD/XRechnung). En nyoprettet regel gælder automatisk fra det valgte tidspunkt – allerede udstedte fakturaer ændres aldrig med tilbagevirkende kraft.",
+    "vatCurrentRegime": "Gælder i øjeblikket",
+    "vatColEffectiveFrom": "Gælder fra",
+    "vatColRegime": "Regel",
+    "vatColRate": "Momssats",
+    "vatColStatus": "Status",
+    "vatStatusActive": "Aktiv",
+    "vatStatusUpcoming": "Planlagt",
+    "vatStatusPast": "Tidligere",
+    "vatRegimeKleinunternehmer": "Lille erhvervsdrivende (§ 19 UStG)",
+    "vatRegimeRegular": "Normal beskatning",
+    "vatFormTitle": "Opret ny regel",
+    "vatFormEffectiveFromLabel": "Gælder fra",
+    "vatFormRegimeLabel": "Regel",
+    "vatFormRateLabel": "Momssats (%)",
+    "vatFormSubmit": "Opret",
+    "vatCreatedToast": "Ny regel gemt.",
+    "vatCreateFailedToast": "Reglen kunne ikke oprettes.",
+    "vatDeleteConfirm": "Slet virkelig den planlagte regel fra \"{date}\"?",
+    "vatDeletedToast": "Regel slettet."
   },
   "help": {
     "toggleTitle": "Vejledning & hjælp",

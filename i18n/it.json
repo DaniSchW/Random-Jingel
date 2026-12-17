@@ -146,6 +146,24 @@
       "offline": "Offline — la sincronizzazione avverrà quando tornerai online.",
       "lastSync": "Ultima sincronizzazione: {time}",
       "never": "Non ancora sincronizzato."
+    },
+    "billing": {
+      "title": "Senza pubblicità",
+      "activeStatus": "Senza pubblicità attivo – grazie per il tuo supporto! Valido fino al {date} (si rinnova automaticamente).",
+      "activeStatusNoDate": "Senza pubblicità attivo – grazie per il tuo supporto!",
+      "inactiveHint": "Con \"Senza pubblicità\" (1,49 € / anno) la pubblicità scompare completamente e sostieni lo sviluppo dell'app.",
+      "buyButton": "Passa a senza pubblicità",
+      "manageButton": "Gestisci abbonamento",
+      "checkoutFailed": "Impossibile avviare il pagamento: {error}",
+      "portalFailed": "Impossibile aprire la gestione dell'abbonamento: {error}",
+      "successToast": "Grazie! Il tuo abbonamento senza pubblicità è in attivazione – può richiedere un momento.",
+      "cancelToast": "Acquisto annullato.",
+      "invoicesTitle": "Fatture",
+      "noInvoicesYet": "Nessuna fattura ancora disponibile.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Download non riuscito."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "Invio e-mail disponibile",
       "disk_free": "Spazio libero su disco",
       "ssl": "Certificato SSL"
-    }
+    },
+    "tabVat": "Tasse",
+    "vatHint": "Regime IVA programmato per le fatture (PDF/ZUGFeRD/XRechnung). Una nuova voce si applica automaticamente dalla data scelta – le fatture già emesse non vengono mai modificate retroattivamente.",
+    "vatCurrentRegime": "Attualmente in vigore",
+    "vatColEffectiveFrom": "Valido dal",
+    "vatColRegime": "Regime",
+    "vatColRate": "Aliquota IVA",
+    "vatColStatus": "Stato",
+    "vatStatusActive": "Attivo",
+    "vatStatusUpcoming": "Programmato",
+    "vatStatusPast": "Passato",
+    "vatRegimeKleinunternehmer": "Piccola impresa (§ 19 UStG)",
+    "vatRegimeRegular": "Tassazione ordinaria",
+    "vatFormTitle": "Crea nuova voce",
+    "vatFormEffectiveFromLabel": "Valido dal",
+    "vatFormRegimeLabel": "Regime",
+    "vatFormRateLabel": "Aliquota IVA (%)",
+    "vatFormSubmit": "Crea",
+    "vatCreatedToast": "Nuova voce salvata.",
+    "vatCreateFailedToast": "Impossibile creare la voce.",
+    "vatDeleteConfirm": "Eliminare davvero la voce programmata dal \"{date}\"?",
+    "vatDeletedToast": "Voce eliminata."
   },
   "help": {
     "toggleTitle": "Guida e aiuto",

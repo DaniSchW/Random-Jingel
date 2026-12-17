@@ -93,6 +93,14 @@
   const syncStatusText = document.getElementById('syncStatusText');
   const signOutBtn = document.getElementById('signOutBtn');
   const syncNowBtn = document.getElementById('syncNowBtn');
+  const billingSection = document.getElementById('billingSection');
+  const billingActiveStatus = document.getElementById('billingActiveStatus');
+  const billingInactiveHint = document.getElementById('billingInactiveHint');
+  const billingBuyBtn = document.getElementById('billingBuyBtn');
+  const billingManageBtn = document.getElementById('billingManageBtn');
+  const billingMessage = document.getElementById('billingMessage');
+  const billingNoInvoices = document.getElementById('billingNoInvoices');
+  const billingInvoiceList = document.getElementById('billingInvoiceList');
 
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsDialog = document.getElementById('settingsDialog');
@@ -150,6 +158,7 @@
   const adminPanelUsers = document.getElementById('adminPanelUsers');
   const adminPanelUsage = document.getElementById('adminPanelUsage');
   const adminPanelStatus = document.getElementById('adminPanelStatus');
+  const adminPanelVat = document.getElementById('adminPanelVat');
   const adminUsageTotalVisits = document.getElementById('adminUsageTotalVisits');
   const adminUsageAvgDuration = document.getElementById('adminUsageAvgDuration');
   const adminUsageRows = document.getElementById('adminUsageRows');
@@ -158,6 +167,14 @@
   const adminStatusStorage = document.getElementById('adminStatusStorage');
   const adminStatusPhp = document.getElementById('adminStatusPhp');
   const adminStatusChecks = document.getElementById('adminStatusChecks');
+  const adminVatCurrentRegime = document.getElementById('adminVatCurrentRegime');
+  const adminVatRows = document.getElementById('adminVatRows');
+  const adminVatForm = document.getElementById('adminVatForm');
+  const adminVatEffectiveFrom = document.getElementById('adminVatEffectiveFrom');
+  const adminVatRegime = document.getElementById('adminVatRegime');
+  const adminVatRateField = document.getElementById('adminVatRateField');
+  const adminVatRate = document.getElementById('adminVatRate');
+  const adminVatFormMessage = document.getElementById('adminVatFormMessage');
 
   const exportDataBtn = document.getElementById('exportDataBtn');
   const importDataBtn = document.getElementById('importDataBtn');
@@ -178,8 +195,12 @@
   // isAdminRouteActive()) because RJSync.onStatusChange's callback below
   // fires synchronously on registration and already calls
   // isAdminRouteActive() - a const declared later would still be in its
-  // temporal dead zone at that point and throw.
+  // temporal dead zone at that point and throw. Same reason
+  // ADS_CONSENT_GATE_ENABLED lives here instead of next to
+  // updateAdArea()/updateConsentBanner() further down - that same callback
+  // also calls both of those now (to react to e.g. adFree changing).
   const ADMIN_PATH = '/platform';
+  const ADS_CONSENT_GATE_ENABLED = true;
   function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.remove('hidden');
@@ -1401,13 +1422,86 @@
     return RJI18n.t('account.syncStatus.never');
   }
 
-  function refreshAccountDialog() {
+  function formatBillingAmount(cents, currency) {
+    return new Intl.NumberFormat(RJI18n.getLocale(), { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+  }
+
+  function renderBillingInvoices(invoices) {
+    billingInvoiceList.innerHTML = '';
+    billingNoInvoices.classList.toggle('hidden', invoices.length > 0);
+    for (const invoice of invoices) {
+      const li = document.createElement('li');
+      li.className = 'billing-invoice-row';
+
+      const info = document.createElement('div');
+      info.className = 'billing-invoice-info';
+      const number = document.createElement('div');
+      number.textContent = invoice.invoice_number;
+      const amount = document.createElement('div');
+      amount.className = 'billing-invoice-amount';
+      amount.textContent = `${new Date(invoice.issued_at).toLocaleDateString(RJI18n.getLocale())} · ${formatBillingAmount(invoice.amount_gross_cents, invoice.currency)}`;
+      info.append(number, amount);
+
+      const downloads = document.createElement('div');
+      downloads.className = 'billing-invoice-downloads';
+      const formats = [
+        ['pdf', 'account.billing.downloadPdf', 'pdf', ''],
+        ['zugferd', 'account.billing.downloadZugferd', 'pdf', '-zugferd'],
+        ['xrechnung', 'account.billing.downloadXrechnung', 'xml', '-xrechnung'],
+      ];
+      for (const [format, i18nKey, ext, suffix] of formats) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-ghost admin-row-action';
+        btn.textContent = RJI18n.t(i18nKey);
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            await RJSync.downloadInvoice(invoice.id, format, `${invoice.invoice_number}${suffix}.${ext}`);
+          } catch (err) {
+            console.error('Rechnungs-Download fehlgeschlagen', err);
+            showToast(RJI18n.t('account.billing.downloadFailed'));
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        downloads.appendChild(btn);
+      }
+
+      li.append(info, downloads);
+      billingInvoiceList.appendChild(li);
+    }
+  }
+
+  function renderBillingSection(data) {
+    if (!data) return;
+    const isActive = !!data.ad_free;
+    billingActiveStatus.classList.toggle('hidden', !isActive);
+    billingInactiveHint.classList.toggle('hidden', isActive);
+    billingBuyBtn.classList.toggle('hidden', isActive);
+    billingManageBtn.classList.toggle('hidden', !data.has_subscription);
+    if (isActive) {
+      billingActiveStatus.textContent = data.current_period_end
+        ? RJI18n.t('account.billing.activeStatus', { date: new Date(data.current_period_end).toLocaleDateString(RJI18n.getLocale()) })
+        : RJI18n.t('account.billing.activeStatusNoDate');
+    }
+    renderBillingInvoices(data.invoices || []);
+  }
+
+  async function refreshAccountDialog() {
     const status = RJSync.getStatus();
     authLoggedOutView.classList.toggle('hidden', status.authenticated);
     authLoggedInView.classList.toggle('hidden', !status.authenticated);
+    billingSection.classList.toggle('hidden', !RJSync.isConfigured() || !status.authenticated);
+    billingMessage.classList.add('hidden');
     if (status.authenticated) {
       authUserEmail.textContent = status.email || '';
       syncStatusText.textContent = formatSyncStatus(status);
+      if (RJSync.isConfigured()) {
+        const data = await RJSync.refreshBillingStatus();
+        renderBillingSection(data);
+        updateAdArea();
+      }
     } else {
       authMessage.classList.add('hidden');
       authSendBtn.disabled = false;
@@ -1417,6 +1511,34 @@
   accountBtn.addEventListener('click', () => {
     refreshAccountDialog();
     accountDialog.showModal();
+  });
+
+  billingBuyBtn.addEventListener('click', async () => {
+    billingMessage.classList.add('hidden');
+    billingBuyBtn.disabled = true;
+    try {
+      const url = await RJSync.createCheckoutSession();
+      window.location.href = url;
+    } catch (err) {
+      console.error('Checkout-Start fehlgeschlagen', err);
+      billingMessage.textContent = RJI18n.t('account.billing.checkoutFailed', { error: err.message || err });
+      billingMessage.classList.remove('hidden');
+      billingBuyBtn.disabled = false;
+    }
+  });
+
+  billingManageBtn.addEventListener('click', async () => {
+    billingMessage.classList.add('hidden');
+    billingManageBtn.disabled = true;
+    try {
+      const url = await RJSync.createPortalSession();
+      window.location.href = url;
+    } catch (err) {
+      console.error('Billing-Portal-Start fehlgeschlagen', err);
+      billingMessage.textContent = RJI18n.t('account.billing.portalFailed', { error: err.message || err });
+      billingMessage.classList.remove('hidden');
+      billingManageBtn.disabled = false;
+    }
   });
 
   authForm.addEventListener('submit', async (e) => {
@@ -1456,6 +1578,8 @@
       ? RJI18n.t('header.accountTitleLoggedIn', { email: status.email })
       : RJI18n.t('header.accountTitleLoggedOut');
     if (accountDialog.open) refreshAccountDialog();
+    updateAdArea();
+    updateConsentBanner();
 
     const adminGate = status.authenticated && status.isAdmin;
     adminBtn.classList.toggle('hidden', !adminGate);
@@ -1516,6 +1640,7 @@
 
   let adminStatusLoaded = false;
   let adminUsageLoaded = false;
+  let adminVatLoaded = false;
 
   function setAdminTab(tab) {
     for (const btn of adminTabs.querySelectorAll('.admin-tab')) {
@@ -1525,8 +1650,10 @@
     adminPanelUsers.classList.toggle('hidden', tab !== 'users');
     adminPanelUsage.classList.toggle('hidden', tab !== 'usage');
     adminPanelStatus.classList.toggle('hidden', tab !== 'status');
+    adminPanelVat.classList.toggle('hidden', tab !== 'vat');
     if (tab === 'usage' && !adminUsageLoaded) loadAdminUsage();
     if (tab === 'status' && !adminStatusLoaded) loadAdminStatus();
+    if (tab === 'vat' && !adminVatLoaded) loadAdminVat();
   }
 
   adminTabs.addEventListener('click', (e) => {
@@ -1699,6 +1826,116 @@
     }
   }
 
+  function vatRegimeLabel(entry) {
+    return entry.kleinunternehmer
+      ? RJI18n.t('admin.vatRegimeKleinunternehmer')
+      : `${RJI18n.t('admin.vatRegimeRegular')} (${entry.vat_rate_percent}%)`;
+  }
+
+  function renderAdminVat(data) {
+    adminVatCurrentRegime.textContent = vatRegimeLabel(data.current);
+
+    const now = Date.now();
+    let activeFound = false;
+
+    adminVatRows.innerHTML = '';
+    for (const entry of data.entries) {
+      const isUpcoming = Date.parse(entry.effective_from) > now;
+      const isActive = !isUpcoming && !activeFound;
+      if (isActive) activeFound = true;
+      const statusKey = isUpcoming ? 'upcoming' : isActive ? 'active' : 'past';
+
+      const tr = document.createElement('tr');
+
+      const dateTd = document.createElement('td');
+      dateTd.textContent = new Date(entry.effective_from).toLocaleString(RJI18n.getLocale());
+
+      const regimeTd = document.createElement('td');
+      const regimeBadge = document.createElement('span');
+      regimeBadge.className = 'admin-vat-regime-badge';
+      regimeBadge.textContent = entry.kleinunternehmer
+        ? RJI18n.t('admin.vatRegimeKleinunternehmer')
+        : RJI18n.t('admin.vatRegimeRegular');
+      regimeTd.appendChild(regimeBadge);
+
+      const rateTd = document.createElement('td');
+      rateTd.textContent = entry.kleinunternehmer ? '–' : `${entry.vat_rate_percent}%`;
+
+      const statusTd = document.createElement('td');
+      const statusBadge = document.createElement('span');
+      statusBadge.className = `admin-vat-status-badge is-${statusKey}`;
+      statusBadge.textContent = RJI18n.t(`admin.vatStatus${statusKey[0].toUpperCase()}${statusKey.slice(1)}`);
+      statusTd.appendChild(statusBadge);
+
+      const actionsTd = document.createElement('td');
+      if (isUpcoming) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-danger admin-row-action';
+        deleteBtn.textContent = RJI18n.t('dialogCommon.delete');
+        deleteBtn.addEventListener('click', async () => {
+          if (!window.confirm(RJI18n.t('admin.vatDeleteConfirm', { date: dateTd.textContent }))) return;
+          try {
+            await RJSync.adminDeleteVatSetting(entry.id);
+            showToast(RJI18n.t('admin.vatDeletedToast'));
+            await loadAdminVat();
+          } catch (err) {
+            console.error('Admin: VAT-Regelung löschen fehlgeschlagen', err);
+            showToast(RJI18n.t('admin.actionFailedToast'));
+          }
+        });
+        actionsTd.appendChild(deleteBtn);
+      }
+
+      tr.append(dateTd, regimeTd, rateTd, statusTd, actionsTd);
+      adminVatRows.appendChild(tr);
+    }
+  }
+
+  async function loadAdminVat() {
+    try {
+      const data = await RJSync.adminVatSettings();
+      renderAdminVat(data);
+      adminVatLoaded = true;
+    } catch (err) {
+      console.error('Admin: VAT-Regelungen laden fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    }
+  }
+
+  function updateAdminVatRateFieldVisibility() {
+    const isKleinunternehmer = adminVatRegime.value === 'kleinunternehmer';
+    adminVatRateField.classList.toggle('hidden', isKleinunternehmer);
+  }
+  adminVatRegime.addEventListener('change', updateAdminVatRateFieldVisibility);
+  updateAdminVatRateFieldVisibility();
+
+  adminVatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    adminVatFormMessage.classList.add('hidden');
+
+    if (!adminVatEffectiveFrom.value) return;
+    const effectiveFromIso = new Date(adminVatEffectiveFrom.value).toISOString();
+    const kleinunternehmer = adminVatRegime.value === 'kleinunternehmer';
+    const vatRatePercent = kleinunternehmer ? 0 : parseFloat(adminVatRate.value);
+
+    const submitBtn = adminVatForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      await RJSync.adminCreateVatSetting(effectiveFromIso, kleinunternehmer, vatRatePercent);
+      showToast(RJI18n.t('admin.vatCreatedToast'));
+      adminVatForm.reset();
+      updateAdminVatRateFieldVisibility();
+      await loadAdminVat();
+    } catch (err) {
+      console.error('Admin: VAT-Regelung anlegen fehlgeschlagen', err);
+      adminVatFormMessage.textContent = err.message || RJI18n.t('admin.vatCreateFailedToast');
+      adminVatFormMessage.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
   async function enterAdminRoute() {
     // Legacy bookmarks/links used the #/admin hash - normalize those to the
     // real /platform path so the URL bar always reflects the real route.
@@ -1731,9 +1968,16 @@
       return;
     }
 
+    // Only a superadmin may change the VAT regime (server/api/admin/vat-
+    // settings*.php enforce this too) - hiding the tab for a plain admin
+    // avoids a confusing 403 when they click it.
+    const vatTabBtn = adminTabs.querySelector('[data-admin-tab="vat"]');
+    vatTabBtn.classList.toggle('hidden', !status.isSuperAdmin);
+
     adminLoading.classList.remove('hidden');
     try {
       adminStatusLoaded = false;
+      adminVatLoaded = false;
       setAdminTab('users');
       await loadAdminUsers();
       adminContent.classList.remove('hidden');
@@ -1939,20 +2183,22 @@
   // ---- Ad area ----
   // The A-Ads iframe only gets its src (via RJAds.requestAd) once ad-cookie
   // consent is granted; see js/ads.js and the index.html comment on #frame.
-  const ADS_CONSENT_GATE_ENABLED = true;
+  // (ADS_CONSENT_GATE_ENABLED itself is declared near ADMIN_PATH above -
+  // see the comment there for why.)
 
   function updateAdArea() {
     if (!ADS_CONSENT_GATE_ENABLED) return;
     const online = navigator.onLine;
     const consent = RJConsent.getStatus();
-    const shouldShowAds = online && consent === 'granted';
+    const adFree = RJSync.getStatus().adFree;
+    const shouldShowAds = online && consent === 'granted' && !adFree;
     adSlotAads.classList.toggle('hidden', !shouldShowAds);
     if (!shouldShowAds) return;
     RJAds.requestAd(aadsFrame);
   }
 
   function updateConsentBanner() {
-    if (!ADS_CONSENT_GATE_ENABLED) {
+    if (!ADS_CONSENT_GATE_ENABLED || RJSync.getStatus().adFree) {
       consentBanner.classList.add('hidden');
       return;
     }
@@ -2005,7 +2251,31 @@
       showToast(RJI18n.t('toast.loadFailed'));
     }
     applyRoute();
-    RJSync.init().catch((err) => console.error('RJSync.init fehlgeschlagen', err));
+
+    // Stripe Checkout redirects back to "?billing=success|cancel" (see
+    // create-checkout-session.php's success_url/cancel_url). The webhook
+    // that actually activates the subscription can lag a second or two
+    // behind the redirect, so after a success this refreshes the billing
+    // status once right after sign-in restores (inside RJSync.init()) and
+    // once more shortly after, to pick that up without the user having to
+    // reopen the account dialog themselves.
+    const billingParam = new URLSearchParams(window.location.search).get('billing');
+    if (billingParam === 'success' || billingParam === 'cancel') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('billing');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      showToast(RJI18n.t(billingParam === 'success' ? 'account.billing.successToast' : 'account.billing.cancelToast'));
+    }
+
+    const rjSyncInitPromise = RJSync.init().catch((err) => console.error('RJSync.init fehlgeschlagen', err));
+    if (billingParam === 'success') {
+      rjSyncInitPromise
+        .then(() => RJSync.refreshBillingStatus())
+        .then(updateAdArea)
+        .then(() => new Promise((resolve) => setTimeout(resolve, 4000)))
+        .then(() => RJSync.refreshBillingStatus())
+        .then(updateAdArea);
+    }
     purgeExpiredTrashAndRefresh().catch((err) => console.error('Papierkorb-Bereinigung fehlgeschlagen', err));
     setInterval(() => {
       purgeExpiredTrashAndRefresh().catch((err) => console.error('Papierkorb-Bereinigung fehlgeschlagen', err));

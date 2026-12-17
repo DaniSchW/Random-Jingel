@@ -578,6 +578,37 @@ button {
 .admin-status-dot.is-fail { background: var(--danger); }
 .admin-status-dot.is-neutral { background: var(--text-muted); }
 
+.admin-vat-form {
+  max-width: 360px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-vat-form h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+
+.admin-vat-regime-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg-elevated-2);
+  color: var(--text-muted);
+}
+
+.admin-vat-status-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.admin-vat-status-badge.is-active { color: #22c55e; }
+.admin-vat-status-badge.is-upcoming { color: var(--accent); }
+.admin-vat-status-badge.is-past { color: var(--text-muted); }
+
 .admin-status-row > span:last-child {
   display: flex;
   flex-wrap: wrap;
@@ -1193,6 +1224,58 @@ button.footer-link {
   font-size: 1.1rem;
 }
 
+.billing-section {
+  margin: 4px 0 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.billing-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.billing-section h3:not(:first-child) {
+  margin-top: 18px;
+}
+
+.billing-invoice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.billing-invoice-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+}
+
+.billing-invoice-row .billing-invoice-info {
+  flex: 1 1 auto;
+  min-width: 140px;
+}
+
+.billing-invoice-row .billing-invoice-amount {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.billing-invoice-downloads {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -1206,6 +1289,7 @@ button.footer-link {
 
 .field input[type="text"],
 .field input[type="number"],
+.field input[type="datetime-local"],
 .field select {
   background: var(--bg);
   border: 1px solid var(--border);

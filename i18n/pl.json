@@ -146,6 +146,24 @@
       "offline": "Offline — synchronizacja nastąpi po ponownym połączeniu.",
       "lastSync": "Ostatnia synchronizacja: {time}",
       "never": "Jeszcze nie zsynchronizowano."
+    },
+    "billing": {
+      "title": "Bez reklam",
+      "activeStatus": "Tryb bez reklam jest aktywny – dziękujemy za wsparcie! Obowiązuje do {date} (odnawia się automatycznie).",
+      "activeStatusNoDate": "Tryb bez reklam jest aktywny – dziękujemy za wsparcie!",
+      "inactiveHint": "Dzięki opcji „Bez reklam” (1,49 € / rok) reklamy znikają całkowicie, a Ty wspierasz dalszy rozwój aplikacji.",
+      "buyButton": "Przejdź na tryb bez reklam",
+      "manageButton": "Zarządzaj subskrypcją",
+      "checkoutFailed": "Nie udało się rozpocząć płatności: {error}",
+      "portalFailed": "Nie udało się otworzyć zarządzania subskrypcją: {error}",
+      "successToast": "Dziękujemy! Twoja subskrypcja bez reklam jest aktywowana – może to chwilę potrwać.",
+      "cancelToast": "Zakup anulowany.",
+      "invoicesTitle": "Faktury",
+      "noInvoicesYet": "Brak faktur.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Pobieranie nie powiodło się."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "Wysyłanie e-maili dostępne",
       "disk_free": "Wolne miejsce na dysku",
       "ssl": "Certyfikat SSL"
-    }
+    },
+    "tabVat": "Podatek",
+    "vatHint": "Zaplanowana w czasie zasada VAT dla faktur (PDF/ZUGFeRD/XRechnung). Nowo utworzony wpis obowiązuje automatycznie od wybranego momentu – już wystawione faktury nigdy nie są przez to zmieniane wstecznie.",
+    "vatCurrentRegime": "Aktualnie obowiązuje",
+    "vatColEffectiveFrom": "Obowiązuje od",
+    "vatColRegime": "Zasada",
+    "vatColRate": "Stawka VAT",
+    "vatColStatus": "Status",
+    "vatStatusActive": "Aktywna",
+    "vatStatusUpcoming": "Zaplanowana",
+    "vatStatusPast": "Przeszła",
+    "vatRegimeKleinunternehmer": "Mały przedsiębiorca (§ 19 UStG)",
+    "vatRegimeRegular": "Opodatkowanie standardowe",
+    "vatFormTitle": "Utwórz nowy wpis",
+    "vatFormEffectiveFromLabel": "Obowiązuje od",
+    "vatFormRegimeLabel": "Zasada",
+    "vatFormRateLabel": "Stawka VAT (%)",
+    "vatFormSubmit": "Utwórz",
+    "vatCreatedToast": "Nowy wpis zapisany.",
+    "vatCreateFailedToast": "Nie udało się utworzyć wpisu.",
+    "vatDeleteConfirm": "Czy na pewno usunąć zaplanowany wpis od \"{date}\"?",
+    "vatDeletedToast": "Wpis usunięty."
   },
   "help": {
     "toggleTitle": "Instrukcja i pomoc",

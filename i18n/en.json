@@ -146,6 +146,24 @@
       "offline": "Offline — will sync once you're back online.",
       "lastSync": "Last synced: {time}",
       "never": "Not synced yet."
+    },
+    "billing": {
+      "title": "Ad-free",
+      "activeStatus": "Ad-free is active – thank you for your support! Runs until {date} (renews automatically).",
+      "activeStatusNoDate": "Ad-free is active – thank you for your support!",
+      "inactiveHint": "\"Ad-free\" (€1.49 / year) removes ads completely and supports further development of the app.",
+      "buyButton": "Go ad-free now",
+      "manageButton": "Manage subscription",
+      "checkoutFailed": "Could not start checkout: {error}",
+      "portalFailed": "Could not open subscription management: {error}",
+      "successToast": "Thanks! Your ad-free subscription is being activated – this can take a moment.",
+      "cancelToast": "Purchase cancelled.",
+      "invoicesTitle": "Invoices",
+      "noInvoicesYet": "No invoices yet.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Download failed."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "Mail sending available",
       "disk_free": "Free disk space",
       "ssl": "SSL certificate"
-    }
+    },
+    "tabVat": "Tax",
+    "vatHint": "Time-scheduled VAT regime for invoices (PDF/ZUGFeRD/XRechnung). A newly created entry automatically applies from the chosen point in time – invoices already issued are never changed retroactively.",
+    "vatCurrentRegime": "Currently in effect",
+    "vatColEffectiveFrom": "Effective from",
+    "vatColRegime": "Regime",
+    "vatColRate": "VAT rate",
+    "vatColStatus": "Status",
+    "vatStatusActive": "Active",
+    "vatStatusUpcoming": "Scheduled",
+    "vatStatusPast": "Past",
+    "vatRegimeKleinunternehmer": "Small business (§ 19 UStG)",
+    "vatRegimeRegular": "Standard taxation",
+    "vatFormTitle": "Create new entry",
+    "vatFormEffectiveFromLabel": "Effective from",
+    "vatFormRegimeLabel": "Regime",
+    "vatFormRateLabel": "VAT rate (%)",
+    "vatFormSubmit": "Create",
+    "vatCreatedToast": "New entry saved.",
+    "vatCreateFailedToast": "Entry could not be created.",
+    "vatDeleteConfirm": "Really delete the scheduled entry from \"{date}\"?",
+    "vatDeletedToast": "Entry deleted."
   },
   "help": {
     "toggleTitle": "Guide & Help",

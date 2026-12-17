@@ -5,3 +5,7 @@ server/config.php
 server/uploads/*
 !server/uploads/.htaccess
 !server/uploads/.gitkeep
+server/vendor/
+server/invoices/*
+!server/invoices/.htaccess
+!server/invoices/.gitkeep

@@ -43,6 +43,7 @@ const RJSync = (() => {
     email: null,
     isAdmin: false,
     isSuperAdmin: false,
+    adFree: false,
     syncing: false,
     lastSyncAt: null,
     lastError: null,
@@ -400,6 +401,78 @@ const RJSync = (() => {
     return apiPostJson('/admin/delete-user.php', { user_id: userId, confirm });
   }
 
+  async function adminVatSettings() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson('/admin/vat-settings.php');
+  }
+
+  async function adminCreateVatSetting(effectiveFromIso, kleinunternehmer, vatRatePercent) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/vat-settings-create.php', {
+      effective_from: effectiveFromIso,
+      kleinunternehmer,
+      vat_rate_percent: vatRatePercent,
+    });
+  }
+
+  async function adminDeleteVatSetting(id) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/vat-settings-delete.php', { id });
+  }
+
+  // ---- Billing ("Werbefrei") ----
+  // status.adFree is what updateAdArea()/updateConsentBanner() in app.js
+  // actually read for ad-gating - refreshed right after sign-in and
+  // whenever the account dialog is opened, so it's always at most one
+  // dialog-open or page-load cycle stale. Defaults to false (ads shown)
+  // when unauthenticated/offline/backend not configured - the safe
+  // direction to be wrong in is never suppressing ads for someone who
+  // didn't actually pay for that.
+  async function refreshBillingStatus() {
+    if (!apiBase || !sessionToken) {
+      setStatus({ adFree: false });
+      return null;
+    }
+    try {
+      const data = await apiGetJson('/billing/status.php');
+      setStatus({ adFree: !!data.ad_free });
+      return data;
+    } catch (err) {
+      console.warn('Sync: Billing-Status laden fehlgeschlagen', err);
+      return null;
+    }
+  }
+
+  async function createCheckoutSession() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    const data = await apiPostJson('/billing/create-checkout-session.php', {});
+    return data.url;
+  }
+
+  async function createPortalSession() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    const data = await apiPostJson('/billing/portal.php', {});
+    return data.url;
+  }
+
+  // Invoice downloads need the session token as an Authorization header
+  // (not just a URL query param, to avoid it ending up in logs/history),
+  // so this can't be a plain <a href> - fetch as a blob and trigger the
+  // save the same way js/export.js's zip export already does.
+  async function downloadInvoice(invoiceId, format, filename) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    const res = await apiFetch(`/billing/invoice-download.php?id=${encodeURIComponent(invoiceId)}&format=${encodeURIComponent(format)}`, { method: 'GET' });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   // ---- Auth ----
   function persistSessionToken(token) {
     sessionToken = token;
@@ -427,11 +500,12 @@ const RJSync = (() => {
     await RJDB.claimUnownedRecords(user.id);
     startPolling();
     await syncAll();
+    refreshBillingStatus();
   }
 
   function onSignedOut() {
     stopPolling();
-    setStatus({ authenticated: false, email: null, isAdmin: false, isSuperAdmin: false });
+    setStatus({ authenticated: false, email: null, isAdmin: false, isSuperAdmin: false, adFree: false });
   }
 
   async function signInWithEmail(email) {
@@ -529,6 +603,13 @@ const RJSync = (() => {
     adminStatsOverview,
     adminSetRole,
     adminDeleteUser,
+    adminVatSettings,
+    adminCreateVatSetting,
+    adminDeleteVatSetting,
+    refreshBillingStatus,
+    createCheckoutSession,
+    createPortalSession,
+    downloadInvoice,
     purgeExpiredTrash,
   };
 })();

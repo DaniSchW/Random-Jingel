@@ -146,6 +146,24 @@
       "offline": "Offline — wird synchronisiert, sobald wieder online.",
       "lastSync": "Zuletzt synchronisiert: {time}",
       "never": "Noch nicht synchronisiert."
+    },
+    "billing": {
+      "title": "Werbefrei",
+      "activeStatus": "Werbefrei aktiv – vielen Dank für deine Unterstützung! Läuft bis {date} (verlängert sich automatisch).",
+      "activeStatusNoDate": "Werbefrei aktiv – vielen Dank für deine Unterstützung!",
+      "inactiveHint": "Mit „Werbefrei“ (1,49 € / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App.",
+      "buyButton": "Jetzt werbefrei werden",
+      "manageButton": "Abo verwalten",
+      "checkoutFailed": "Kauf konnte nicht gestartet werden: {error}",
+      "portalFailed": "Abo-Verwaltung konnte nicht geöffnet werden: {error}",
+      "successToast": "Danke! Dein Werbefrei-Abo wird aktiviert – das kann einen Moment dauern.",
+      "cancelToast": "Kauf abgebrochen.",
+      "invoicesTitle": "Rechnungen",
+      "noInvoicesYet": "Noch keine Rechnungen vorhanden.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Download fehlgeschlagen."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "E-Mail-Versand verfügbar",
       "disk_free": "Freier Speicherplatz",
       "ssl": "SSL-Zertifikat"
-    }
+    },
+    "tabVat": "Steuer",
+    "vatHint": "Zeitgesteuerte Umsatzsteuer-Regelung für Rechnungen (PDF/ZUGFeRD/XRechnung). Eine neu angelegte Regelung gilt automatisch ab dem gewählten Zeitpunkt – bereits ausgestellte Rechnungen werden dadurch nie rückwirkend verändert.",
+    "vatCurrentRegime": "Aktuell gültig",
+    "vatColEffectiveFrom": "Gültig ab",
+    "vatColRegime": "Regelung",
+    "vatColRate": "MwSt.-Satz",
+    "vatColStatus": "Status",
+    "vatStatusActive": "Aktiv",
+    "vatStatusUpcoming": "Geplant",
+    "vatStatusPast": "Vergangen",
+    "vatRegimeKleinunternehmer": "Kleinunternehmer (§ 19 UStG)",
+    "vatRegimeRegular": "Regelbesteuerung",
+    "vatFormTitle": "Neue Regelung anlegen",
+    "vatFormEffectiveFromLabel": "Gültig ab",
+    "vatFormRegimeLabel": "Regelung",
+    "vatFormRateLabel": "MwSt.-Satz (%)",
+    "vatFormSubmit": "Anlegen",
+    "vatCreatedToast": "Neue Regelung gespeichert.",
+    "vatCreateFailedToast": "Regelung konnte nicht angelegt werden.",
+    "vatDeleteConfirm": "Geplante Regelung ab „{date}“ wirklich löschen?",
+    "vatDeletedToast": "Regelung gelöscht."
   },
   "help": {
     "toggleTitle": "Anleitung & Hilfe",

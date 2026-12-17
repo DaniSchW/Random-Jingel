@@ -146,6 +146,24 @@
       "offline": "Offline — synchronizace proběhne, jakmile budete znovu online.",
       "lastSync": "Poslední synchronizace: {time}",
       "never": "Zatím nesynchronizováno."
+    },
+    "billing": {
+      "title": "Bez reklam",
+      "activeStatus": "Režim bez reklam je aktivní – děkujeme za podporu! Platí do {date} (automaticky se obnovuje).",
+      "activeStatusNoDate": "Režim bez reklam je aktivní – děkujeme za podporu!",
+      "inactiveHint": "Díky „Bez reklam“ (1,49 € / rok) reklamy zcela zmizí a podpoříte další vývoj aplikace.",
+      "buyButton": "Přejít na bez reklam",
+      "manageButton": "Spravovat předplatné",
+      "checkoutFailed": "Platbu se nepodařilo spustit: {error}",
+      "portalFailed": "Správu předplatného se nepodařilo otevřít: {error}",
+      "successToast": "Děkujeme! Vaše předplatné bez reklam se aktivuje – může to chvíli trvat.",
+      "cancelToast": "Nákup zrušen.",
+      "invoicesTitle": "Faktury",
+      "noInvoicesYet": "Zatím žádné faktury.",
+      "downloadPdf": "PDF",
+      "downloadZugferd": "ZUGFeRD",
+      "downloadXrechnung": "XRechnung",
+      "downloadFailed": "Stahování se nezdařilo."
     }
   },
   "settings": {
@@ -255,7 +273,28 @@
       "mail_function_available": "Odesílání e-mailů dostupné",
       "disk_free": "Volné místo na disku",
       "ssl": "SSL certifikát"
-    }
+    },
+    "tabVat": "Daň",
+    "vatHint": "Časově naplánovaný režim DPH pro faktury (PDF/ZUGFeRD/XRechnung). Nově vytvořený záznam platí automaticky od zvoleného okamžiku – již vystavené faktury tím nejsou nikdy zpětně měněny.",
+    "vatCurrentRegime": "Aktuálně platí",
+    "vatColEffectiveFrom": "Platí od",
+    "vatColRegime": "Režim",
+    "vatColRate": "Sazba DPH",
+    "vatColStatus": "Stav",
+    "vatStatusActive": "Aktivní",
+    "vatStatusUpcoming": "Naplánováno",
+    "vatStatusPast": "Minulé",
+    "vatRegimeKleinunternehmer": "Malý podnikatel (§ 19 UStG)",
+    "vatRegimeRegular": "Standardní zdanění",
+    "vatFormTitle": "Vytvořit nový záznam",
+    "vatFormEffectiveFromLabel": "Platí od",
+    "vatFormRegimeLabel": "Režim",
+    "vatFormRateLabel": "Sazba DPH (%)",
+    "vatFormSubmit": "Vytvořit",
+    "vatCreatedToast": "Nový záznam uložen.",
+    "vatCreateFailedToast": "Záznam se nepodařilo vytvořit.",
+    "vatDeleteConfirm": "Opravdu smazat naplánovaný záznam od „{date}“?",
+    "vatDeletedToast": "Záznam smazán."
   },
   "help": {
     "toggleTitle": "Návod a nápověda",
