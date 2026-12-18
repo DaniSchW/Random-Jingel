@@ -134,6 +134,7 @@
   const consentBanner = document.getElementById('consentBanner');
   const consentAcceptBtn = document.getElementById('consentAcceptBtn');
   const consentDeclineBtn = document.getElementById('consentDeclineBtn');
+  const consentBuyBtn = document.getElementById('consentBuyBtn');
 
   // The legal pages only exist in German and English (see impressum.html /
   // impressum.en.html etc.) — every other supported language falls back to
@@ -2319,6 +2320,13 @@
 
   consentAcceptBtn.addEventListener('click', () => RJConsent.setStatus('granted'));
   consentDeclineBtn.addEventListener('click', () => RJConsent.setStatus('denied'));
+  // Not a consent decision - just a shortcut into the same account dialog
+  // the cloud icon opens, so someone who'd rather pay than decide right
+  // now can start the Werbefrei checkout straight from the banner.
+  consentBuyBtn.addEventListener('click', () => {
+    refreshAccountDialog();
+    accountDialog.showModal();
+  });
 
   RJConsent.onChange((value) => {
     updateAdArea();

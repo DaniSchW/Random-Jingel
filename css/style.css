@@ -379,6 +379,7 @@ button {
   flex-wrap: wrap;
   gap: 10px;
   flex: 0 0 auto;
+  max-width: 100%;
   margin-left: auto;
 }
 
@@ -1775,6 +1776,24 @@ button.footer-link {
 
 .btn-consent:hover {
   background: var(--bg);
+  border-color: var(--text-muted);
+}
+
+/* The third, non-consent option (opens the account dialog to buy ad-free)
+   - deliberately not .btn-consent, see the comment on #consentBuyBtn in
+   index.html: it must read as calmer than Accept/Decline, not as a third
+   equally-weighted consent choice. */
+.btn-consent-buy {
+  background: transparent;
+  border: 1.5px dashed var(--border);
+  color: var(--text-muted);
+  min-width: 160px;
+  text-align: center;
+}
+
+.btn-consent-buy:hover {
+  background: var(--bg-elevated-2);
+  color: var(--text);
   border-color: var(--text-muted);
 }
 

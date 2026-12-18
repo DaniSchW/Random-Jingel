@@ -211,9 +211,10 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookieindstillinger",
-    "text": "Vi vil gerne vise dig annoncer via A-Ads — det kræver annoncecookies. Hvis du afviser, vises der ingen annoncer.",
-    "accept": "Accepter annoncecookies",
-    "decline": "Afvis",
+    "text": "Vi vil gerne vise dig annoncer via A-Ads — det kræver annoncecookies. Hvis du afviser, vises der ingen annoncer, men cloud-synkronisering og nye kategorier bliver begrænset. Du kan også købe Random Jingle reklamefri.",
+    "accept": "Brug med annoncer",
+    "decline": "Afvis, uden annoncer",
+    "buy": "Køb reklamefri",
     "settingsLabel": "Annoncecookies",
     "settingsGranted": "Accepteret (A-Ads)",
     "settingsDenied": "Afvist (ingen annoncer)",

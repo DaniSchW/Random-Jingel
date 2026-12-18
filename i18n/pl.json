@@ -211,9 +211,10 @@
   },
   "consent": {
     "bannerAriaLabel": "Ustawienia plików cookie",
-    "text": "Chcielibyśmy wyświetlać Ci reklamy za pośrednictwem A-Ads — wymaga to plików cookie reklamowych. Jeśli odmówisz, żadne reklamy nie będą wyświetlane.",
-    "accept": "Akceptuj pliki cookie reklamowe",
-    "decline": "Odmów",
+    "text": "Chcielibyśmy wyświetlać Ci reklamy za pośrednictwem A-Ads — wymaga to plików cookie reklamowych. Jeśli odmówisz, żadne reklamy nie będą wyświetlane, ale synchronizacja w chmurze i nowe kategorie będą ograniczone. Możesz też kupić Random Jingle bez reklam.",
+    "accept": "Używaj z reklamami",
+    "decline": "Odmów, bez reklam",
+    "buy": "Kup bez reklam",
     "settingsLabel": "Pliki cookie reklamowe",
     "settingsGranted": "Zaakceptowano (A-Ads)",
     "settingsDenied": "Odrzucono (brak reklam)",

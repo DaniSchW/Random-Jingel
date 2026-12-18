@@ -346,23 +346,37 @@
 </main>
 
 <!-- Ad-cookie consent banner: only shown while RJConsent.getStatus() is
-     null (no decision yet). Accept -> A-Ads loads and the ad slot shows;
-     Decline -> no ad slot at all (there's no non-consent-requiring fallback
-     provider anymore). Reachable again later via Settings. -->
+     null (no decision yet) and the account isn't ad-free. "Mit Werbung
+     nutzen" -> A-Ads loads and the ad slot shows, Cloud-Sync stays
+     available; "Ohne Werbung ablehnen" -> no ad slot, and (see
+     RJConsent.onChange() in app.js / RJSync.onSignedIn() in sync.js)
+     Cloud-Sync is blocked and new categories are capped at 2 unless the
+     account is ad-free or an admin; "Werbefrei kaufen" doesn't itself set
+     a consent value, it just opens the account dialog so the checkout in
+     there can be started - the banner stays up until an actual decision
+     is made or the purchase completes. Reachable again later via
+     Settings (the two-way accept/decline toggle there; buying ad-free is
+     always reachable via the account/cloud icon). -->
 <div id="consentBanner" class="consent-banner hidden" role="region" aria-label="Cookie-Einstellungen" data-i18n-aria-label="consent.bannerAriaLabel">
   <p data-i18n="consent.text">
-    Wir würden dir gerne Werbung über A-Ads zeigen — dafür setzen
-    wir Werbe-Cookies. Lehnst du ab, wird keine Werbung angezeigt.
+    Wir würden dir gerne Werbung über A-Ads zeigen — dafür setzen wir Werbe-Cookies.
+    Lehnst du ab, wird keine Werbung angezeigt, aber Cloud-Sync und neue Kategorien
+    sind dann eingeschränkt. Alternativ kannst du Random Jingle auch werbefrei kaufen.
   </p>
-  <!-- Both buttons deliberately share the exact same visual weight (size,
-       border, background, font-weight) — neither is styled as the
+  <!-- Accept and Decline deliberately share the exact same visual weight
+       (size, border, background, font-weight) — neither is styled as the
        "preferred" option. Consent must be freely given; a banner that
        makes Accept visually louder than Decline (e.g. solid accent color
        vs. a faint ghost button) is a recognized dark pattern and invalid
-       consent under GDPR. -->
+       consent under GDPR. "Werbefrei kaufen" isn't a consent choice at
+       all (it doesn't call RJConsent.setStatus()), so it's intentionally
+       styled as the calmer, de-emphasized third option (.btn-consent-buy)
+       instead of matching the other two - that keeps the actual consent
+       decision neutral while still surfacing the paid alternative. -->
   <div class="consent-actions">
-    <button id="consentDeclineBtn" type="button" class="btn btn-consent" data-i18n="consent.decline">Ablehnen</button>
-    <button id="consentAcceptBtn" type="button" class="btn btn-consent" data-i18n="consent.accept">Werbe-Cookies akzeptieren</button>
+    <button id="consentDeclineBtn" type="button" class="btn btn-consent" data-i18n="consent.decline">Ohne Werbung ablehnen</button>
+    <button id="consentAcceptBtn" type="button" class="btn btn-consent" data-i18n="consent.accept">Mit Werbung nutzen</button>
+    <button id="consentBuyBtn" type="button" class="btn btn-consent-buy" data-i18n="consent.buy">Werbefrei kaufen</button>
   </div>
 </div>
 

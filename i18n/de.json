@@ -211,9 +211,10 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookie-Einstellungen",
-    "text": "Wir würden dir gerne Werbung über A-Ads zeigen — dafür setzen wir Werbe-Cookies. Lehnst du ab, wird keine Werbung angezeigt.",
-    "accept": "Werbe-Cookies akzeptieren",
-    "decline": "Ablehnen",
+    "text": "Wir würden dir gerne Werbung über A-Ads zeigen — dafür setzen wir Werbe-Cookies. Lehnst du ab, wird keine Werbung angezeigt, aber Cloud-Sync und neue Kategorien sind dann eingeschränkt. Alternativ kannst du Random Jingle auch werbefrei kaufen.",
+    "accept": "Mit Werbung nutzen",
+    "decline": "Ohne Werbung ablehnen",
+    "buy": "Werbefrei kaufen",
     "settingsLabel": "Werbe-Cookies",
     "settingsGranted": "Akzeptiert (A-Ads)",
     "settingsDenied": "Abgelehnt (keine Werbung)",
