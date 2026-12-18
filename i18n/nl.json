@@ -46,7 +46,8 @@
     "imprint": "Colofon",
     "privacy": "Privacybeleid",
     "terms": "Voorwaarden",
-    "support": "Ondersteunen"
+    "support": "Ondersteunen",
+    "cancelContracts": "Contracten hier opzeggen"
   },
   "dialogCommon": {
     "cancel": "Annuleren",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Account & synchronisatie",
     "loggedOutIntro": "Meld je aan met een magic link om je categorieën en jingles op al je apparaten te synchroniseren. Zonder aanmelden blijft de app volledig offline en lokaal werken.",
-    "syncGateHint": "Let op: synchroniseren werkt alleen als je advertenties toestaat of “Advertentievrij” (€ 1,49 / jaar, beschikbaar na inloggen) koopt. Zonder een van beide opties blijven je categorieën en jingles alleen lokaal op dit apparaat.",
+    "syncGateHint": "Let op: synchroniseren werkt alleen als je advertenties toestaat of “Advertentievrij” ({price} / jaar, beschikbaar na inloggen) koopt. Zonder een van beide opties blijven je categorieën en jingles alleen lokaal op dit apparaat.",
     "emailLabel": "E-mailadres",
     "emailPlaceholder": "jij@voorbeeld.nl",
     "sendMagicLink": "Magic link versturen",
@@ -153,7 +154,7 @@
       "title": "Advertentievrij",
       "activeStatus": "Advertentievrij actief – bedankt voor je steun! Loopt tot {date} (wordt automatisch verlengd).",
       "activeStatusNoDate": "Advertentievrij actief – bedankt voor je steun!",
-      "inactiveHint": "Met 'Advertentievrij' (€ 1,49 / jaar) verdwijnt reclame volledig en steun je de verdere ontwikkeling van de app.",
+      "inactiveHint": "Met 'Advertentievrij' ({price} / jaar) verdwijnt reclame volledig en steun je de verdere ontwikkeling van de app. Wordt jaarlijks verlengd, altijd opzegbaar tegen het einde van de looptijd.",
       "buyButton": "Nu advertentievrij worden",
       "manageButton": "Abonnement beheren",
       "checkoutFailed": "Afrekenen kon niet worden gestart: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "Er is geen secret key ingesteld in Beheer › Stripe.",
       "adminPriceMissing": "Er is geen prijs-ID ingesteld in Beheer › Stripe.",
       "blockedHint": "Je hebt advertenties geweigerd, daarom is cloud-synchronisatie gepauzeerd. Word advertentievrij, of gebruik de app in plaats daarvan met advertenties.",
-      "useWithAds": "Gebruiken met advertenties"
+      "useWithAds": "Gebruiken met advertenties",
+      "processingStatus": "Je betaling wordt nog verwerkt (bijv. SEPA-incasso). Advertentievrij wordt daarna automatisch geactiveerd.",
+      "renewalFailed": "De verlenging kon niet worden afgeschreven. Voeg een geldige betaalmethode toe – de afschrijving wordt dan direct opnieuw geprobeerd. Advertentievrij blijft actief tot {date}.",
+      "renewalPending": "Advertentievrij wordt verlengd – de betaling wordt verwerkt.",
+      "activeRenews": "Advertentievrij actief tot {date} – bedankt voor je steun! Daarna automatisch verlengd voor {price} per jaar.",
+      "activeCancelled": "Opgezegd – Advertentievrij loopt nog tot {date}. Daarna wordt er niets meer afgeschreven.",
+      "paymentMethod": "Betaalmethode: {method}",
+      "updatePmButton": "Betaalmethode wijzigen",
+      "updatePmFailed": "Betaalmethode kon niet worden gewijzigd: {error}",
+      "pmUpdatedToast": "Betaalmethode opgeslagen.",
+      "resumeButton": "Opzegging intrekken",
+      "resumeDone": "Opzegging ingetrokken – Advertentievrij wordt weer automatisch verlengd.",
+      "cancelButton": "Advertentievrij opzeggen",
+      "cancelConfirmText": "Wil je Advertentievrij opzeggen? De opzegging gaat in op {date}; tot dan blijft de app advertentievrij. Daarna wordt er niets meer afgeschreven. Je ontvangt een bevestiging per e-mail.",
+      "cancelConfirmTextNow": "Wil je Advertentievrij opzeggen? Daarna wordt er niets meer afgeschreven. Je ontvangt een bevestiging per e-mail.",
+      "cancelConfirmButton": "Nu opzeggen",
+      "cancelDone": "Je opzegging is ontvangen op {received} en gaat in op {date}. Er is een bevestiging per e-mail naar je verstuurd.",
+      "cancelFailed": "Opzeggen mislukt: {error}. Je kunt ook opzeggen via \"Contracten hier opzeggen\"."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "E-mailverzending beschikbaar",
       "stripe_configured": "Stripe-gegevens geconfigureerd",
       "disk_free": "Vrije schijfruimte",
-      "ssl": "SSL-certificaat"
+      "ssl": "SSL-certificaat",
+      "billing_cron": "Facturatierun (cron)"
     },
     "tabVat": "Belasting",
     "vatHint": "Tijdgestuurde btw-regeling voor facturen (PDF/ZUGFeRD/XRechnung). Een nieuw aangemaakte regeling geldt automatisch vanaf het gekozen tijdstip – reeds uitgegeven facturen worden hierdoor nooit met terugwerkende kracht gewijzigd.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Geplande regeling vanaf '{date}' echt verwijderen?",
     "vatDeletedToast": "Regeling verwijderd.",
     "tabStripe": "Stripe",
-    "stripeHint": "Inloggegevens voor het \"Advertentievrij\"-abonnement via Stripe Checkout. Optioneel – zonder deze gegevens blijft de koopknop gewoon verborgen; advertentievrij kan nog steeds handmatig worden toegekend via het tabblad Gebruikers.",
+    "stripeHint": "Advertentievrij wordt door de app zelf gefactureerd: Stripe slaat alleen de betaalmethode op; prijs, verlenging en facturen beheert de app. Zonder secret key blijft de koopknop verborgen; Advertentievrij kan nog steeds handmatig worden vrijgegeven in het tabblad Gebruikers.",
     "stripeFormTitle": "Gegevens wijzigen",
     "stripeSecretKeyLabel": "Secret key",
     "stripeWebhookSecretLabel": "Webhook secret",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Land",
     "invoiceCreateSubmit": "Aanmaken",
     "invoiceCreatedToast": "Factuur aangemaakt.",
-    "invoiceCreateFailedToast": "Factuur kon niet worden aangemaakt."
+    "invoiceCreateFailedToast": "Factuur kon niet worden aangemaakt.",
+    "stripePriceLabel": "Prijs Advertentievrij (€ per jaar, bruto)",
+    "stripePriceHint": "Geldt direct voor alle nieuwe aankopen en wordt overal in de app getoond. Bestaande klanten behouden hun prijs.",
+    "stripeWebhookTitle": "Webhook in Stripe",
+    "stripeWebhookHint": "Voeg in Stripe onder Ontwikkelaars › Webhooks deze URL toe met de volgende gebeurtenissen en sla het ondertekeningsgeheim (whsec_…) hierboven op:",
+    "stripeActiveCustomers": "Klanten met automatische verlenging",
+    "billingNeverRun": "nog nooit uitgevoerd",
+    "adFreeViaOwnRenews": "Advertentievrij tot {date} (wordt verlengd)",
+    "adFreeViaOwnCancelled": "Advertentievrij tot {date} (opgezegd)"
   },
   "help": {
     "toggleTitle": "Handleiding & hulp",

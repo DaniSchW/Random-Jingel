@@ -5,11 +5,9 @@
  * thing in Verwaltung that affects money.
  *
  * secret_key/webhook_secret are only ever returned masked (prefix + last 4,
- * see rj_stripe_mask_secret()). price_id_adfree_yearly isn't a
- * secret (it's a plain Stripe object id, already visible in Checkout
- * Session URLs/the Stripe Dashboard to anyone with less access than this
- * endpoint requires), so it's returned in full - lets a superadmin confirm
- * what's configured without having to blindly retype it to change it.
+ * see rj_stripe_mask_secret()). The "Werbefrei" price itself is kept here
+ * too (own yearly billing, see server/lib/adfree.php) - no Stripe product
+ * or price id is needed any more.
  */
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
@@ -30,10 +28,16 @@ function rj_stripe_mask_secret(string $value): ?string {
   return ($m[0] ?? '') . '…' . substr($value, -4);
 }
 
+$activeCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_auto_renew = 1')->fetchColumn();
+$cfg = rj_config();
+
 rj_json_response([
+  'adfree_price_cents' => rj_adfree_price_cents($db),
+  'billing_last_run_at' => rj_datetime_to_iso(rj_adfree_last_run($db)),
+  'active_customers' => $activeCustomers,
+  'webhook_url' => rtrim($cfg['APP_BASE_URL'], '/') . '/server/api/billing/webhook.php',
   'secret_key_set' => $settings['secret_key'] !== '',
   'secret_key_hint' => rj_stripe_mask_secret($settings['secret_key']),
   'webhook_secret_set' => $settings['webhook_secret'] !== '',
   'webhook_secret_hint' => rj_stripe_mask_secret($settings['webhook_secret']),
-  'price_id_adfree_yearly' => $settings['price_id_adfree_yearly'],
 ]);

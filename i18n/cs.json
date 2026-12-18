@@ -46,7 +46,8 @@
     "imprint": "Tiráž",
     "privacy": "Ochrana soukromí",
     "terms": "Podmínky",
-    "support": "Podpořit"
+    "support": "Podpořit",
+    "cancelContracts": "Vypovědět smlouvy zde"
   },
   "dialogCommon": {
     "cancel": "Zrušit",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Účet a synchronizace",
     "loggedOutIntro": "Přihlaste se pomocí magického odkazu, abyste mohli synchronizovat kategorie a jingly mezi zařízeními. Bez přihlášení aplikace i nadále funguje zcela offline a lokálně.",
-    "syncGateHint": "Poznámka: synchronizace funguje pouze pokud buď povolíš reklamy, nebo si koupíš „Bez reklam“ (1,49 € / rok, dostupné po přihlášení). Bez jedné z těchto možností zůstanou tvé kategorie a znělky jen lokálně v tomto zařízení.",
+    "syncGateHint": "Poznámka: synchronizace funguje pouze pokud buď povolíš reklamy, nebo si koupíš „Bez reklam“ ({price} / rok, dostupné po přihlášení). Bez jedné z těchto možností zůstanou tvé kategorie a znělky jen lokálně v tomto zařízení.",
     "emailLabel": "E-mailová adresa",
     "emailPlaceholder": "vy@priklad.cz",
     "sendMagicLink": "Odeslat magický odkaz",
@@ -153,7 +154,7 @@
       "title": "Bez reklam",
       "activeStatus": "Režim bez reklam je aktivní – děkujeme za podporu! Platí do {date} (automaticky se obnovuje).",
       "activeStatusNoDate": "Režim bez reklam je aktivní – děkujeme za podporu!",
-      "inactiveHint": "Díky „Bez reklam“ (1,49 € / rok) reklamy zcela zmizí a podpoříte další vývoj aplikace.",
+      "inactiveHint": "Díky „Bez reklam“ ({price} / rok) reklamy zcela zmizí a podpoříte další vývoj aplikace. Obnovuje se každý rok, lze kdykoli vypovědět ke konci období.",
       "buyButton": "Přejít na bez reklam",
       "manageButton": "Spravovat předplatné",
       "checkoutFailed": "Platbu se nepodařilo spustit: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "V Správa › Stripe není nastaven tajný klíč.",
       "adminPriceMissing": "V Správa › Stripe není nastaveno ID ceny.",
       "blockedHint": "Odmítl jsi reklamy, proto je cloudová synchronizace pozastavena. Přejdi na režim bez reklam, nebo používej aplikaci s reklamami.",
-      "useWithAds": "Používat s reklamami"
+      "useWithAds": "Používat s reklamami",
+      "processingStatus": "Tvoje platba se ještě zpracovává (např. inkaso SEPA). „Bez reklam“ se poté aktivuje automaticky.",
+      "renewalFailed": "Prodloužení se nepodařilo strhnout. Zadej prosím platný platební prostředek – platba se pak hned zopakuje. „Bez reklam“ zůstává aktivní do {date}.",
+      "renewalPending": "„Bez reklam“ se právě prodlužuje – platba se zpracovává.",
+      "activeRenews": "„Bez reklam“ aktivní do {date} – děkujeme za podporu! Poté se automaticky prodlouží za {price} ročně.",
+      "activeCancelled": "Vypovězeno – „Bez reklam“ běží ještě do {date}. Poté se už nic nestrhne.",
+      "paymentMethod": "Platební prostředek: {method}",
+      "updatePmButton": "Změnit platební prostředek",
+      "updatePmFailed": "Platební prostředek se nepodařilo změnit: {error}",
+      "pmUpdatedToast": "Platební prostředek uložen.",
+      "resumeButton": "Zrušit výpověď",
+      "resumeDone": "Výpověď zrušena – „Bez reklam“ se opět automaticky prodlužuje.",
+      "cancelButton": "Vypovědět „Bez reklam“",
+      "cancelConfirmText": "Chceš vypovědět „Bez reklam“? Výpověď nabývá účinnosti {date}; do té doby zůstává aplikace bez reklam. Poté se už nic nestrhne. Potvrzení dostaneš e-mailem.",
+      "cancelConfirmTextNow": "Chceš vypovědět „Bez reklam“? Poté se už nic nestrhne. Potvrzení dostaneš e-mailem.",
+      "cancelConfirmButton": "Vypovědět nyní",
+      "cancelDone": "Tvoje výpověď byla přijata {received} a nabývá účinnosti {date}. Potvrzení ti bylo zasláno e-mailem.",
+      "cancelFailed": "Výpověď se nezdařila: {error}. Vypovědět můžeš také přes „Vypovědět smlouvy zde“."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "Odesílání e-mailů dostupné",
       "stripe_configured": "Přihlašovací údaje Stripe nastaveny",
       "disk_free": "Volné místo na disku",
-      "ssl": "SSL certifikát"
+      "ssl": "SSL certifikát",
+      "billing_cron": "Zúčtování (cron)"
     },
     "tabVat": "Daň",
     "vatHint": "Časově naplánovaný režim DPH pro faktury (PDF/ZUGFeRD/XRechnung). Nově vytvořený záznam platí automaticky od zvoleného okamžiku – již vystavené faktury tím nejsou nikdy zpětně měněny.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Opravdu smazat naplánovaný záznam od „{date}“?",
     "vatDeletedToast": "Záznam smazán.",
     "tabStripe": "Stripe",
-    "stripeHint": "Přístupové údaje pro předplatné \"Bez reklam\" přes Stripe Checkout. Volitelné – bez těchto údajů zůstane tlačítko nákupu jednoduše skryté, režim bez reklam lze i nadále udělit ručně v záložce Uživatelé.",
+    "stripeHint": "„Bez reklam“ účtuje aplikace sama: Stripe ukládá pouze platební prostředek; cenu, prodloužení a faktury spravuje aplikace. Bez tajného klíče zůstane tlačítko nákupu skryté; „Bez reklam“ lze stále odemknout ručně na kartě Uživatelé.",
     "stripeFormTitle": "Změnit přístupové údaje",
     "stripeSecretKeyLabel": "Secret Key",
     "stripeWebhookSecretLabel": "Webhook Secret",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Země",
     "invoiceCreateSubmit": "Vytvořit",
     "invoiceCreatedToast": "Faktura vytvořena.",
-    "invoiceCreateFailedToast": "Fakturu se nepodařilo vytvořit."
+    "invoiceCreateFailedToast": "Fakturu se nepodařilo vytvořit.",
+    "stripePriceLabel": "Cena „Bez reklam“ (€ ročně, brutto)",
+    "stripePriceHint": "Platí okamžitě pro všechny nové nákupy a zobrazuje se všude v aplikaci. Stávající zákazníci si ponechají svou cenu.",
+    "stripeWebhookTitle": "Webhook ve Stripe",
+    "stripeWebhookHint": "Ve Stripe v sekci Vývojáři › Webhooky přidej tuto URL s následujícími událostmi a výše ulož podpisové tajemství (whsec_…):",
+    "stripeActiveCustomers": "Zákazníci s automatickým prodloužením",
+    "billingNeverRun": "ještě neproběhlo",
+    "adFreeViaOwnRenews": "Bez reklam do {date} (prodlužuje se)",
+    "adFreeViaOwnCancelled": "Bez reklam do {date} (vypovězeno)"
   },
   "help": {
     "toggleTitle": "Návod a nápověda",

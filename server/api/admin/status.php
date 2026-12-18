@@ -83,12 +83,20 @@ $result['checks']['mail_function_available'] = ['ok' => $mailAvailable, 'detail'
 // "Werbefrei"-Abo is actually wired up. See server/api/admin/stripe-
 // settings.php (superadmin-only) for where they're actually entered.
 $stripeSettings = rj_stripe_settings($db);
-$stripeKeysSet = $stripeSettings['secret_key'] !== ''
-  && $stripeSettings['webhook_secret'] !== ''
-  && $stripeSettings['price_id_adfree_yearly'] !== '';
+$stripeKeysSet = $stripeSettings['secret_key'] !== '' && $stripeSettings['webhook_secret'] !== '';
 $result['checks']['stripe_configured'] = [
   'ok' => $stripeKeysSet,
   'detail' => $stripeKeysSet ? null : 'In Verwaltung > Stripe eintragen',
+];
+
+// Verlängerungen/Erinnerungen laufen über den Cron (server/cron/migrate.php).
+// Nur relevant, sobald es überhaupt Werbefrei-Kunden gibt.
+$lastRun = rj_dt(rj_adfree_last_run($db));
+$hasCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_auto_renew = 1')->fetchColumn() > 0;
+$runOk = $lastRun !== null && $lastRun > rj_utc_now()->modify('-3 hours');
+$result['checks']['billing_cron'] = [
+  'ok' => (!$hasCustomers && $lastRun === null) ? null : $runOk,
+  'detail' => $lastRun ? $lastRun->format(DateTime::ATOM) : null,
 ];
 
 $diskFree = @disk_free_space($uploadsDir);

@@ -1330,6 +1330,7 @@ button.footer-link {
 .field.hidden { display: none; }
 
 .field input[type="text"],
+.field input[type="email"],
 .field input[type="password"],
 .field input[type="number"],
 .field input[type="datetime-local"],
@@ -1885,3 +1886,17 @@ button.footer-link {
 /* billingErrorText() (js/app.js) separates the admin-only detail with a
    blank line. */
 #billingMessage { white-space: pre-line; }
+
+/* kuendigen.html (öffentliche Kündigung, § 312k BGB) */
+.cancel-form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; margin: 16px 0 24px; }
+.cancel-form.hidden { display: none; }
+.cancel-form .btn { align-self: flex-start; }
+.cancel-error { color: var(--danger, #ef4444); }
+.cancel-done { margin: 16px 0 24px; }
+
+/* Konto-Dialog: eigene Jahresabrechnung */
+.billing-warning { color: var(--danger, #ef4444); }
+.billing-cancel-confirm { border: 1px solid var(--border, #333); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.billing-cancel-confirm p { margin-top: 0; }
+.account-cancel-link { display: inline-block; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted, #9ca3af); }
+.admin-code { display: inline-block; max-width: 100%; margin: 2px 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }

@@ -46,7 +46,8 @@
     "imprint": "Om udgiveren",
     "privacy": "Privatliv",
     "terms": "Vilkår",
-    "support": "Støt"
+    "support": "Støt",
+    "cancelContracts": "Opsig aftaler her"
   },
   "dialogCommon": {
     "cancel": "Annuller",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Konto & synkronisering",
     "loggedOutIntro": "Log ind med et magisk link for at synkronisere dine kategorier og jingles på tværs af enheder. Uden login fungerer appen fortsat helt offline og lokalt.",
-    "syncGateHint": "Bemærk: Synkronisering fungerer kun, hvis du enten tillader annoncer eller køber “Annoncefri” (1,49 € / år, tilgængelig efter login). Uden en af disse to muligheder forbliver dine kategorier og jingler kun lokale på denne enhed.",
+    "syncGateHint": "Bemærk: Synkronisering fungerer kun, hvis du enten tillader annoncer eller køber “Annoncefri” ({price} / år, tilgængelig efter login). Uden en af disse to muligheder forbliver dine kategorier og jingler kun lokale på denne enhed.",
     "emailLabel": "E-mailadresse",
     "emailPlaceholder": "dig@eksempel.dk",
     "sendMagicLink": "Send magisk link",
@@ -153,7 +154,7 @@
       "title": "Reklamefri",
       "activeStatus": "Reklamefri er aktiv – tak for din støtte! Gælder til {date} (fornyes automatisk).",
       "activeStatusNoDate": "Reklamefri er aktiv – tak for din støtte!",
-      "inactiveHint": "Med \"Reklamefri\" (1,49 € / år) forsvinder reklamer helt, og du støtter den videre udvikling af appen.",
+      "inactiveHint": "Med \"Reklamefri\" ({price} / år) forsvinder reklamer helt, og du støtter den videre udvikling af appen. Fornyes årligt, kan til enhver tid opsiges til periodens udløb.",
       "buyButton": "Bliv reklamefri nu",
       "manageButton": "Administrer abonnement",
       "checkoutFailed": "Kunne ikke starte betaling: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "Der er ikke angivet en hemmelig nøgle under Administration › Stripe.",
       "adminPriceMissing": "Der er ikke angivet et pris-ID under Administration › Stripe.",
       "blockedHint": "Du har afvist annoncer, så cloud-synkronisering er sat på pause. Bliv reklamefri, eller brug appen med annoncer i stedet.",
-      "useWithAds": "Brug med annoncer"
+      "useWithAds": "Brug med annoncer",
+      "processingStatus": "Din betaling behandles stadig (f.eks. SEPA-betalingsservice). Reklamefri aktiveres derefter automatisk.",
+      "renewalFailed": "Fornyelsen kunne ikke trækkes. Tilføj venligst et gyldigt betalingsmiddel – trækket forsøges så igen med det samme. Reklamefri forbliver aktiv indtil {date}.",
+      "renewalPending": "Reklamefri fornyes – betalingen behandles.",
+      "activeRenews": "Reklamefri aktiv indtil {date} – tak for din støtte! Fornyes derefter automatisk for {price} om året.",
+      "activeCancelled": "Opsagt – Reklamefri kører indtil {date}. Derefter trækkes der ikke mere.",
+      "paymentMethod": "Betalingsmiddel: {method}",
+      "updatePmButton": "Skift betalingsmiddel",
+      "updatePmFailed": "Betalingsmidlet kunne ikke ændres: {error}",
+      "pmUpdatedToast": "Betalingsmiddel gemt.",
+      "resumeButton": "Fortryd opsigelse",
+      "resumeDone": "Opsigelse fortrudt – Reklamefri fornyes igen automatisk.",
+      "cancelButton": "Opsig Reklamefri",
+      "cancelConfirmText": "Vil du opsige Reklamefri? Opsigelsen træder i kraft den {date}; indtil da forbliver appen reklamefri. Derefter trækkes der ikke mere. Du modtager en bekræftelse på e-mail.",
+      "cancelConfirmTextNow": "Vil du opsige Reklamefri? Derefter trækkes der ikke mere. Du modtager en bekræftelse på e-mail.",
+      "cancelConfirmButton": "Opsig nu",
+      "cancelDone": "Din opsigelse blev modtaget {received} og træder i kraft den {date}. En bekræftelse er sendt til dig på e-mail.",
+      "cancelFailed": "Opsigelse mislykkedes: {error}. Du kan også opsige via \"Opsig aftaler her\"."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "E-mailafsendelse tilgængelig",
       "stripe_configured": "Stripe-loginoplysninger konfigureret",
       "disk_free": "Ledig diskplads",
-      "ssl": "SSL-certifikat"
+      "ssl": "SSL-certifikat",
+      "billing_cron": "Afregningskørsel (cron)"
     },
     "tabVat": "Skat",
     "vatHint": "Tidsstyret momsregel for fakturaer (PDF/ZUGFeRD/XRechnung). En nyoprettet regel gælder automatisk fra det valgte tidspunkt – allerede udstedte fakturaer ændres aldrig med tilbagevirkende kraft.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Slet virkelig den planlagte regel fra \"{date}\"?",
     "vatDeletedToast": "Regel slettet.",
     "tabStripe": "Stripe",
-    "stripeHint": "Adgangsoplysninger til \"Annoncefri\"-abonnementet via Stripe Checkout. Valgfrit – uden disse oplysninger forbliver køb-knappen blot skjult, og annoncefri kan stadig gives manuelt under fanen Brugere.",
+    "stripeHint": "Reklamefri afregnes af appen selv: Stripe gemmer kun betalingsmidlet; pris, fornyelse og fakturaer styres af appen. Uden secret key forbliver købsknappen skjult; Reklamefri kan stadig låses op manuelt under fanen Brugere.",
     "stripeFormTitle": "Rediger adgangsoplysninger",
     "stripeSecretKeyLabel": "Secret key",
     "stripeWebhookSecretLabel": "Webhook secret",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Land",
     "invoiceCreateSubmit": "Opret",
     "invoiceCreatedToast": "Faktura oprettet.",
-    "invoiceCreateFailedToast": "Fakturaen kunne ikke oprettes."
+    "invoiceCreateFailedToast": "Fakturaen kunne ikke oprettes.",
+    "stripePriceLabel": "Pris Reklamefri (€ pr. år, brutto)",
+    "stripePriceHint": "Gælder straks for alle nye køb og vises overalt i appen. Eksisterende kunder beholder deres pris.",
+    "stripeWebhookTitle": "Webhook i Stripe",
+    "stripeWebhookHint": "I Stripe under Udviklere › Webhooks tilføjer du denne URL med følgende hændelser og gemmer signaturhemmeligheden (whsec_…) ovenfor:",
+    "stripeActiveCustomers": "Kunder med automatisk fornyelse",
+    "billingNeverRun": "aldrig kørt",
+    "adFreeViaOwnRenews": "Reklamefri indtil {date} (fornyes)",
+    "adFreeViaOwnCancelled": "Reklamefri indtil {date} (opsagt)"
   },
   "help": {
     "toggleTitle": "Vejledning & hjælp",

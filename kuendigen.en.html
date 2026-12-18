@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancel contracts here – Random Jingle</title>
+<meta name="theme-color" content="#121212">
+<meta name="robots" content="noindex">
+<link rel="icon" href="app-icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <a class="logo" href="index.html">
+    <svg class="logo-lockup" viewBox="0 0 340 64" role="img" aria-label="Random Jingle">
+      <circle cx="32" cy="32" r="30" fill="#6D28D9"/>
+      <rect x="15" y="24" width="6" height="16" rx="3" fill="#FACC15"/>
+      <rect x="24" y="19" width="6" height="26" rx="3" fill="#FACC15"/>
+      <rect x="33" y="12" width="6" height="40" rx="3" fill="#FACC15"/>
+      <rect x="42" y="20" width="6" height="24" rx="3" fill="#FACC15"/>
+      <text x="76" y="43" font-family="'Baloo 2','Poppins','Segoe UI',system-ui,sans-serif" font-weight="700" font-size="34" fill="#F2F2F4">Random Jingle</text>
+    </svg>
+  </a>
+</header>
+
+<!-- Kündigungsschaltfläche nach § 312k BGB: ohne Anmeldung erreichbar,
+     zweistufig (diese Seite = Bestätigungsseite, Button = Kündigung),
+     Eingangsbestätigung sofort hier und per E-Mail
+     (server/api/billing/cancel-public.php). -->
+<main class="legal-content">
+  <h1>Cancel contracts here</h1>
+  <p>Here you can cancel “Ad-free” for Random Jingle – no sign-in needed. The cancellation takes effect at the end of the period you have already paid for; until then the app stays ad-free. Nothing will be charged after that.</p>
+
+  <form id="cancelForm" class="cancel-form" novalidate>
+    <label class="field">
+      <span>Email address of your account</span>
+      <input id="cancelEmail" type="email" required autocomplete="email" maxlength="255">
+    </label>
+    <label class="field">
+      <span>Name (optional)</span>
+      <input id="cancelName" type="text" autocomplete="name" maxlength="255">
+    </label>
+    <p class="field-hint">Type of cancellation: ordinary cancellation at the earliest possible date (end of the paid period).</p>
+    <p id="cancelError" class="field-hint cancel-error hidden" role="alert"></p>
+    <button type="submit" id="cancelSubmit" class="btn btn-danger">Cancel now</button>
+  </form>
+
+  <div id="cancelDone" class="cancel-done hidden" role="status">
+    <h2>Your cancellation has been received</h2>
+    <p>Thank you. We have received your cancellation. We will send a confirmation stating the date it takes effect to the email address of your account.</p>
+    <p><strong>Received on:</strong> <span id="cancelReceivedAt"></span></p>
+    <p><strong>Email address of your account:</strong> <span id="cancelDoneEmail"></span></p>
+    <p class="field-hint">Tip: save or print this page as proof. If no email arrives, please check your spam folder or contact us (see imprint).</p>
+  </div>
+
+  <p><a href="index.html">&larr; Back to the app</a></p>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('cancelForm');
+  var emailInput = document.getElementById('cancelEmail');
+  var nameInput = document.getElementById('cancelName');
+  var errorEl = document.getElementById('cancelError');
+  var submitBtn = document.getElementById('cancelSubmit');
+  function showError(text) { errorEl.textContent = text; errorEl.classList.remove('hidden'); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errorEl.classList.add('hidden');
+    var email = emailInput.value.trim();
+    if (!emailInput.checkValidity() || !email) { showError('Please enter a valid email address.'); return; }
+    submitBtn.disabled = true;
+    fetch('server/api/billing/cancel-public.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, name: nameInput.value.trim() })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.message || ('HTTP ' + res.status));
+        return body;
+      });
+    }).then(function (body) {
+      var at = body.received_at ? new Date(body.received_at) : new Date();
+      document.getElementById('cancelReceivedAt').textContent = at.toLocaleString('en-GB');
+      document.getElementById('cancelDoneEmail').textContent = email;
+      form.classList.add('hidden');
+      document.getElementById('cancelDone').classList.remove('hidden');
+    }).catch(function (err) {
+      showError('The cancellation could not be sent. Please try again or contact us (see imprint).' + ' (' + err.message + ')');
+      submitBtn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

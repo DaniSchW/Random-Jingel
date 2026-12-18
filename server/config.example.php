@@ -60,23 +60,19 @@ return [
   // browser. Verwaltung > Status (any admin) shows whether Stripe is
   // configured, without ever exposing the actual values.
   //
-  // Setup in the Stripe Dashboard:
-  //  1. Products -> add a recurring yearly price (e.g. "Random Jingle -
-  //     Werbefrei", 1,49 EUR / Jahr) -> copy its Price ID (price_...) into
-  //     STRIPE_PRICE_ID_ADFREE_YEARLY below.
+  // "Werbefrei" is billed by the app itself (server/lib/adfree.php): the
+  // price is set in Verwaltung > Stripe, Stripe only stores the payment
+  // method - no Stripe product/price needed. Setup in the Stripe Dashboard:
+  //  1. Developers -> API keys -> secret key (sk_live_...), or a restricted
+  //     key with write access to Checkout Sessions, PaymentIntents and
+  //     Customers plus read access to SetupIntents, PaymentMethods, Charges.
   //  2. Developers -> Webhooks -> add endpoint, URL
-  //     https://.../server/api/billing/webhook.php, events: checkout.session.completed,
-  //     customer.subscription.created, customer.subscription.updated,
-  //     customer.subscription.deleted, invoice.paid -> copy the signing
-  //     secret (whsec_...) into STRIPE_WEBHOOK_SECRET below.
-  //  3. Developers -> API keys -> copy the secret key (sk_... in test
-  //     mode, sk_live_... once ready) into STRIPE_SECRET_KEY below.
-  //  4. Settings -> Billing -> Customer portal: make sure it's activated
-  //     (lets subscribers cancel/update payment method themselves).
-  // Checkout itself always asks for the buyer's full name and address
-  // (billing_address_collection=required, set in rj_stripe_create_checkout_session())
-  // so every invoice carries a complete address, not just an email - no
-  // separate setup needed for that.
+  //     https://.../server/api/billing/webhook.php, events:
+  //     payment_intent.succeeded, payment_intent.processing,
+  //     payment_intent.payment_failed, checkout.session.completed -> copy
+  //     the signing secret (whsec_...).
+  // Enter both in Verwaltung > Stripe (preferred) or below.
+  // STRIPE_PRICE_ID_ADFREE_YEARLY is no longer used (legacy).
   'STRIPE_SECRET_KEY' => 'change-me',
   'STRIPE_WEBHOOK_SECRET' => 'change-me',
   'STRIPE_PRICE_ID_ADFREE_YEARLY' => 'change-me',

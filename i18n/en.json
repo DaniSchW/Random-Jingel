@@ -46,7 +46,8 @@
     "imprint": "Imprint",
     "privacy": "Privacy Policy",
     "terms": "Terms",
-    "support": "Support"
+    "support": "Support",
+    "cancelContracts": "Cancel contracts here"
   },
   "dialogCommon": {
     "cancel": "Cancel",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Account & sync",
     "loggedOutIntro": "Sign in with a magic link to sync your categories and jingles across devices. Without signing in, the app keeps working fully offline and locally.",
-    "syncGateHint": "Note: Syncing only works if you either allow ads or buy “Ad-free” (€1.49 / year, available after signing in). Without either option, your categories and jingles stay local to this device only.",
+    "syncGateHint": "Note: Syncing only works if you either allow ads or buy “Ad-free” ({price} / year, available after signing in). Without either option, your categories and jingles stay local to this device only.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendMagicLink": "Send magic link",
@@ -153,7 +154,7 @@
       "title": "Ad-free",
       "activeStatus": "Ad-free is active – thank you for your support! Runs until {date} (renews automatically).",
       "activeStatusNoDate": "Ad-free is active – thank you for your support!",
-      "inactiveHint": "\"Ad-free\" (€1.49 / year) removes ads completely and supports further development of the app.",
+      "inactiveHint": "“Ad-free” ({price} / year) removes ads completely and supports further development of the app. Renews yearly, cancel any time to the end of the term.",
       "buyButton": "Go ad-free now",
       "manageButton": "Manage subscription",
       "checkoutFailed": "Could not start checkout: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "No secret key is set in Admin › Stripe.",
       "adminPriceMissing": "No price ID is set in Admin › Stripe.",
       "blockedHint": "You declined ads, so cloud sync is paused. Go ad-free, or use the app with ads instead.",
-      "useWithAds": "Use with ads"
+      "useWithAds": "Use with ads",
+      "processingStatus": "Your payment is still being processed (e.g. SEPA direct debit). Ad-free will be activated automatically afterwards.",
+      "renewalFailed": "The renewal could not be charged. Please add a valid payment method – the charge will then be retried right away. Ad-free stays active until {date}.",
+      "renewalPending": "Ad-free is being renewed – the payment is being processed.",
+      "activeRenews": "Ad-free active until {date} – thank you for your support! It then renews automatically for {price} per year.",
+      "activeCancelled": "Cancelled – Ad-free runs until {date}. Nothing will be charged after that.",
+      "paymentMethod": "Payment method: {method}",
+      "updatePmButton": "Change payment method",
+      "updatePmFailed": "Payment method could not be changed: {error}",
+      "pmUpdatedToast": "Payment method saved.",
+      "resumeButton": "Undo cancellation",
+      "resumeDone": "Cancellation undone – Ad-free renews automatically again.",
+      "cancelButton": "Cancel Ad-free",
+      "cancelConfirmText": "Do you want to cancel Ad-free? The cancellation takes effect on {date}; until then the app stays ad-free. Nothing will be charged after that. You will receive a confirmation by email.",
+      "cancelConfirmTextNow": "Do you want to cancel Ad-free? Nothing will be charged after that. You will receive a confirmation by email.",
+      "cancelConfirmButton": "Cancel now",
+      "cancelDone": "Your cancellation was received on {received} and takes effect on {date}. A confirmation has been sent to you by email.",
+      "cancelFailed": "Cancellation failed: {error}. You can also cancel via “Cancel contracts here”."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "Mail sending available",
       "stripe_configured": "Stripe credentials configured",
       "disk_free": "Free disk space",
-      "ssl": "SSL certificate"
+      "ssl": "SSL certificate",
+      "billing_cron": "Billing run (cron)"
     },
     "tabVat": "Tax",
     "vatHint": "Time-scheduled VAT regime for invoices (PDF/ZUGFeRD/XRechnung). A newly created entry automatically applies from the chosen point in time – invoices already issued are never changed retroactively.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Really delete the scheduled entry from \"{date}\"?",
     "vatDeletedToast": "Entry deleted.",
     "tabStripe": "Stripe",
-    "stripeHint": "Credentials for the “Ad-free” subscription via Stripe Checkout. Optional – without these, the buy button simply stays hidden; ad-free can still be granted manually in the Users tab.",
+    "stripeHint": "Ad-free is billed by the app itself: Stripe only stores the payment method; price, renewal and invoices are managed by the app. Without a secret key the buy button stays hidden; Ad-free can still be unlocked manually in the Users tab.",
     "stripeFormTitle": "Change credentials",
     "stripeSecretKeyLabel": "Secret key",
     "stripeWebhookSecretLabel": "Webhook secret",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Country",
     "invoiceCreateSubmit": "Create",
     "invoiceCreatedToast": "Invoice created.",
-    "invoiceCreateFailedToast": "Invoice could not be created."
+    "invoiceCreateFailedToast": "Invoice could not be created.",
+    "stripePriceLabel": "Ad-free price (€ per year, gross)",
+    "stripePriceHint": "Applies immediately to all new purchases and is shown everywhere in the app. Existing customers keep their price.",
+    "stripeWebhookTitle": "Webhook in Stripe",
+    "stripeWebhookHint": "In Stripe under Developers › Webhooks, add this URL with the following events and save the signing secret (whsec_…) above:",
+    "stripeActiveCustomers": "Customers with automatic renewal",
+    "billingNeverRun": "never run",
+    "adFreeViaOwnRenews": "Ad-free until {date} (renews)",
+    "adFreeViaOwnCancelled": "Ad-free until {date} (cancelled)"
   },
   "help": {
     "toggleTitle": "Guide & Help",

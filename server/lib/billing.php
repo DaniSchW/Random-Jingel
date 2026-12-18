@@ -9,6 +9,7 @@
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/invoice.php';
+require_once __DIR__ . '/mail.php';
 
 const RJ_STRIPE_API_BASE = 'https://api.stripe.com/v1';
 
@@ -118,14 +119,20 @@ function rj_save_stripe_settings(PDO $db, array $values): void {
 
 // Low-level Stripe API call. $params is form-encoded (Stripe's API accepts
 // application/x-www-form-urlencoded with PHP-style bracketed array keys,
-// which http_build_query() already produces for nested arrays). Returns the
-// decoded JSON body. Throws RuntimeException on a transport error or a
-// non-2xx response (message taken from Stripe's own error.message where
-// present, so callers/logs see the real reason, e.g. "No such price").
-function rj_stripe_request(string $method, string $path, array $params = []): array {
-  $secretKey = rj_stripe_settings(rj_db())['secret_key'];
+// which http_build_query() already produces for nested arrays). Returns
+// [http_status, decoded_body] without judging the status - see
+// rj_stripe_request() for the throwing variant most callers want. Throws
+// only if no key is configured or the transport itself fails.
+// $GLOBALS['RJ_STRIPE_TRANSPORT'] (callable, tests only) replaces the real
+// HTTP call so the billing logic can run against a fake Stripe.
+function rj_stripe_request_raw(string $method, string $path, array $params = [], ?PDO $db = null, ?string $idempotencyKey = null): array {
+  $secretKey = rj_stripe_settings($db ?? rj_db())['secret_key'];
   if ($secretKey === '') {
     throw new RuntimeException('stripe_not_configured');
+  }
+
+  if (isset($GLOBALS['RJ_STRIPE_TRANSPORT']) && is_callable($GLOBALS['RJ_STRIPE_TRANSPORT'])) {
+    return ($GLOBALS['RJ_STRIPE_TRANSPORT'])($method, $path, $params, $idempotencyKey);
   }
 
   $url = RJ_STRIPE_API_BASE . $path;
@@ -136,13 +143,17 @@ function rj_stripe_request(string $method, string $path, array $params = []): ar
     $body = http_build_query($params);
   }
 
+  $headers = [];
+  if ($body !== null) $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+  if ($idempotencyKey !== null) $headers[] = 'Idempotency-Key: ' . $idempotencyKey;
+
   $ch = curl_init($url);
   curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_CUSTOMREQUEST => $method,
     CURLOPT_USERPWD => $secretKey . ':',
     CURLOPT_TIMEOUT => 20,
-    CURLOPT_HTTPHEADER => $body !== null ? ['Content-Type: application/x-www-form-urlencoded'] : [],
+    CURLOPT_HTTPHEADER => $headers,
   ]);
   if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
 
@@ -159,58 +170,19 @@ function rj_stripe_request(string $method, string $path, array $params = []): ar
   if (!is_array($decoded)) {
     throw new RuntimeException('stripe_invalid_response');
   }
+  return [$status, $decoded];
+}
+
+// Throws RuntimeException on a non-2xx response (message taken from
+// Stripe's own error.message where present, so callers/logs see the real
+// reason, e.g. "No such customer").
+function rj_stripe_request(string $method, string $path, array $params = [], ?PDO $db = null, ?string $idempotencyKey = null): array {
+  [$status, $decoded] = rj_stripe_request_raw($method, $path, $params, $db, $idempotencyKey);
   if ($status < 200 || $status >= 300) {
     $message = $decoded['error']['message'] ?? ('stripe_error_' . $status);
     throw new RuntimeException($message);
   }
   return $decoded;
-}
-
-// Creates a Stripe Checkout Session (mode=subscription) for the configured
-// "Werbefrei" yearly price. $user is the row from rj_require_session().
-// Reuses an existing Stripe customer (so repeat purchases/portal access
-// stay on one customer record) or lets Stripe create one, tied back to our
-// user via client_reference_id + metadata (belt-and-suspenders: the webhook
-// handler can recover the user id from either).
-function rj_stripe_create_checkout_session(array $user, string $successUrl, string $cancelUrl): string {
-  $priceId = rj_stripe_settings(rj_db())['price_id_adfree_yearly'];
-  if ($priceId === '') {
-    throw new RuntimeException('stripe_price_not_configured');
-  }
-
-  $params = [
-    'mode' => 'subscription',
-    'line_items' => [['price' => $priceId, 'quantity' => 1]],
-    'success_url' => $successUrl,
-    'cancel_url' => $cancelUrl,
-    'client_reference_id' => $user['id'],
-    'metadata' => ['user_id' => $user['id']],
-    'subscription_data' => ['metadata' => ['user_id' => $user['id']]],
-    'allow_promotion_codes' => 'true',
-    // Required so every invoice (including yearly renewals, which Stripe
-    // generates straight from the Customer record with no further Checkout
-    // involved) carries a full name/address - see server/lib/invoice.php
-    // and rj_webhook_handle_invoice_paid() below for where that's read
-    // back out.
-    'billing_address_collection' => 'required',
-  ];
-
-  $existingCustomerId = rj_db()->prepare('SELECT stripe_customer_id FROM users WHERE id = ?');
-  $existingCustomerId->execute([$user['id']]);
-  $customerId = $existingCustomerId->fetchColumn();
-
-  if ($customerId) {
-    $params['customer'] = $customerId;
-    // Without this, Checkout collects the address but never writes it back
-    // onto an already-existing Customer, so a repeat purchase would ask
-    // for the address again and still not persist it for the next renewal.
-    $params['customer_update'] = ['name' => 'auto', 'address' => 'auto'];
-  } else {
-    $params['customer_email'] = $user['email'];
-  }
-
-  $session = rj_stripe_request('POST', '/checkout/sessions', $params);
-  return $session['url'];
 }
 
 // Creates a Stripe Billing Portal session so a subscriber can update their
@@ -306,9 +278,26 @@ function rj_apply_stripe_webhook_event(PDO $db, array $event): void {
   $type = $event['type'] ?? '';
   $obj = $event['data']['object'] ?? [];
   switch ($type) {
-    case 'checkout.session.completed':
-      rj_webhook_handle_checkout_completed($db, $obj);
+    // Own yearly billing (server/lib/adfree.php): Stripe only holds the
+    // payment method, the app charges and renews itself.
+    case 'payment_intent.succeeded':
+      rj_adfree_payment_succeeded($db, $obj);
       break;
+    case 'payment_intent.processing':
+      rj_adfree_payment_processing($db, $obj);
+      break;
+    case 'payment_intent.payment_failed':
+      rj_adfree_payment_failed($db, $obj);
+      break;
+    case 'checkout.session.completed':
+      if (($obj['mode'] ?? '') === 'setup') {
+        rj_adfree_setup_completed($db, $obj);
+      } elseif (($obj['mode'] ?? 'subscription') === 'subscription') {
+        rj_webhook_handle_checkout_completed($db, $obj);
+      }
+      break;
+    // Legacy: "Werbefrei" bought as a Stripe subscription before the switch
+    // to own billing keeps working until it ends.
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
     case 'customer.subscription.deleted':
@@ -449,17 +438,27 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
 // server/api/admin/{invoice-create,invoice-mark-paid,user-unlock}.php bauen
 // hierauf auf, komplett ohne Stripe-Zugriff.
 
-// Ist Werbefrei aktiv? Über Stripe (aktives/trialing-Abo) ODER über eine
-// zeitlich befristete manuelle Freischaltung (users.manual_ad_free_until in
-// der Zukunft) - beide Wege sind gleichwertig und schließen sich nicht aus.
-// Einzige Stelle, die diese Berechnung macht (server/api/billing/status.php,
-// admin/users.php und admin/invoices.php rufen sie alle auf), damit Stripe-
-// und manueller Pfad nie auseinanderlaufen können.
-function rj_user_ad_free(array $userRow): bool {
+// Ist Werbefrei aktiv? Über die eigene Jahresabrechnung (bezahlt bis
+// adfree_paid_until, plus Kulanzfrist solange eine fällige Verlängerung
+// noch läuft/wiederholt wird), über ein altes Stripe-Abo (active/trialing)
+// ODER über eine zeitlich befristete manuelle Freischaltung. Einzige
+// Stelle, die diese Berechnung macht - Aufrufer selektieren dafür
+// RJ_USER_ADFREE_COLUMNS.
+const RJ_USER_ADFREE_COLUMNS = 'subscription_status, subscription_current_period_end, manual_ad_free_until, adfree_paid_until, adfree_auto_renew';
+
+function rj_user_ad_free(array $userRow, ?int $now = null): bool {
+  $now ??= time();
   $viaStripe = in_array($userRow['subscription_status'] ?? '', ['active', 'trialing'], true);
   $manualUntil = $userRow['manual_ad_free_until'] ?? null;
-  $viaManual = $manualUntil !== null && strtotime($manualUntil . ' UTC') > time();
-  return $viaStripe || $viaManual;
+  $viaManual = $manualUntil !== null && strtotime($manualUntil . ' UTC') > $now;
+  $paidUntil = $userRow['adfree_paid_until'] ?? null;
+  $viaOwn = false;
+  if ($paidUntil !== null) {
+    $until = strtotime($paidUntil . ' UTC');
+    if (!empty($userRow['adfree_auto_renew'])) $until += RJ_ADFREE_GRACE_DAYS * 86400;
+    $viaOwn = $until > $now;
+  }
+  return $viaStripe || $viaManual || $viaOwn;
 }
 
 // Setzt/verlängert/widerruft die manuelle Freischaltung. $days === null
@@ -498,3 +497,5 @@ function rj_mark_invoice_paid(PDO $db, string $invoiceId): bool {
   }
   return true;
 }
+
+require_once __DIR__ . '/adfree.php';

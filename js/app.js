@@ -118,6 +118,16 @@
   const billingBuyBtn = document.getElementById('billingBuyBtn');
   const billingUseWithAdsBtn = document.getElementById('billingUseWithAdsBtn');
   const billingManageBtn = document.getElementById('billingManageBtn');
+  const billingUpdatePmBtn = document.getElementById('billingUpdatePmBtn');
+  const billingResumeBtn = document.getElementById('billingResumeBtn');
+  const billingCancelBtn = document.getElementById('billingCancelBtn');
+  const billingCancelConfirm = document.getElementById('billingCancelConfirm');
+  const billingCancelConfirmText = document.getElementById('billingCancelConfirmText');
+  const billingCancelAbortBtn = document.getElementById('billingCancelAbortBtn');
+  const billingCancelConfirmBtn = document.getElementById('billingCancelConfirmBtn');
+  const billingPaymentMethod = document.getElementById('billingPaymentMethod');
+  const billingWarning = document.getElementById('billingWarning');
+  const accountCancelLink = document.getElementById('accountCancelLink');
   const billingMessage = document.getElementById('billingMessage');
   const billingNoInvoices = document.getElementById('billingNoInvoices');
   const billingInvoiceList = document.getElementById('billingInvoiceList');
@@ -147,11 +157,14 @@
   const footerImprintLink = document.getElementById('footerImprintLink');
   const footerPrivacyLink = document.getElementById('footerPrivacyLink');
   const footerTermsLink = document.getElementById('footerTermsLink');
+  const footerCancelLink = document.getElementById('footerCancelLink');
   function updateLegalLinks() {
     const suffix = RJI18n.getLanguage() === 'de' ? '' : '.en';
     footerImprintLink.href = `impressum${suffix}.html`;
     footerPrivacyLink.href = `datenschutz${suffix}.html`;
     footerTermsLink.href = `agb${suffix}.html`;
+    footerCancelLink.href = `kuendigen${suffix}.html`;
+    accountCancelLink.href = `kuendigen${suffix}.html`;
   }
 
   const helpToggle = document.getElementById('helpToggle');
@@ -206,7 +219,8 @@
   const adminStripeSecretKeyClear = document.getElementById('adminStripeSecretKeyClear');
   const adminStripeWebhookSecret = document.getElementById('adminStripeWebhookSecret');
   const adminStripeWebhookSecretClear = document.getElementById('adminStripeWebhookSecretClear');
-  const adminStripePriceId = document.getElementById('adminStripePriceId');
+  const adminStripePrice = document.getElementById('adminStripePrice');
+  const adminStripeWebhookUrl = document.getElementById('adminStripeWebhookUrl');
   const adminStripeFormMessage = document.getElementById('adminStripeFormMessage');
   const adminInvoicesSumTotal = document.getElementById('adminInvoicesSumTotal');
   const adminInvoicesSumPaid = document.getElementById('adminInvoicesSumPaid');
@@ -1562,18 +1576,81 @@
     }
   }
 
+  function formatBillingDate(iso) {
+    return new Date(iso).toLocaleDateString(RJI18n.getLocale());
+  }
+
+  // Current "Werbefrei" price for new customers, from the backend
+  // (Verwaltung > Stripe) - never hard-coded in the texts any more.
+  let billingOffer = null;
+  function offerPriceText() {
+    const cents = billingOffer?.price_cents ?? 149;
+    return formatBillingAmount(cents, billingOffer?.currency || 'eur');
+  }
+  function renderPriceTexts() {
+    authSyncGateHint.textContent = RJI18n.t('account.syncGateHint', { price: offerPriceText() });
+    billingInactiveHint.textContent = RJI18n.t('account.billing.inactiveHint', { price: offerPriceText() });
+  }
+  async function loadBillingOffer() {
+    const offer = await RJSync.fetchBillingOffer();
+    if (offer) billingOffer = offer;
+    renderPriceTexts();
+  }
+
+  // Every state of the own yearly billing (server/lib/adfree.php):
+  // not bought, payment processing, active (renews), cancelled (runs
+  // out), renewal failed (grace period) - plus legacy Stripe subscriptions
+  // and manual unlocks from Verwaltung.
+  let lastBillingData = null;
   function renderBillingSection(data) {
     if (!data) return;
+    lastBillingData = data;
+    if (data.offer) billingOffer = data.offer;
+    renderPriceTexts();
+
+    const own = data.adfree || {};
+    const ownRunning = own.active || (own.auto_renew && own.renewal_state);
     const isActive = !!data.ad_free;
-    billingActiveStatus.classList.toggle('hidden', !isActive);
-    billingInactiveHint.classList.toggle('hidden', isActive);
-    billingBuyBtn.classList.toggle('hidden', isActive);
-    billingManageBtn.classList.toggle('hidden', !data.has_subscription);
-    if (isActive) {
-      billingActiveStatus.textContent = data.current_period_end
-        ? RJI18n.t('account.billing.activeStatus', { date: new Date(data.current_period_end).toLocaleDateString(RJI18n.getLocale()) })
-        : RJI18n.t('account.billing.activeStatusNoDate');
+    const purchasable = !!(data.offer ? data.offer.purchasable : true);
+
+    let statusText = '';
+    let warningText = '';
+    if (own.initial_processing && !isActive) {
+      statusText = RJI18n.t('account.billing.processingStatus');
+    } else if (ownRunning && own.renewal_state === 'failed') {
+      warningText = RJI18n.t('account.billing.renewalFailed', { date: formatBillingDate(own.grace_until) });
+    } else if (ownRunning && own.renewal_state) {
+      statusText = RJI18n.t('account.billing.renewalPending');
+    } else if (ownRunning && own.auto_renew) {
+      statusText = RJI18n.t('account.billing.activeRenews', {
+        date: formatBillingDate(own.paid_until),
+        price: formatBillingAmount(own.price_cents ?? billingOffer?.price_cents ?? 149, 'eur'),
+      });
+    } else if (ownRunning) {
+      statusText = RJI18n.t('account.billing.activeCancelled', { date: formatBillingDate(own.paid_until) });
+    } else if (isActive && data.has_subscription && data.current_period_end) {
+      statusText = RJI18n.t('account.billing.activeStatus', { date: formatBillingDate(data.current_period_end) });
+    } else if (isActive) {
+      statusText = RJI18n.t('account.billing.activeStatusNoDate');
     }
+
+    billingActiveStatus.textContent = statusText;
+    billingActiveStatus.classList.toggle('hidden', !statusText);
+    billingWarning.textContent = warningText;
+    billingWarning.classList.toggle('hidden', !warningText);
+
+    const showPm = ownRunning && own.payment_method_label;
+    billingPaymentMethod.textContent = showPm ? RJI18n.t('account.billing.paymentMethod', { method: own.payment_method_label }) : '';
+    billingPaymentMethod.classList.toggle('hidden', !showPm);
+
+    const canBuy = !isActive && !own.initial_processing && purchasable;
+    billingInactiveHint.classList.toggle('hidden', !canBuy);
+    billingBuyBtn.classList.toggle('hidden', !canBuy);
+    billingManageBtn.classList.toggle('hidden', !data.has_subscription);
+    billingUpdatePmBtn.classList.toggle('hidden', !(ownRunning && own.auto_renew));
+    billingCancelBtn.classList.toggle('hidden', !(ownRunning && own.auto_renew));
+    billingResumeBtn.classList.toggle('hidden', !(own.active && !own.auto_renew && own.has_payment_method));
+    billingCancelConfirm.classList.add('hidden');
     renderBillingInvoices(data.invoices || []);
   }
 
@@ -1604,6 +1681,7 @@
       // ad consent was granted yet (undecided or declined); irrelevant once
       // billing isn't even configured.
       const syncGateInfoRelevant = ADS_CONSENT_GATE_ENABLED && RJSync.isConfigured() && RJConsent.getStatus() !== 'granted';
+      if (syncGateInfoRelevant) loadBillingOffer();
       authSyncGateHint.classList.toggle('hidden', !syncGateInfoRelevant);
       authSyncGateActions.classList.toggle('hidden', !syncGateInfoRelevant);
     }
@@ -1675,6 +1753,67 @@
       billingMessage.textContent = billingErrorText(err, 'account.billing.portalFailed');
       billingMessage.classList.remove('hidden');
       billingManageBtn.disabled = false;
+    }
+  });
+
+  billingUpdatePmBtn.addEventListener('click', async () => {
+    billingMessage.classList.add('hidden');
+    billingUpdatePmBtn.disabled = true;
+    try {
+      const url = await RJSync.createPaymentMethodSession();
+      window.location.href = url;
+    } catch (err) {
+      console.error('Zahlungsmittel ändern fehlgeschlagen', err);
+      billingMessage.textContent = billingErrorText(err, 'account.billing.updatePmFailed');
+      billingMessage.classList.remove('hidden');
+      billingUpdatePmBtn.disabled = false;
+    }
+  });
+
+  // Kündigung in zwei Schritten (§ 312k BGB): erst "Werbefrei kündigen",
+  // dann auf der Bestätigungsansicht "Jetzt kündigen".
+  billingCancelBtn.addEventListener('click', () => {
+    const own = lastBillingData?.adfree || {};
+    billingCancelConfirmText.textContent = own.active
+      ? RJI18n.t('account.billing.cancelConfirmText', { date: formatBillingDate(own.paid_until) })
+      : RJI18n.t('account.billing.cancelConfirmTextNow');
+    billingMessage.classList.add('hidden');
+    billingCancelConfirm.classList.remove('hidden');
+  });
+  billingCancelAbortBtn.addEventListener('click', () => billingCancelConfirm.classList.add('hidden'));
+  billingCancelConfirmBtn.addEventListener('click', async () => {
+    billingCancelConfirmBtn.disabled = true;
+    try {
+      const result = await RJSync.cancelAdfree();
+      const data = await RJSync.refreshBillingStatus();
+      renderBillingSection(data);
+      updateAdArea();
+      billingMessage.textContent = RJI18n.t('account.billing.cancelDone', {
+        received: new Date().toLocaleString(RJI18n.getLocale()),
+        date: result.effective_at ? formatBillingDate(result.effective_at) : '–',
+      });
+      billingMessage.classList.remove('hidden');
+    } catch (err) {
+      console.error('Kündigung fehlgeschlagen', err);
+      billingMessage.textContent = RJI18n.t('account.billing.cancelFailed', { error: err.message || err });
+      billingMessage.classList.remove('hidden');
+    } finally {
+      billingCancelConfirmBtn.disabled = false;
+    }
+  });
+
+  billingResumeBtn.addEventListener('click', async () => {
+    billingResumeBtn.disabled = true;
+    try {
+      await RJSync.resumeAdfree();
+      renderBillingSection(await RJSync.refreshBillingStatus());
+      showToast(RJI18n.t('account.billing.resumeDone'));
+    } catch (err) {
+      console.error('Kündigung zurücknehmen fehlgeschlagen', err);
+      billingMessage.textContent = err.message || String(err);
+      billingMessage.classList.remove('hidden');
+    } finally {
+      billingResumeBtn.disabled = false;
     }
   });
 
@@ -1835,6 +1974,9 @@
   // RJ_PERMANENT_UNLOCK_YEARS (100 Jahre, selbe Konstante wie dort) wird als
   // "Dauerhaft" statt als konkretes Datum angezeigt.
   function adFreeLabel(row) {
+    if (row.adfree_paid_until && (Date.parse(row.adfree_paid_until) > Date.now() || row.adfree_auto_renew)) {
+      return RJI18n.t(row.adfree_auto_renew ? 'admin.adFreeViaOwnRenews' : 'admin.adFreeViaOwnCancelled', { date: formatAdminDate(row.adfree_paid_until) });
+    }
     if (row.subscription_status === 'active' || row.subscription_status === 'trialing') {
       return RJI18n.t('admin.adFreeViaSubscription');
     }
@@ -2036,6 +2178,7 @@
         detailSpan.className = 'admin-status-detail';
         detailSpan.textContent = key === 'disk_free' ? formatAdminBytes(check.detail)
           : key === 'ssl' && typeof check.detail === 'number' ? RJI18n.t('admin.sslDaysLeft', { days: check.detail })
+          : key === 'billing_cron' ? new Date(check.detail).toLocaleString(RJI18n.getLocale())
           : String(check.detail);
         text.appendChild(detailSpan);
       }
@@ -2163,30 +2306,34 @@
 
   // Same green/red-dot row styling as the Status tab's generic checks list
   // (admin-status-list/-row/-dot) - secrets only arrive masked (see
-  // server/api/admin/stripe-settings.php), the price id in full since it
-  // isn't a secret.
-  let adminStripeStoredPriceId = '';
+  // server/api/admin/stripe-settings.php).
+  let adminStripeStoredPriceCents = null;
 
   function renderAdminStripe(data) {
     // Show what's stored right in the form - empty fields after a save
     // looked exactly like "nothing was saved".
-    adminStripeStoredPriceId = data.price_id_adfree_yearly || '';
-    adminStripePriceId.value = adminStripeStoredPriceId;
+    adminStripeStoredPriceCents = data.adfree_price_cents;
+    adminStripePrice.value = (data.adfree_price_cents / 100).toFixed(2);
+    adminStripeWebhookUrl.textContent = data.webhook_url || '';
     const placeholder = RJI18n.t('admin.stripeFieldPlaceholder');
     adminStripeSecretKey.placeholder = data.secret_key_hint ? `${data.secret_key_hint} – ${placeholder}` : placeholder;
     adminStripeWebhookSecret.placeholder = data.webhook_secret_hint ? `${data.webhook_secret_hint} – ${placeholder}` : placeholder;
 
     adminStripeStatusList.innerHTML = '';
+    const lastRun = data.billing_last_run_at ? new Date(data.billing_last_run_at) : null;
+    const runOk = lastRun && Date.now() - lastRun.getTime() < 3 * 60 * 60 * 1000;
     const rows = [
       { ok: data.secret_key_set, label: RJI18n.t('admin.stripeSecretKeyLabel'), detail: data.secret_key_set ? (data.secret_key_hint || RJI18n.t('admin.stripeSet')) : RJI18n.t('admin.stripeNotSet') },
       { ok: data.webhook_secret_set, label: RJI18n.t('admin.stripeWebhookSecretLabel'), detail: data.webhook_secret_set ? (data.webhook_secret_hint || RJI18n.t('admin.stripeSet')) : RJI18n.t('admin.stripeNotSet') },
-      { ok: Boolean(data.price_id_adfree_yearly), label: RJI18n.t('admin.stripePriceIdLabel'), detail: data.price_id_adfree_yearly || RJI18n.t('admin.stripeNotSet') },
+      { ok: true, label: RJI18n.t('admin.stripePriceLabel'), detail: formatBillingAmount(data.adfree_price_cents, 'eur') },
+      { ok: lastRun ? runOk : null, label: RJI18n.t('admin.checks.billing_cron'), detail: lastRun ? lastRun.toLocaleString(RJI18n.getLocale()) : RJI18n.t('admin.billingNeverRun') },
+      { ok: null, label: RJI18n.t('admin.stripeActiveCustomers'), detail: String(data.active_customers ?? 0) },
     ];
     for (const row of rows) {
       const li = document.createElement('li');
       li.className = 'admin-status-row';
       const dot = document.createElement('span');
-      dot.className = `admin-status-dot ${row.ok ? 'is-ok' : 'is-fail'}`;
+      dot.className = `admin-status-dot ${row.ok === null ? 'is-neutral' : row.ok ? 'is-ok' : 'is-fail'}`;
       const text = document.createElement('span');
       const labelSpan = document.createElement('span');
       labelSpan.className = 'admin-status-label';
@@ -2378,6 +2525,12 @@
 
   adminInvoiceCreateBtn.addEventListener('click', async () => {
     invoiceCreateForm.reset();
+    // Default amount = current "Werbefrei" price from Verwaltung > Stripe.
+    RJSync.fetchBillingOffer().then((offer) => {
+      if (offer && invoiceCreateAmount.value === invoiceCreateAmount.defaultValue) {
+        invoiceCreateAmount.value = (offer.price_cents / 100).toFixed(2);
+      }
+    });
     invoiceCreateMessage.classList.add('hidden');
     updateInvoiceCreateFieldVisibility();
 
@@ -2480,15 +2633,16 @@
     const values = {};
     if (adminStripeSecretKey.value.trim() !== '') values.secret_key = adminStripeSecretKey.value.trim();
     if (adminStripeWebhookSecret.value.trim() !== '') values.webhook_secret = adminStripeWebhookSecret.value.trim();
-    // Only when actually changed - otherwise saving just a secret would
-    // re-send (and could blank) the stored price id.
-    if (adminStripePriceId.value.trim() !== adminStripeStoredPriceId) values.price_id_adfree_yearly = adminStripePriceId.value.trim();
+    // Price only when actually changed.
+    const priceCents = Math.round(parseFloat(String(adminStripePrice.value).replace(',', '.')) * 100);
+    if (Number.isFinite(priceCents) && priceCents !== adminStripeStoredPriceCents) values.adfree_price_cents = priceCents;
     if (!Object.keys(values).length) return;
 
     const submitBtn = adminStripeForm.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
     try {
       await RJSync.adminSaveStripeSettings(values);
+      RJSync.resetBillingOffer();
       showToast(RJI18n.t('admin.stripeSavedToast'));
       adminStripeSecretKey.value = '';
       adminStripeWebhookSecret.value = '';
@@ -2769,6 +2923,7 @@
     // dynamic, JS-generated text (category counts, button titles, the
     // empty-jingle-list hint) and refresh whatever's currently open.
     render();
+    renderPriceTexts();
     if (accountDialog.open) refreshAccountDialog();
     updateLegalLinks();
   });
@@ -2864,24 +3019,34 @@
     }
     applyRoute();
 
-    // Stripe Checkout redirects back to "?billing=success|cancel" (see
-    // create-checkout-session.php's success_url/cancel_url). The webhook
-    // that actually activates the subscription can lag a second or two
-    // behind the redirect, so after a success this refreshes the billing
-    // status once right after sign-in restores (inside RJSync.init()) and
-    // once more shortly after, to pick that up without the user having to
-    // reopen the account dialog themselves.
-    const billingParam = new URLSearchParams(window.location.search).get('billing');
-    if (billingParam === 'success' || billingParam === 'cancel') {
+    // Stripe Checkout redirects back to "?billing=success|cancel" (purchase)
+    // or "?billing=pm_updated|pm_cancel" (payment method change), with
+    // &session_id=... on success. billing/confirm.php books that right away
+    // (no waiting for the webhook); the status is refreshed afterwards and
+    // once more a few seconds later in case a SEPA payment is still
+    // processing or the webhook was faster.
+    const params = new URLSearchParams(window.location.search);
+    const billingParam = params.get('billing');
+    const checkoutSessionId = params.get('session_id');
+    const billingToasts = {
+      success: 'account.billing.successToast',
+      cancel: 'account.billing.cancelToast',
+      pm_updated: 'account.billing.pmUpdatedToast',
+      pm_cancel: 'account.billing.cancelToast',
+    };
+    if (billingToasts[billingParam]) {
       const url = new URL(window.location.href);
       url.searchParams.delete('billing');
+      url.searchParams.delete('session_id');
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      showToast(RJI18n.t(billingParam === 'success' ? 'account.billing.successToast' : 'account.billing.cancelToast'));
+      showToast(RJI18n.t(billingToasts[billingParam]));
     }
 
     const rjSyncInitPromise = RJSync.init().catch((err) => console.error('RJSync.init fehlgeschlagen', err));
-    if (billingParam === 'success') {
+    if ((billingParam === 'success' || billingParam === 'pm_updated') && checkoutSessionId) {
       rjSyncInitPromise
+        .then(() => RJSync.confirmCheckout(checkoutSessionId))
+        .catch((err) => console.error('Checkout-Bestätigung fehlgeschlagen', err))
         .then(() => RJSync.refreshBillingStatus())
         .then(updateAdArea)
         .then(() => new Promise((resolve) => setTimeout(resolve, 4000)))

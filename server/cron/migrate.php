@@ -4,9 +4,9 @@
  * KAS cron entry. There's no SSH on this hosting (All-Inkl) and no
  * long-running process, so - same convention as VolleyOrga's
  * "/cron/{token}" - this is a plain URL that All-Inkl's KAS cron feature
- * hits over HTTP on a schedule (every few hours is plenty; new migration
- * files don't show up often, and the stats cleanup doesn't need to be
- * more frequent than that either). Set it up in KAS as:
+ * hits over HTTP on a schedule. It also drives the hourly "Werbefrei"
+ * billing run (renewals, reminders) - so run it at least hourly; every
+ * minute is fine too (the billing run throttles itself). Set it up in KAS as:
  *
  *   https://app.random-jingle.com/server/cron/migrate.php?token=<CRON_TOKEN>
  *
@@ -22,6 +22,7 @@ require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/response.php';
 require_once __DIR__ . '/../lib/migrate.php';
 require_once __DIR__ . '/../lib/stats.php';
+require_once __DIR__ . '/../lib/billing.php';
 
 rj_require_method('GET');
 
@@ -41,4 +42,18 @@ $ok = !array_filter($results, fn($r) => $r['status'] === 'failed');
 // DELETE, independent of whether any migration was pending.
 $statsDeleted = rj_cleanup_old_stats($db);
 
-rj_json_response(['ok' => $ok, 'results' => $results, 'stats_rows_deleted' => $statsDeleted], $ok ? 200 : 500);
+// "Werbefrei"-Abrechnung (Verlängerungen, Erinnerungen, Fehlschläge, Ablauf -
+// see server/lib/adfree.php). Throttles itself to once per
+// RJ_ADFREE_RUN_INTERVAL_MINUTES, so calling this cron every minute is fine.
+// Only after all migrations succeeded (it needs migration 0008's columns).
+$billing = null;
+if ($ok) {
+  try {
+    $billing = rj_adfree_run($db);
+  } catch (Throwable $e) {
+    error_log('Random Jingle: Abrechnungslauf fehlgeschlagen: ' . $e->getMessage());
+    $billing = ['error' => $e->getMessage()];
+  }
+}
+
+rj_json_response(['ok' => $ok, 'results' => $results, 'stats_rows_deleted' => $statsDeleted, 'billing' => $billing], $ok ? 200 : 500);

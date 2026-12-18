@@ -46,7 +46,8 @@
     "imprint": "Nota prawna",
     "privacy": "Prywatność",
     "terms": "Regulamin",
-    "support": "Wesprzyj"
+    "support": "Wesprzyj",
+    "cancelContracts": "Wypowiedz umowy tutaj"
   },
   "dialogCommon": {
     "cancel": "Anuluj",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Konto i synchronizacja",
     "loggedOutIntro": "Zaloguj się za pomocą magicznego linku, aby synchronizować kategorie i jingle między urządzeniami. Bez logowania aplikacja nadal działa w pełni offline i lokalnie.",
-    "syncGateHint": "Uwaga: synchronizacja działa tylko wtedy, gdy zezwolisz na reklamy lub kupisz „Bez reklam” (1,49 € / rok, dostępne po zalogowaniu). Bez jednej z tych opcji Twoje kategorie i dżingle pozostaną tylko lokalnie na tym urządzeniu.",
+    "syncGateHint": "Uwaga: synchronizacja działa tylko wtedy, gdy zezwolisz na reklamy lub kupisz „Bez reklam” ({price} / rok, dostępne po zalogowaniu). Bez jednej z tych opcji Twoje kategorie i dżingle pozostaną tylko lokalnie na tym urządzeniu.",
     "emailLabel": "Adres e-mail",
     "emailPlaceholder": "ty@przyklad.pl",
     "sendMagicLink": "Wyślij magiczny link",
@@ -153,7 +154,7 @@
       "title": "Bez reklam",
       "activeStatus": "Tryb bez reklam jest aktywny – dziękujemy za wsparcie! Obowiązuje do {date} (odnawia się automatycznie).",
       "activeStatusNoDate": "Tryb bez reklam jest aktywny – dziękujemy za wsparcie!",
-      "inactiveHint": "Dzięki opcji „Bez reklam” (1,49 € / rok) reklamy znikają całkowicie, a Ty wspierasz dalszy rozwój aplikacji.",
+      "inactiveHint": "Dzięki opcji „Bez reklam” ({price} / rok) reklamy znikają całkowicie, a Ty wspierasz dalszy rozwój aplikacji. Odnawia się co roku, można wypowiedzieć w dowolnym momencie na koniec okresu.",
       "buyButton": "Przejdź na tryb bez reklam",
       "manageButton": "Zarządzaj subskrypcją",
       "checkoutFailed": "Nie udało się rozpocząć płatności: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "W Administracja › Stripe nie ustawiono klucza tajnego.",
       "adminPriceMissing": "W Administracja › Stripe nie ustawiono ID ceny.",
       "blockedHint": "Odrzuciłeś reklamy, więc synchronizacja w chmurze jest wstrzymana. Przejdź na tryb bez reklam albo korzystaj z aplikacji z reklamami.",
-      "useWithAds": "Używaj z reklamami"
+      "useWithAds": "Używaj z reklamami",
+      "processingStatus": "Twoja płatność jest jeszcze przetwarzana (np. polecenie zapłaty SEPA). „Bez reklam” zostanie potem aktywowane automatycznie.",
+      "renewalFailed": "Nie udało się pobrać opłaty za przedłużenie. Dodaj prawidłową metodę płatności – opłata zostanie wtedy natychmiast ponowiona. „Bez reklam” pozostaje aktywne do {date}.",
+      "renewalPending": "„Bez reklam” jest przedłużane – płatność jest przetwarzana.",
+      "activeRenews": "„Bez reklam” aktywne do {date} – dziękujemy za wsparcie! Potem odnawia się automatycznie za {price} rocznie.",
+      "activeCancelled": "Wypowiedziane – „Bez reklam” działa jeszcze do {date}. Potem nic nie zostanie pobrane.",
+      "paymentMethod": "Metoda płatności: {method}",
+      "updatePmButton": "Zmień metodę płatności",
+      "updatePmFailed": "Nie udało się zmienić metody płatności: {error}",
+      "pmUpdatedToast": "Metoda płatności zapisana.",
+      "resumeButton": "Cofnij wypowiedzenie",
+      "resumeDone": "Wypowiedzenie cofnięte – „Bez reklam” znowu odnawia się automatycznie.",
+      "cancelButton": "Wypowiedz „Bez reklam”",
+      "cancelConfirmText": "Czy chcesz wypowiedzieć „Bez reklam”? Wypowiedzenie wchodzi w życie {date}; do tego czasu aplikacja pozostaje bez reklam. Potem nic nie zostanie pobrane. Otrzymasz potwierdzenie e-mailem.",
+      "cancelConfirmTextNow": "Czy chcesz wypowiedzieć „Bez reklam”? Potem nic nie zostanie pobrane. Otrzymasz potwierdzenie e-mailem.",
+      "cancelConfirmButton": "Wypowiedz teraz",
+      "cancelDone": "Twoje wypowiedzenie wpłynęło {received} i wchodzi w życie {date}. Potwierdzenie zostało wysłane e-mailem.",
+      "cancelFailed": "Wypowiedzenie nie powiodło się: {error}. Możesz też wypowiedzieć przez „Wypowiedz umowy tutaj”."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "Wysyłanie e-maili dostępne",
       "stripe_configured": "Dane dostępowe Stripe skonfigurowane",
       "disk_free": "Wolne miejsce na dysku",
-      "ssl": "Certyfikat SSL"
+      "ssl": "Certyfikat SSL",
+      "billing_cron": "Rozliczenie (cron)"
     },
     "tabVat": "Podatek",
     "vatHint": "Zaplanowana w czasie zasada VAT dla faktur (PDF/ZUGFeRD/XRechnung). Nowo utworzony wpis obowiązuje automatycznie od wybranego momentu – już wystawione faktury nigdy nie są przez to zmieniane wstecznie.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Czy na pewno usunąć zaplanowany wpis od \"{date}\"?",
     "vatDeletedToast": "Wpis usunięty.",
     "tabStripe": "Stripe",
-    "stripeHint": "Dane dostępowe do subskrypcji \"Bez reklam\" przez Stripe Checkout. Opcjonalnie – bez tych danych przycisk zakupu pozostaje po prostu ukryty, tryb bez reklam można nadal przyznać ręcznie w zakładce Użytkownicy.",
+    "stripeHint": "„Bez reklam” rozlicza sama aplikacja: Stripe przechowuje tylko metodę płatności; cenę, przedłużenie i faktury zarządza aplikacja. Bez klucza tajnego przycisk zakupu pozostaje ukryty; „Bez reklam” można nadal odblokować ręcznie w zakładce Użytkownicy.",
     "stripeFormTitle": "Zmień dane dostępowe",
     "stripeSecretKeyLabel": "Klucz tajny (Secret Key)",
     "stripeWebhookSecretLabel": "Sekret webhooka",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Kraj",
     "invoiceCreateSubmit": "Utwórz",
     "invoiceCreatedToast": "Faktura utworzona.",
-    "invoiceCreateFailedToast": "Nie udało się utworzyć faktury."
+    "invoiceCreateFailedToast": "Nie udało się utworzyć faktury.",
+    "stripePriceLabel": "Cena „Bez reklam” (€ rocznie, brutto)",
+    "stripePriceHint": "Obowiązuje od razu dla wszystkich nowych zakupów i jest wyświetlana w całej aplikacji. Obecni klienci zachowują swoją cenę.",
+    "stripeWebhookTitle": "Webhook w Stripe",
+    "stripeWebhookHint": "W Stripe w sekcji Programiści › Webhooki dodaj ten URL z poniższymi zdarzeniami i zapisz powyżej sekret podpisu (whsec_…):",
+    "stripeActiveCustomers": "Klienci z automatycznym przedłużeniem",
+    "billingNeverRun": "jeszcze nie uruchomiono",
+    "adFreeViaOwnRenews": "Bez reklam do {date} (odnawia się)",
+    "adFreeViaOwnCancelled": "Bez reklam do {date} (wypowiedziane)"
   },
   "help": {
     "toggleTitle": "Instrukcja i pomoc",

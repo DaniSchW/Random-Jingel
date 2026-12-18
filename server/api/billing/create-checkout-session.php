@@ -1,9 +1,8 @@
 <?php
-/* Starts a Stripe Checkout session for the "Werbefrei" yearly subscription
- * and hands the client the hosted URL to redirect to. The actual
- * user<->Stripe-customer link and subscription status are only written
- * once Stripe's webhook (webhook.php) confirms the purchase - this
- * endpoint only kicks the flow off.
+/* Starts the Stripe Checkout for "Werbefrei" (own yearly billing, see
+ * server/lib/adfree.php): the first year is paid right away and the
+ * payment method is saved for the automatic renewal. The purchase itself
+ * is booked by confirm.php (return from Checkout) or the webhook.
  */
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
@@ -12,14 +11,18 @@ require_once __DIR__ . '/../../lib/billing.php';
 
 rj_require_method('POST');
 $user = rj_require_session();
+$db = rj_db();
 $cfg = rj_config();
 
-$baseUrl = rtrim($cfg['APP_BASE_URL'], '/');
-$successUrl = $baseUrl . '/?billing=success';
-$cancelUrl = $baseUrl . '/?billing=cancel';
+$stmt = $db->prepare('SELECT adfree_paid_until FROM users WHERE id = ?');
+$stmt->execute([$user['id']]);
+$paidUntil = rj_dt($stmt->fetchColumn() ?: null);
+if ($paidUntil && $paidUntil > rj_utc_now()) {
+  rj_json_error('already_active', 409, 'Werbefrei ist bereits aktiv.');
+}
 
 try {
-  $url = rj_stripe_create_checkout_session($user, $successUrl, $cancelUrl);
+  $url = rj_adfree_create_checkout($db, $user, rtrim($cfg['APP_BASE_URL'], '/'));
 } catch (RuntimeException $e) {
   rj_json_error('stripe_error', 502, $e->getMessage());
 }

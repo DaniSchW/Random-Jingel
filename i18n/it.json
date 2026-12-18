@@ -46,7 +46,8 @@
     "imprint": "Note legali",
     "privacy": "Privacy",
     "terms": "Termini",
-    "support": "Sostieni"
+    "support": "Sostieni",
+    "cancelContracts": "Disdici i contratti qui"
   },
   "dialogCommon": {
     "cancel": "Annulla",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Account e sincronizzazione",
     "loggedOutIntro": "Accedi con un link magico per sincronizzare le tue categorie e i tuoi jingle su più dispositivi. Senza accesso, l'app continua a funzionare completamente offline e in locale.",
-    "syncGateHint": "Nota: la sincronizzazione funziona solo se accetti la pubblicità oppure acquisti “Senza pubblicità” (1,49 € / anno, disponibile dopo l'accesso). Senza una delle due opzioni, le tue categorie e jingle restano solo locali su questo dispositivo.",
+    "syncGateHint": "Nota: la sincronizzazione funziona solo se accetti la pubblicità oppure acquisti “Senza pubblicità” ({price} / anno, disponibile dopo l'accesso). Senza una delle due opzioni, le tue categorie e jingle restano solo locali su questo dispositivo.",
     "emailLabel": "Indirizzo e-mail",
     "emailPlaceholder": "tu@esempio.com",
     "sendMagicLink": "Invia link magico",
@@ -153,7 +154,7 @@
       "title": "Senza pubblicità",
       "activeStatus": "Senza pubblicità attivo – grazie per il tuo supporto! Valido fino al {date} (si rinnova automaticamente).",
       "activeStatusNoDate": "Senza pubblicità attivo – grazie per il tuo supporto!",
-      "inactiveHint": "Con \"Senza pubblicità\" (1,49 € / anno) la pubblicità scompare completamente e sostieni lo sviluppo dell'app.",
+      "inactiveHint": "Con \"Senza pubblicità\" ({price} / anno) la pubblicità scompare completamente e sostieni lo sviluppo dell'app. Si rinnova ogni anno, disdicibile in qualsiasi momento per la fine del periodo.",
       "buyButton": "Passa a senza pubblicità",
       "manageButton": "Gestisci abbonamento",
       "checkoutFailed": "Impossibile avviare il pagamento: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "Nessuna chiave segreta impostata in Amministrazione › Stripe.",
       "adminPriceMissing": "Nessun ID prezzo impostato in Amministrazione › Stripe.",
       "blockedHint": "Hai rifiutato la pubblicità, quindi la sincronizzazione cloud è in pausa. Passa a senza pubblicità, oppure usa l'app con la pubblicità.",
-      "useWithAds": "Usa con pubblicità"
+      "useWithAds": "Usa con pubblicità",
+      "processingStatus": "Il tuo pagamento è ancora in elaborazione (ad es. addebito SEPA). \"Senza pubblicità\" verrà poi attivato automaticamente.",
+      "renewalFailed": "Non è stato possibile addebitare il rinnovo. Inserisci un metodo di pagamento valido: l'addebito verrà riprovato subito. \"Senza pubblicità\" resta attivo fino al {date}.",
+      "renewalPending": "\"Senza pubblicità\" è in fase di rinnovo: il pagamento è in elaborazione.",
+      "activeRenews": "\"Senza pubblicità\" attivo fino al {date} – grazie per il tuo supporto! Poi si rinnova automaticamente a {price} all'anno.",
+      "activeCancelled": "Disdetto – \"Senza pubblicità\" resta attivo fino al {date}. Dopo non verrà addebitato più nulla.",
+      "paymentMethod": "Metodo di pagamento: {method}",
+      "updatePmButton": "Cambia metodo di pagamento",
+      "updatePmFailed": "Impossibile cambiare il metodo di pagamento: {error}",
+      "pmUpdatedToast": "Metodo di pagamento salvato.",
+      "resumeButton": "Annulla disdetta",
+      "resumeDone": "Disdetta annullata – \"Senza pubblicità\" si rinnova di nuovo automaticamente.",
+      "cancelButton": "Disdici \"Senza pubblicità\"",
+      "cancelConfirmText": "Vuoi disdire \"Senza pubblicità\"? La disdetta ha effetto dal {date}; fino ad allora l'app resta senza pubblicità. Dopo non verrà addebitato più nulla. Riceverai una conferma via e-mail.",
+      "cancelConfirmTextNow": "Vuoi disdire \"Senza pubblicità\"? Dopo non verrà addebitato più nulla. Riceverai una conferma via e-mail.",
+      "cancelConfirmButton": "Disdici ora",
+      "cancelDone": "La tua disdetta è stata ricevuta il {received} e ha effetto dal {date}. Ti è stata inviata una conferma via e-mail.",
+      "cancelFailed": "Disdetta non riuscita: {error}. Puoi anche disdire tramite \"Disdici i contratti qui\"."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "Invio e-mail disponibile",
       "stripe_configured": "Credenziali Stripe configurate",
       "disk_free": "Spazio libero su disco",
-      "ssl": "Certificato SSL"
+      "ssl": "Certificato SSL",
+      "billing_cron": "Fatturazione (cron)"
     },
     "tabVat": "Tasse",
     "vatHint": "Regime IVA programmato per le fatture (PDF/ZUGFeRD/XRechnung). Una nuova voce si applica automaticamente dalla data scelta – le fatture già emesse non vengono mai modificate retroattivamente.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Eliminare davvero la voce programmata dal \"{date}\"?",
     "vatDeletedToast": "Voce eliminata.",
     "tabStripe": "Stripe",
-    "stripeHint": "Credenziali per l'abbonamento \"Senza pubblicità\" tramite Stripe Checkout. Facoltativo – senza questi dati il pulsante di acquisto resta semplicemente nascosto; la modalità senza pubblicità può comunque essere attivata manualmente nella scheda Utenti.",
+    "stripeHint": "\"Senza pubblicità\" viene fatturato dall'app stessa: Stripe memorizza solo il metodo di pagamento; prezzo, rinnovo e fatture sono gestiti dall'app. Senza chiave segreta il pulsante di acquisto resta nascosto; \"Senza pubblicità\" può comunque essere sbloccato manualmente nella scheda Utenti.",
     "stripeFormTitle": "Modifica credenziali",
     "stripeSecretKeyLabel": "Chiave segreta",
     "stripeWebhookSecretLabel": "Segreto webhook",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Paese",
     "invoiceCreateSubmit": "Crea",
     "invoiceCreatedToast": "Fattura creata.",
-    "invoiceCreateFailedToast": "Impossibile creare la fattura."
+    "invoiceCreateFailedToast": "Impossibile creare la fattura.",
+    "stripePriceLabel": "Prezzo \"Senza pubblicità\" (€ all'anno, lordo)",
+    "stripePriceHint": "Vale subito per tutti i nuovi acquisti e viene mostrato ovunque nell'app. I clienti esistenti mantengono il loro prezzo.",
+    "stripeWebhookTitle": "Webhook in Stripe",
+    "stripeWebhookHint": "In Stripe, in Sviluppatori › Webhook, aggiungi questo URL con i seguenti eventi e salva sopra il segreto di firma (whsec_…):",
+    "stripeActiveCustomers": "Clienti con rinnovo automatico",
+    "billingNeverRun": "mai eseguito",
+    "adFreeViaOwnRenews": "Senza pubblicità fino al {date} (si rinnova)",
+    "adFreeViaOwnCancelled": "Senza pubblicità fino al {date} (disdetto)"
   },
   "help": {
     "toggleTitle": "Guida e aiuto",

@@ -326,7 +326,7 @@
       </section>
 
       <section id="adminPanelStripe" class="admin-panel hidden" role="tabpanel">
-        <p class="field-hint" data-i18n="admin.stripeHint">Zugangsdaten für das "Werbefrei"-Abo per Stripe-Checkout. Optional – ohne diese Angaben bleibt der Kaufen-Button einfach ausgeblendet, Werbefrei lässt sich weiterhin manuell im Nutzer-Tab freischalten.</p>
+        <p class="field-hint" data-i18n="admin.stripeHint">Werbefrei wird von der App selbst abgerechnet: Stripe speichert nur das Zahlungsmittel, Preis, Verlängerung und Rechnungen verwaltet die App. Ohne Secret Key bleibt der Kaufen-Button ausgeblendet; Werbefrei lässt sich weiterhin manuell im Nutzer-Tab freischalten.</p>
 
         <ul id="adminStripeStatusList" class="admin-status-list"></ul>
 
@@ -345,13 +345,21 @@
           <button type="button" id="adminStripeWebhookSecretClear" class="btn btn-ghost admin-row-action" data-i18n="admin.stripeClearBtn">Entfernen</button>
 
           <label class="field">
-            <span data-i18n="admin.stripePriceIdLabel">Price-ID (Werbefrei, jährlich)</span>
-            <input id="adminStripePriceId" type="text" autocomplete="off" placeholder="price_...">
+            <span data-i18n="admin.stripePriceLabel">Preis Werbefrei (€ pro Jahr, brutto)</span>
+            <input id="adminStripePrice" type="number" min="0.50" max="1000" step="0.01" inputmode="decimal" required>
           </label>
+          <p class="field-hint" data-i18n="admin.stripePriceHint">Gilt sofort für alle neuen Käufe und wird überall in der App angezeigt. Bestehende Kunden behalten ihren Preis.</p>
 
-          <p id="adminStripeFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+<p id="adminStripeFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
           <button type="submit" class="btn btn-primary" data-i18n="admin.stripeFormSubmit">Speichern</button>
         </form>
+
+        <div class="admin-vat-form">
+          <h3 data-i18n="admin.stripeWebhookTitle">Webhook in Stripe</h3>
+          <p class="field-hint" data-i18n="admin.stripeWebhookHint">In Stripe unter Entwickler › Webhooks diese URL mit den folgenden Ereignissen eintragen und das Signaturgeheimnis (whsec_…) oben speichern:</p>
+          <p><code id="adminStripeWebhookUrl" class="admin-code"></code></p>
+          <p class="field-hint"><code class="admin-code">payment_intent.succeeded</code> <code class="admin-code">payment_intent.processing</code> <code class="admin-code">payment_intent.payment_failed</code> <code class="admin-code">checkout.session.completed</code></p>
+        </div>
       </section>
 
       <section id="adminPanelInvoices" class="admin-panel hidden" role="tabpanel">
@@ -460,6 +468,7 @@
   <a href="impressum.html" id="footerImprintLink" class="footer-link" data-i18n="footer.imprint">Impressum</a>
   <a href="datenschutz.html" id="footerPrivacyLink" class="footer-link" data-i18n="footer.privacy">Datenschutz</a>
   <a href="agb.html" id="footerTermsLink" class="footer-link" data-i18n="footer.terms">AGB</a>
+  <a href="kuendigen.html" id="footerCancelLink" class="footer-link" data-i18n="footer.cancelContracts">Verträge hier kündigen</a>
   <button type="button" id="footerSupportBtn" class="footer-link footer-support-link">
     <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.5-8.8C.8 7.8 2.6 4.5 6 4.5c2 0 3.4 1.1 4 2.4.6-1.3 2-2.4 4-2.4 3.4 0 5.2 3.3 3.5 6.7C19 15.6 12 20 12 20Z"/></svg></span> <span data-i18n="footer.support">Unterstützen</span>
   </button>
@@ -653,12 +662,8 @@
         geräteübergreifend zu synchronisieren. Ohne Anmeldung funktioniert
         die App weiterhin komplett offline und lokal.
       </p>
-      <p id="authSyncGateHint" class="field-hint hidden" data-i18n="account.syncGateHint">
-        Hinweis: Die Synchronisierung funktioniert nur, wenn du entweder Werbung
-        zulässt oder „Werbefrei“ (1,49 € / Jahr, nach der Anmeldung buchbar)
-        kaufst. Ohne eine der beiden Optionen bleiben deine Kategorien und
-        Jingles nur lokal auf diesem Gerät gespeichert.
-      </p>
+      <!-- Text incl. current price set by js/app.js (account.syncGateHint, {price}). -->
+      <p id="authSyncGateHint" class="field-hint hidden"></p>
       <div id="authSyncGateActions" class="dialog-actions hidden" style="margin-bottom: 4px;">
         <span class="spacer"></span>
         <button type="button" id="authUseWithAdsBtn" class="btn btn-ghost" data-i18n="account.billing.useWithAds">Mit Werbung nutzen</button>
@@ -690,19 +695,32 @@
           Du hast Werbung abgelehnt, daher ist die Cloud-Synchronisierung pausiert. Werde werbefrei, oder nutze die App stattdessen mit Werbung.
         </p>
         <p id="billingActiveStatus" class="field-hint hidden"></p>
-        <p id="billingInactiveHint" class="field-hint hidden" data-i18n="account.billing.inactiveHint">
-          Mit „Werbefrei“ (1,49 € / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App.
-        </p>
+        <p id="billingInactiveHint" class="field-hint hidden"></p>
+        <p id="billingPaymentMethod" class="field-hint hidden"></p>
+        <p id="billingWarning" class="field-hint billing-warning hidden" role="status"></p>
         <div class="dialog-actions" style="margin-bottom: 14px;">
           <button type="button" id="billingBuyBtn" class="btn btn-primary hidden" data-i18n="account.billing.buyButton">Jetzt werbefrei werden</button>
           <button type="button" id="billingUseWithAdsBtn" class="btn btn-ghost hidden" data-i18n="account.billing.useWithAds">Mit Werbung nutzen</button>
           <button type="button" id="billingManageBtn" class="btn btn-ghost hidden" data-i18n="account.billing.manageButton">Abo verwalten</button>
+          <button type="button" id="billingUpdatePmBtn" class="btn btn-ghost hidden" data-i18n="account.billing.updatePmButton">Zahlungsmittel ändern</button>
+          <button type="button" id="billingResumeBtn" class="btn btn-ghost hidden" data-i18n="account.billing.resumeButton">Kündigung zurücknehmen</button>
+          <button type="button" id="billingCancelBtn" class="btn btn-danger hidden" data-i18n="account.billing.cancelButton">Werbefrei kündigen</button>
+        </div>
+        <!-- Zweiter Schritt der Kündigung (§ 312k BGB): Bestätigungsseite mit
+             "Jetzt kündigen"-Button, Ergebnis + Bestätigung per E-Mail. -->
+        <div id="billingCancelConfirm" class="billing-cancel-confirm hidden">
+          <p id="billingCancelConfirmText"></p>
+          <div class="dialog-actions">
+            <button type="button" id="billingCancelAbortBtn" class="btn btn-ghost" data-i18n="dialogCommon.cancel">Abbrechen</button>
+            <button type="button" id="billingCancelConfirmBtn" class="btn btn-danger" data-i18n="account.billing.cancelConfirmButton">Jetzt kündigen</button>
+          </div>
         </div>
         <p id="billingMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
 
         <h3 data-i18n="account.billing.invoicesTitle">Rechnungen</h3>
         <p id="billingNoInvoices" class="field-hint hidden" data-i18n="account.billing.noInvoicesYet">Noch keine Rechnungen vorhanden.</p>
         <ul id="billingInvoiceList" class="billing-invoice-list"></ul>
+        <a href="kuendigen.html" id="accountCancelLink" class="account-cancel-link" data-i18n="footer.cancelContracts">Verträge hier kündigen</a>
       </div>
 
       <div class="dialog-actions">

@@ -46,7 +46,8 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "AGB",
-    "support": "Unterstützen"
+    "support": "Unterstützen",
+    "cancelContracts": "Verträge hier kündigen"
   },
   "dialogCommon": {
     "cancel": "Abbrechen",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Konto & Synchronisierung",
     "loggedOutIntro": "Melde dich per Magic Link an, um deine Kategorien und Jingles geräteübergreifend zu synchronisieren. Ohne Anmeldung funktioniert die App weiterhin komplett offline und lokal.",
-    "syncGateHint": "Hinweis: Die Synchronisierung funktioniert nur, wenn du entweder Werbung zulässt oder „Werbefrei“ (1,49 € / Jahr, nach der Anmeldung buchbar) kaufst. Ohne eine der beiden Optionen bleiben deine Kategorien und Jingles nur lokal auf diesem Gerät gespeichert.",
+    "syncGateHint": "Hinweis: Die Synchronisierung funktioniert nur, wenn du entweder Werbung zulässt oder „Werbefrei“ ({price} / Jahr, nach der Anmeldung buchbar) kaufst. Ohne eine der beiden Optionen bleiben deine Kategorien und Jingles nur lokal auf diesem Gerät gespeichert.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "du@example.com",
     "sendMagicLink": "Magic Link senden",
@@ -153,7 +154,7 @@
       "title": "Werbefrei",
       "activeStatus": "Werbefrei aktiv – vielen Dank für deine Unterstützung! Läuft bis {date} (verlängert sich automatisch).",
       "activeStatusNoDate": "Werbefrei aktiv – vielen Dank für deine Unterstützung!",
-      "inactiveHint": "Mit „Werbefrei“ (1,49 € / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App.",
+      "inactiveHint": "Mit „Werbefrei“ ({price} / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App. Verlängert sich jährlich, jederzeit zum Laufzeitende kündbar.",
       "buyButton": "Jetzt werbefrei werden",
       "manageButton": "Abo verwalten",
       "checkoutFailed": "Kauf konnte nicht gestartet werden: {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "In Verwaltung › Stripe ist kein Secret Key hinterlegt.",
       "adminPriceMissing": "In Verwaltung › Stripe ist keine Price-ID hinterlegt.",
       "blockedHint": "Du hast Werbung abgelehnt, daher ist die Cloud-Synchronisierung pausiert. Werde werbefrei, oder nutze die App stattdessen mit Werbung.",
-      "useWithAds": "Mit Werbung nutzen"
+      "useWithAds": "Mit Werbung nutzen",
+      "processingStatus": "Deine Zahlung wird noch bearbeitet (z. B. SEPA-Lastschrift). Werbefrei wird danach automatisch aktiviert.",
+      "renewalFailed": "Die Verlängerung konnte nicht abgebucht werden. Bitte hinterlege ein gültiges Zahlungsmittel – die Abbuchung wird dann sofort erneut versucht. Werbefrei bleibt bis {date} aktiv.",
+      "renewalPending": "Werbefrei wird gerade verlängert – die Zahlung ist in Bearbeitung.",
+      "activeRenews": "Werbefrei aktiv bis {date} – vielen Dank für deine Unterstützung! Verlängert sich dann automatisch für {price} pro Jahr.",
+      "activeCancelled": "Gekündigt – Werbefrei läuft noch bis {date}. Danach wird nichts mehr abgebucht.",
+      "paymentMethod": "Zahlungsmittel: {method}",
+      "updatePmButton": "Zahlungsmittel ändern",
+      "updatePmFailed": "Zahlungsmittel konnte nicht geändert werden: {error}",
+      "pmUpdatedToast": "Zahlungsmittel gespeichert.",
+      "resumeButton": "Kündigung zurücknehmen",
+      "resumeDone": "Kündigung zurückgenommen – Werbefrei verlängert sich wieder automatisch.",
+      "cancelButton": "Werbefrei kündigen",
+      "cancelConfirmText": "Möchtest du Werbefrei kündigen? Die Kündigung wird zum {date} wirksam, bis dahin bleibt die App werbefrei. Danach wird nichts mehr abgebucht. Du bekommst eine Bestätigung per E-Mail.",
+      "cancelConfirmTextNow": "Möchtest du Werbefrei kündigen? Es wird danach nichts mehr abgebucht. Du bekommst eine Bestätigung per E-Mail.",
+      "cancelConfirmButton": "Jetzt kündigen",
+      "cancelDone": "Deine Kündigung ist am {received} eingegangen und wird zum {date} wirksam. Eine Bestätigung wurde dir per E-Mail geschickt.",
+      "cancelFailed": "Kündigung fehlgeschlagen: {error}. Du kannst auch über „Verträge hier kündigen“ kündigen."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "E-Mail-Versand verfügbar",
       "stripe_configured": "Stripe-Zugangsdaten hinterlegt",
       "disk_free": "Freier Speicherplatz",
-      "ssl": "SSL-Zertifikat"
+      "ssl": "SSL-Zertifikat",
+      "billing_cron": "Abrechnungslauf (Cron)"
     },
     "tabVat": "Steuer",
     "vatHint": "Zeitgesteuerte Umsatzsteuer-Regelung für Rechnungen (PDF/ZUGFeRD/XRechnung). Eine neu angelegte Regelung gilt automatisch ab dem gewählten Zeitpunkt – bereits ausgestellte Rechnungen werden dadurch nie rückwirkend verändert.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Geplante Regelung ab „{date}“ wirklich löschen?",
     "vatDeletedToast": "Regelung gelöscht.",
     "tabStripe": "Stripe",
-    "stripeHint": "Zugangsdaten für das „Werbefrei“-Abo per Stripe-Checkout. Optional – ohne diese Angaben bleibt der Kaufen-Button einfach ausgeblendet, Werbefrei lässt sich weiterhin manuell im Nutzer-Tab freischalten.",
+    "stripeHint": "Werbefrei wird von der App selbst abgerechnet: Stripe speichert nur das Zahlungsmittel, Preis, Verlängerung und Rechnungen verwaltet die App. Ohne Secret Key bleibt der Kaufen-Button ausgeblendet; Werbefrei lässt sich weiterhin manuell im Nutzer-Tab freischalten.",
     "stripeFormTitle": "Zugangsdaten ändern",
     "stripeSecretKeyLabel": "Secret Key",
     "stripeWebhookSecretLabel": "Webhook Secret",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Land",
     "invoiceCreateSubmit": "Erstellen",
     "invoiceCreatedToast": "Rechnung erstellt.",
-    "invoiceCreateFailedToast": "Rechnung konnte nicht erstellt werden."
+    "invoiceCreateFailedToast": "Rechnung konnte nicht erstellt werden.",
+    "stripePriceLabel": "Preis Werbefrei (€ pro Jahr, brutto)",
+    "stripePriceHint": "Gilt sofort für alle neuen Käufe und wird überall in der App angezeigt. Bestehende Kunden behalten ihren Preis.",
+    "stripeWebhookTitle": "Webhook in Stripe",
+    "stripeWebhookHint": "In Stripe unter Entwickler › Webhooks diese URL mit den folgenden Ereignissen eintragen und das Signaturgeheimnis (whsec_…) oben speichern:",
+    "stripeActiveCustomers": "Kunden mit automatischer Verlängerung",
+    "billingNeverRun": "noch nie gelaufen",
+    "adFreeViaOwnRenews": "Werbefrei bis {date} (verlängert sich)",
+    "adFreeViaOwnCancelled": "Werbefrei bis {date} (gekündigt)"
   },
   "help": {
     "toggleTitle": "Anleitung & Hilfe",

@@ -46,7 +46,8 @@
     "imprint": "Mentions légales",
     "privacy": "Confidentialité",
     "terms": "CGU",
-    "support": "Soutenir"
+    "support": "Soutenir",
+    "cancelContracts": "Résilier les contrats ici"
   },
   "dialogCommon": {
     "cancel": "Annuler",
@@ -131,7 +132,7 @@
   "account": {
     "dialogTitle": "Compte & synchronisation",
     "loggedOutIntro": "Connectez-vous avec un lien magique pour synchroniser vos catégories et jingles entre appareils. Sans connexion, l'application continue de fonctionner entièrement hors ligne et localement.",
-    "syncGateHint": "Remarque : la synchronisation ne fonctionne que si tu acceptes la publicité ou si tu achètes « Sans publicité » (1,49 € / an, disponible après connexion). Sans l'une de ces deux options, tes catégories et jingles restent uniquement en local sur cet appareil.",
+    "syncGateHint": "Remarque : la synchronisation ne fonctionne que si tu acceptes la publicité ou si tu achètes « Sans publicité » ({price} / an, disponible après connexion). Sans l'une de ces deux options, tes catégories et jingles restent uniquement en local sur cet appareil.",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "vous@exemple.com",
     "sendMagicLink": "Envoyer le lien magique",
@@ -153,7 +154,7 @@
       "title": "Sans publicité",
       "activeStatus": "Sans publicité actif – merci pour votre soutien ! Valable jusqu'au {date} (renouvellement automatique).",
       "activeStatusNoDate": "Sans publicité actif – merci pour votre soutien !",
-      "inactiveHint": "Avec « Sans publicité » (1,49 € / an), la publicité disparaît complètement et vous soutenez le développement de l'application.",
+      "inactiveHint": "Avec « Sans publicité » ({price} / an), la publicité disparaît complètement et vous soutenez le développement de l'application. Renouvellement annuel, résiliable à tout moment pour la fin de la période.",
       "buyButton": "Passer sans publicité",
       "manageButton": "Gérer l'abonnement",
       "checkoutFailed": "Impossible de démarrer le paiement : {error}",
@@ -171,7 +172,24 @@
       "adminKeyMissing": "Aucune clé secrète n'est définie dans Administration › Stripe.",
       "adminPriceMissing": "Aucun ID de prix n'est défini dans Administration › Stripe.",
       "blockedHint": "Tu as refusé la publicité, la synchronisation cloud est donc en pause. Passe en mode sans pub, ou utilise l'appli avec publicité à la place.",
-      "useWithAds": "Utiliser avec publicité"
+      "useWithAds": "Utiliser avec publicité",
+      "processingStatus": "Ton paiement est encore en cours de traitement (p. ex. prélèvement SEPA). « Sans publicité » sera ensuite activé automatiquement.",
+      "renewalFailed": "Le renouvellement n'a pas pu être débité. Merci d'enregistrer un moyen de paiement valide – le prélèvement sera alors immédiatement retenté. « Sans publicité » reste actif jusqu'au {date}.",
+      "renewalPending": "« Sans publicité » est en cours de renouvellement – le paiement est en traitement.",
+      "activeRenews": "« Sans publicité » actif jusqu'au {date} – merci pour ton soutien ! Renouvellement automatique ensuite pour {price} par an.",
+      "activeCancelled": "Résilié – « Sans publicité » reste actif jusqu'au {date}. Plus rien ne sera débité ensuite.",
+      "paymentMethod": "Moyen de paiement : {method}",
+      "updatePmButton": "Changer le moyen de paiement",
+      "updatePmFailed": "Le moyen de paiement n'a pas pu être modifié : {error}",
+      "pmUpdatedToast": "Moyen de paiement enregistré.",
+      "resumeButton": "Annuler la résiliation",
+      "resumeDone": "Résiliation annulée – « Sans publicité » se renouvelle à nouveau automatiquement.",
+      "cancelButton": "Résilier « Sans publicité »",
+      "cancelConfirmText": "Veux-tu résilier « Sans publicité » ? La résiliation prend effet le {date} ; jusque-là, l'application reste sans publicité. Plus rien ne sera débité ensuite. Tu recevras une confirmation par e-mail.",
+      "cancelConfirmTextNow": "Veux-tu résilier « Sans publicité » ? Plus rien ne sera débité ensuite. Tu recevras une confirmation par e-mail.",
+      "cancelConfirmButton": "Résilier maintenant",
+      "cancelDone": "Ta résiliation a été reçue le {received} et prend effet le {date}. Une confirmation t'a été envoyée par e-mail.",
+      "cancelFailed": "Échec de la résiliation : {error}. Tu peux aussi résilier via « Résilier les contrats ici »."
     }
   },
   "settings": {
@@ -283,7 +301,8 @@
       "mail_function_available": "Envoi d'e-mails disponible",
       "stripe_configured": "Identifiants Stripe configurés",
       "disk_free": "Espace disque libre",
-      "ssl": "Certificat SSL"
+      "ssl": "Certificat SSL",
+      "billing_cron": "Facturation (cron)"
     },
     "tabVat": "Taxe",
     "vatHint": "Régime de TVA programmé pour les factures (PDF/ZUGFeRD/XRechnung). Une nouvelle entrée s'applique automatiquement à partir de la date choisie – les factures déjà émises ne sont jamais modifiées rétroactivement.",
@@ -307,7 +326,7 @@
     "vatDeleteConfirm": "Vraiment supprimer l'entrée programmée à partir du « {date} » ?",
     "vatDeletedToast": "Entrée supprimée.",
     "tabStripe": "Stripe",
-    "stripeHint": "Identifiants pour l'abonnement « Sans publicité » via Stripe Checkout. Facultatif – sans ces informations, le bouton d'achat reste simplement masqué ; le mode sans publicité peut toujours être accordé manuellement dans l'onglet Utilisateurs.",
+    "stripeHint": "« Sans publicité » est facturé par l'application elle-même : Stripe enregistre uniquement le moyen de paiement ; le prix, le renouvellement et les factures sont gérés par l'application. Sans clé secrète, le bouton d'achat reste masqué ; « Sans publicité » peut toujours être activé manuellement dans l'onglet Utilisateurs.",
     "stripeFormTitle": "Modifier les identifiants",
     "stripeSecretKeyLabel": "Clé secrète",
     "stripeWebhookSecretLabel": "Secret du webhook",
@@ -380,7 +399,15 @@
     "invoiceCreateAddressCountryLabel": "Pays",
     "invoiceCreateSubmit": "Créer",
     "invoiceCreatedToast": "Facture créée.",
-    "invoiceCreateFailedToast": "La facture n'a pas pu être créée."
+    "invoiceCreateFailedToast": "La facture n'a pas pu être créée.",
+    "stripePriceLabel": "Prix « Sans publicité » (€ par an, TTC)",
+    "stripePriceHint": "S'applique immédiatement à tous les nouveaux achats et s'affiche partout dans l'application. Les clients existants conservent leur prix.",
+    "stripeWebhookTitle": "Webhook dans Stripe",
+    "stripeWebhookHint": "Dans Stripe, sous Développeurs › Webhooks, ajoute cette URL avec les événements suivants et enregistre le secret de signature (whsec_…) ci-dessus :",
+    "stripeActiveCustomers": "Clients avec renouvellement automatique",
+    "billingNeverRun": "jamais exécuté",
+    "adFreeViaOwnRenews": "Sans publicité jusqu'au {date} (renouvelé)",
+    "adFreeViaOwnCancelled": "Sans publicité jusqu'au {date} (résilié)"
   },
   "help": {
     "toggleTitle": "Guide et aide",
