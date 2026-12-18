@@ -21,6 +21,7 @@
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/billing.php';
+require_once __DIR__ . '/mail.php';
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -340,7 +341,7 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     rj_set_manual_ad_free($db, $userId, (int) $grantsAdFreeDays);
   }
 
-  return [
+  $result = [
     'id' => $invoiceId,
     'invoice_number' => $invoiceNumber,
     'issued_at' => $issuedAt->format(DateTime::ATOM),
@@ -354,4 +355,53 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     'xrechnung_path' => $paths['xrechnung'],
     'status' => $status,
   ];
+
+  rj_notify_superadmins_of_invoice($db, $result);
+
+  return $result;
+}
+
+// Pure (no rj_config()/mail() side effects, so standalone tests can check
+// the subject/body/link formatting with a fake $cfg array) - see
+// rj_notify_superadmins_of_invoice() below for the actual sending.
+function rj_build_invoice_notification_email(array $cfg, array $invoice): array {
+  $downloadUrl = rtrim($cfg['APP_BASE_URL'], '/')
+    . '/server/api/admin/invoice-download.php?id=' . urlencode($invoice['id']) . '&format=zip';
+
+  $subject = 'Neue Rechnung ' . $invoice['invoice_number'];
+  $body = "Hallo,\n\n"
+    . "es wurde eine neue Rechnung erstellt:\n\n"
+    . "Rechnungsnummer: {$invoice['invoice_number']}\n"
+    . 'Betrag (brutto): ' . rj_format_cents((int) $invoice['amount_gross_cents']) . " EUR\n"
+    . "Status: {$invoice['status']}\n\n"
+    . "Alle Rechnungsdateien (PDF, ZUGFeRD, XRechnung) als ZIP:\n"
+    . $downloadUrl . "\n\n"
+    . "Der Link funktioniert nur, wenn du im selben Browser bereits als Superadmin angemeldet bist.\n\n"
+    . '— Random Jingle';
+
+  return ['subject' => $subject, 'body' => $body];
+}
+
+// Every invoice - Stripe-paid or manually created, paid or still open -
+// goes through here, since this is called right at the end of
+// rj_create_invoice() above (the one choke point both creation paths
+// share). This is Daniel's own paper trail, not a user-facing feature, so
+// failures here must never break invoice creation itself: anything
+// thrown is swallowed and logged rather than propagated.
+function rj_notify_superadmins_of_invoice(PDO $db, array $invoice): void {
+  try {
+    // Checked before rj_config() (not after): standalone tests pass in
+    // their own throwaway $db with no superadmin row, so this returns
+    // before ever touching the real server/config.php / sending real mail.
+    $emails = $db->query("SELECT email FROM users WHERE role = 'superadmin'")->fetchAll(PDO::FETCH_COLUMN);
+    if (!$emails) return;
+
+    $cfg = rj_config();
+    $mail = rj_build_invoice_notification_email($cfg, $invoice);
+    foreach ($emails as $email) {
+      rj_send_mail($email, $mail['subject'], $mail['body']);
+    }
+  } catch (Throwable $e) {
+    error_log('rj_notify_superadmins_of_invoice failed: ' . $e->getMessage());
+  }
 }
