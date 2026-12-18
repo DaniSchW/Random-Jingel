@@ -70,6 +70,40 @@ function rj_split_sql_statements(string $sql): array {
 // EXISTS guard.
 const RJ_TOLERABLE_MIGRATION_ERRORS = [1061, 1060, 1050, 1826];
 
+// Called from rj_db() so uploading a release is enough to bring the schema
+// up to date - waiting for the KAS cron (easy to forget to set up) left
+// every endpoint touching a new table/column failing with a 500 until then.
+// Steady-state cost: one primary-key lookup per request. GET_LOCK keeps two
+// simultaneous first requests from running the same migration twice. Never
+// throws: a failure is logged and the request carries on (the cron URL and
+// Verwaltung > Status still show what's pending).
+function rj_auto_migrate(PDO $db): void {
+  try {
+    $files = rj_list_migration_files();
+    if (!$files) return;
+    try {
+      $stmt = $db->prepare('SELECT 1 FROM schema_migrations WHERE version = ?');
+      $stmt->execute([end($files)]);
+      if ($stmt->fetchColumn()) return;
+    } catch (PDOException $e) {
+      // schema_migrations doesn't exist yet - rj_run_migrations() creates it.
+    }
+
+    if ((int) $db->query("SELECT GET_LOCK('rj_auto_migrate', 10)")->fetchColumn() !== 1) return;
+    try {
+      foreach (rj_run_migrations($db) as $result) {
+        if ($result['status'] === 'failed') {
+          error_log("Random Jingle: Migration {$result['file']} fehlgeschlagen: {$result['error']}");
+        }
+      }
+    } finally {
+      $db->query("SELECT RELEASE_LOCK('rj_auto_migrate')");
+    }
+  } catch (Throwable $e) {
+    error_log('Random Jingle: automatische Migration fehlgeschlagen: ' . $e->getMessage());
+  }
+}
+
 // Runs every pending migration file in order. Stops at the first file that
 // genuinely fails (a non-tolerable error) and does not mark it applied, so
 // the next run retries it after the underlying problem is fixed. Returns

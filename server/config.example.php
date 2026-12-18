@@ -25,6 +25,11 @@ return [
   'MAIL_FROM' => 'service@web-schwarz.de',
   'MAIL_FROM_NAME' => 'Random Jingle',
 
+  // Owner account: gets the 'superadmin' role (Steuer, Stripe, Rollen,
+  // manuelle Rechnungen) automatically on its next login/app start.
+  // Optional - defaults to service@web-schwarz.de if omitted.
+  'SUPERADMIN_EMAIL' => 'service@web-schwarz.de',
+
   'AUTH_TOKEN_TTL_MINUTES' => 30,
   'SESSION_TTL_DAYS' => 90,
 

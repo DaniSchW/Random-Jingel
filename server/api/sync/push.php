@@ -41,6 +41,22 @@ switch ($kind) {
 
 rj_json_response(['ok' => true]);
 
+// Last-write-wins, same rule js/db.js's upsertFromRemote() applies locally:
+// a push only overwrites the stored row if it's at least as new, so a
+// device coming back online with stale edits can't clobber a newer change
+// another device already pushed. updated_at must be assigned LAST - MySQL
+// evaluates ON DUPLICATE KEY UPDATE left to right, so every condition
+// before it still compares against the old stored value. Column names are
+// fixed literals from the callers below, never client input.
+function rj_lww_assignments(array $columns): string {
+  $parts = [];
+  foreach ($columns as $column) {
+    $parts[] = "{$column} = IF(VALUES(updated_at) >= updated_at, VALUES({$column}), {$column})";
+  }
+  $parts[] = 'updated_at = GREATEST(updated_at, VALUES(updated_at))';
+  return implode(', ', $parts);
+}
+
 // Returns the owning user_id of an existing row, or null if it doesn't
 // exist yet. Used to refuse cross-user overwrites before every upsert.
 function rj_existing_owner(PDO $db, string $table, string $id): ?string {
@@ -64,10 +80,7 @@ function rj_push_category(PDO $db, string $userId, array $row): void {
   $stmt = $db->prepare(
     'INSERT INTO categories (id, user_id, name, color, sort_order, deleted, playback_mode, sequential_index, created_at, updated_at)
      VALUES (:id, :user_id, :name, :color, :sort_order, :deleted, :playback_mode, :sequential_index, :created_at, :updated_at)
-     ON DUPLICATE KEY UPDATE
-       name = VALUES(name), color = VALUES(color), sort_order = VALUES(sort_order),
-       deleted = VALUES(deleted), playback_mode = VALUES(playback_mode),
-       sequential_index = VALUES(sequential_index), updated_at = VALUES(updated_at)'
+     ON DUPLICATE KEY UPDATE ' . rj_lww_assignments(['name', 'color', 'sort_order', 'deleted', 'playback_mode', 'sequential_index'])
   );
   $stmt->execute([
     'id' => $id,
@@ -100,18 +113,21 @@ function rj_push_jingle(PDO $db, string $userId, array $row): void {
     rj_json_error('invalid_category', 400, 'Kategorie existiert nicht oder gehört einem anderen Konto.');
   }
 
+  $storagePath = isset($row['storage_path']) && $row['storage_path'] !== '' ? (string) $row['storage_path'] : null;
+  if ($storagePath !== null && !rj_valid_storage_path($userId, $storagePath)) {
+    rj_json_error('invalid_storage_path', 400);
+  }
+
   $now = rj_ms_to_datetime((int)(microtime(true) * 1000));
   $stmt = $db->prepare(
     'INSERT INTO jingles (id, user_id, category_id, name, color, storage_path, mime_type, file_name, sort_order,
        trim_start, trim_end, hotkey, source_note, deleted, deleted_at, created_at, updated_at)
      VALUES (:id, :user_id, :category_id, :name, :color, :storage_path, :mime_type, :file_name, :sort_order,
        :trim_start, :trim_end, :hotkey, :source_note, :deleted, :deleted_at, :created_at, :updated_at)
-     ON DUPLICATE KEY UPDATE
-       category_id = VALUES(category_id), name = VALUES(name), color = VALUES(color),
-       storage_path = VALUES(storage_path), mime_type = VALUES(mime_type), file_name = VALUES(file_name),
-       sort_order = VALUES(sort_order), trim_start = VALUES(trim_start), trim_end = VALUES(trim_end),
-       hotkey = VALUES(hotkey), source_note = VALUES(source_note), deleted = VALUES(deleted),
-       deleted_at = VALUES(deleted_at), updated_at = VALUES(updated_at)'
+     ON DUPLICATE KEY UPDATE ' . rj_lww_assignments([
+       'category_id', 'name', 'color', 'storage_path', 'mime_type', 'file_name', 'sort_order',
+       'trim_start', 'trim_end', 'hotkey', 'source_note', 'deleted', 'deleted_at',
+     ])
   );
   $stmt->execute([
     'id' => $id,
@@ -119,7 +135,7 @@ function rj_push_jingle(PDO $db, string $userId, array $row): void {
     'category_id' => $categoryId,
     'name' => (string)($row['name'] ?? ''),
     'color' => $row['color'] ?? null,
-    'storage_path' => $row['storage_path'] ?? null,
+    'storage_path' => $storagePath,
     'mime_type' => $row['mime_type'] ?? null,
     'file_name' => $row['file_name'] ?? null,
     'sort_order' => (int)($row['sort_order'] ?? 0),

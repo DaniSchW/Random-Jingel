@@ -1180,6 +1180,10 @@ button {
   border-top: 1px solid var(--border);
 }
 
+/* The soundboard's playback controls have nothing to act on in Verwaltung
+   and would cover the bottom of its forms. */
+body.admin-route .bottom-bar { display: none; }
+
 .volume-control {
   flex: 1 1 auto;
   display: flex;

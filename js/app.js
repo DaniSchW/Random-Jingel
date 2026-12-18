@@ -1478,6 +1478,17 @@
   // with it) takes effect on this visitor's very next visit instead of
   // however much later the browser would have gotten around to it.
   if ('serviceWorker' in navigator) {
+    // sw.js calls skipWaiting()+clients.claim(), but this page already runs
+    // the old cached JS - without a reload a new release only shows up on
+    // the visit after next. Skipped on the very first install (no previous
+    // controller), where nothing is stale.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      window.location.reload();
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js')
         .then((registration) => registration.update())
@@ -1969,7 +1980,9 @@
             await loadAdminUsers();
           } catch (err) {
             console.error('Admin: Nutzer löschen fehlgeschlagen', err);
-            showToast(RJI18n.t('admin.actionFailedToast'));
+            // 400/409 carry a specific reason (wrong confirm email, invoices
+            // that must be retained) - show it instead of the generic toast.
+            showToast(err.status === 400 || err.status === 409 ? err.message : RJI18n.t('admin.actionFailedToast'));
           }
         });
         actionsTd.appendChild(deleteBtn);
@@ -2484,6 +2497,7 @@
 
     appViewEl.classList.add('hidden');
     consentBanner.classList.add('hidden');
+    document.body.classList.add('admin-route');
     adminView.classList.remove('hidden');
     adminContent.classList.add('hidden');
     adminLoginForm.classList.add('hidden');
@@ -2541,6 +2555,7 @@
   function exitAdminRoute() {
     adminView.classList.add('hidden');
     appViewEl.classList.remove('hidden');
+    document.body.classList.remove('admin-route');
     updateConsentBanner();
   }
 
@@ -2746,7 +2761,7 @@
   }
 
   function updateConsentBanner() {
-    if (!ADS_CONSENT_GATE_ENABLED || RJSync.getStatus().adFree) {
+    if (!ADS_CONSENT_GATE_ENABLED || RJSync.getStatus().adFree || isAdminRouteActive()) {
       consentBanner.classList.add('hidden');
       return;
     }

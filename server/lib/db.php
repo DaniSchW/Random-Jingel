@@ -6,6 +6,8 @@
  * that "can't" be attacker-controlled.
  */
 
+require_once __DIR__ . '/migrate.php';
+
 function rj_config(): array {
   static $config = null;
   if ($config === null) {
@@ -35,6 +37,7 @@ function rj_db(): PDO {
       PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
       PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+    rj_auto_migrate($pdo);
   }
   return $pdo;
 }

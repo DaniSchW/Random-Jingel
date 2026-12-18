@@ -35,6 +35,6 @@ ALTER TABLE invoices
 -- sobald sie existieren (siehe rj_webhook_handle_invoice_paid()) - das
 -- DEFAULT 'paid'/'stripe' oben deckt das für neue Zeilen ab, hier nur noch
 -- paid_at für bereits vorhandene Zeilen nachtragen.
-UPDATE invoices SET paid_at = issued_at WHERE paid_at IS NULL;
+UPDATE invoices SET paid_at = issued_at WHERE paid_at IS NULL AND status = 'paid';
 
 CREATE INDEX invoices_status_idx ON invoices (status);

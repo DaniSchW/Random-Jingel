@@ -52,10 +52,13 @@ function rj_ext_from_mime(string $mime): ?string {
   return $map[$mime] ?? null;
 }
 
+// The extension ends up in a filesystem path - only known audio/video
+// container types are kept as-is (never e.g. ".php"), anything else is
+// stored under the neutral ".audio".
+$allowedExtensions = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'weba', 'webm', 'flac', 'mp4', 'aif', 'aiff', 'caf', 'audio'];
 $ext = rj_ext_from_filename($fileName) ?: (rj_ext_from_mime($mimeType) ?: 'audio');
-// Whitelist the extension itself too - it ends up in a filesystem path.
-if (!preg_match('/^[a-z0-9]{1,10}$/', $ext)) {
-  rj_json_error('invalid_extension', 400);
+if (!in_array($ext, $allowedExtensions, true)) {
+  $ext = rj_ext_from_mime($mimeType) ?: 'audio';
 }
 
 $userDir = __DIR__ . '/../uploads/' . $user['id'];

@@ -39,6 +39,26 @@ function rj_require_session(): array {
   if (!$user) {
     rj_json_error('unauthorized', 401);
   }
+  return rj_ensure_owner_superadmin(rj_db(), $user, rj_owner_email(rj_config()));
+}
+
+// Same address migrations 0001/0002 and schema.sql already promote - those
+// one-time UPDATEs only match if the account existed when they ran, so an
+// owner who signs up afterward would otherwise stay a plain 'user'.
+const RJ_DEFAULT_OWNER_EMAIL = 'service@web-schwarz.de';
+
+function rj_owner_email(array $cfg): string {
+  return strtolower(trim((string) ($cfg['SUPERADMIN_EMAIL'] ?? RJ_DEFAULT_OWNER_EMAIL)));
+}
+
+// Magic-link login already proves control of the address, so whoever
+// signs in as the owner email is the owner.
+function rj_ensure_owner_superadmin(PDO $db, array $user, string $ownerEmail): array {
+  if ($ownerEmail === '' || $user['role'] === 'superadmin' || strtolower($user['email']) !== $ownerEmail) {
+    return $user;
+  }
+  $db->prepare("UPDATE users SET role = 'superadmin' WHERE id = ?")->execute([$user['id']]);
+  $user['role'] = 'superadmin';
   return $user;
 }
 
@@ -78,6 +98,14 @@ function rj_check_rate_limit(string $bucketKey, int $max, int $windowSeconds): b
 
   $db->prepare('INSERT INTO auth_rate_limits (bucket_key) VALUES (?)')->execute([$bucketKey]);
   return true;
+}
+
+// storage_path is always "<user_id>/<jingle_id>.<ext>" (see upload.php).
+// Enforced on every write and read: the client sends this value back in
+// sync/push.php, and a "<own_id>/../<other_id>/..." value would otherwise
+// let audio.php/purge.php reach another account's files.
+function rj_valid_storage_path(string $userId, string $path): bool {
+  return (bool) preg_match('#^' . preg_quote($userId, '#') . '/[0-9a-fA-F-]{36}\.[a-z0-9]{1,10}$#', $path);
 }
 
 function rj_client_ip(): string {

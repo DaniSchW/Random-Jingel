@@ -28,7 +28,7 @@ foreach ($ids as $id) {
   $row = $stmt->fetch();
   if (!$row) continue; // not found, or belongs to someone else - silently skip either way
 
-  if (!empty($row['storage_path'])) {
+  if (!empty($row['storage_path']) && rj_valid_storage_path($user['id'], $row['storage_path'])) {
     $path = realpath(__DIR__ . '/../../uploads/' . $row['storage_path']);
     $uploadsRoot = realpath(__DIR__ . '/../../uploads');
     // Confirm the resolved path is actually still inside uploads/ before

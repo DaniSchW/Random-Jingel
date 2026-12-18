@@ -41,6 +41,8 @@ try {
   }
 
   $cfg = rj_config();
+  $user = rj_ensure_owner_superadmin($db, $user, rj_owner_email($cfg));
+
   $sessionToken = rj_generate_token();
   $sessionHash = rj_hash_token($sessionToken);
   $db->prepare(

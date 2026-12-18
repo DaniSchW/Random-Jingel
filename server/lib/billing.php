@@ -316,8 +316,30 @@ function rj_webhook_handle_subscription_change(PDO $db, array $subscription): vo
   $periodEndTs = rj_extract_subscription_period_end($subscription);
   $periodEnd = $periodEndTs !== null ? gmdate('Y-m-d H:i:s', $periodEndTs) : null;
 
-  $db->prepare('UPDATE users SET subscription_status = ?, subscription_current_period_end = ?, stripe_subscription_id = ? WHERE stripe_customer_id = ?')
-    ->execute([$status, $periodEnd, $subscription['id'] ?? null, $customerId]);
+  $userId = rj_webhook_resolve_user_id($db, $customerId, $subscription['metadata']['user_id'] ?? null);
+  if ($userId === null) return;
+  $db->prepare('UPDATE users SET subscription_status = ?, subscription_current_period_end = ?, stripe_subscription_id = ? WHERE id = ?')
+    ->execute([$status, $periodEnd, $subscription['id'] ?? null, $userId]);
+}
+
+// Stripe doesn't guarantee event order: customer.subscription.created or
+// invoice.paid can arrive before checkout.session.completed has stored the
+// customer id. The user_id metadata (set in rj_stripe_create_checkout_
+// session()) links them in that case. Returns null if neither matches
+// (e.g. the account was deleted meanwhile) - the event is then ignored.
+function rj_webhook_resolve_user_id(PDO $db, string $customerId, ?string $metadataUserId): ?string {
+  $stmt = $db->prepare('SELECT id FROM users WHERE stripe_customer_id = ?');
+  $stmt->execute([$customerId]);
+  $id = $stmt->fetchColumn();
+  if ($id) return $id;
+
+  if (!$metadataUserId) return null;
+  $stmt = $db->prepare('SELECT id FROM users WHERE id = ? AND (stripe_customer_id IS NULL OR stripe_customer_id = ?)');
+  $stmt->execute([$metadataUserId, $customerId]);
+  $id = $stmt->fetchColumn();
+  if (!$id) return null;
+  $db->prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')->execute([$customerId, $id]);
+  return $id;
 }
 
 // Stripe moved current_period_end from the subscription object to its
@@ -344,10 +366,16 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
   $stripeInvoiceId = $invoice['id'] ?? null;
   if (!$customerId || !$stripeInvoiceId) return;
 
-  $stmt = $db->prepare('SELECT id, email FROM users WHERE stripe_customer_id = ?');
-  $stmt->execute([$customerId]);
+  // Subscription metadata is copied onto the invoice - where depends on the
+  // account's API version (subscription_details pre-2025, parent.* after).
+  $metadataUserId = $invoice['subscription_details']['metadata']['user_id']
+    ?? $invoice['parent']['subscription_details']['metadata']['user_id']
+    ?? null;
+  $userId = rj_webhook_resolve_user_id($db, $customerId, $metadataUserId);
+  if ($userId === null) return;
+  $stmt = $db->prepare('SELECT id, email FROM users WHERE id = ?');
+  $stmt->execute([$userId]);
   $user = $stmt->fetch();
-  if (!$user) return;
 
   $existing = $db->prepare('SELECT id FROM invoices WHERE stripe_invoice_id = ?');
   $existing->execute([$stripeInvoiceId]);
@@ -398,7 +426,7 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
 function rj_user_ad_free(array $userRow): bool {
   $viaStripe = in_array($userRow['subscription_status'] ?? '', ['active', 'trialing'], true);
   $manualUntil = $userRow['manual_ad_free_until'] ?? null;
-  $viaManual = $manualUntil !== null && strtotime($manualUntil) > time();
+  $viaManual = $manualUntil !== null && strtotime($manualUntil . ' UTC') > time();
   return $viaStripe || $viaManual;
 }
 

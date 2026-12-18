@@ -34,6 +34,15 @@ if (strcasecmp($confirm, $target['email']) !== 0) {
   rj_json_error('confirm_mismatch', 400, 'Die eingegebene E-Mail-Adresse stimmt nicht überein.');
 }
 
+// invoices cascade with the user row (ON DELETE CASCADE), but issued
+// invoices must be kept for 10 years (§ 147 AO / § 14b UStG) - that
+// retention duty also overrides a GDPR erasure request (Art. 17(3)(b)).
+$stmt = $db->prepare('SELECT COUNT(*) FROM invoices WHERE user_id = ?');
+$stmt->execute([$userId]);
+if ((int) $stmt->fetchColumn() > 0) {
+  rj_json_error('has_invoices', 409, 'Für dieses Konto existieren Rechnungen, die 10 Jahre aufbewahrt werden müssen – es kann daher nicht gelöscht werden.');
+}
+
 $db->prepare('DELETE FROM users WHERE id = ?')->execute([$userId]);
 
 function rj_rmdir_recursive(string $dir): void {

@@ -12,10 +12,7 @@ rj_require_method('GET');
 $user = rj_require_session();
 
 $path = (string)($_GET['path'] ?? '');
-// storage_path is always "<user_id>/<jingle_id>.<ext>" (see upload.php) -
-// requiring it to start with the caller's own id rejects any attempt to
-// probe another user's files before a single query even runs.
-if ($path === '' || !str_starts_with($path, $user['id'] . '/')) {
+if (!rj_valid_storage_path($user['id'], $path)) {
   rj_json_error('forbidden', 403);
 }
 
@@ -33,7 +30,11 @@ if ($fullPath === false || $uploadsRoot === false || !str_starts_with($fullPath,
   rj_json_error('not_found', 404);
 }
 
-header('Content-Type: ' . ($row['mime_type'] ?: 'application/octet-stream'));
+// mime_type comes from the uploading client - only pass through audio/video
+// types so a stored file can never be served back as e.g. text/html.
+$mime = (string) ($row['mime_type'] ?? '');
+header('Content-Type: ' . (preg_match('#^(audio|video)/[a-z0-9.+-]+$#i', $mime) ? $mime : 'application/octet-stream'));
+header('X-Content-Type-Options: nosniff');
 header('Content-Length: ' . filesize($fullPath));
 header('Cache-Control: private, max-age=31536000, immutable'); // content at a given path never changes once uploaded
 header('Content-Disposition: inline; filename="' . addslashes($row['file_name'] ?: 'audio') . '"');
