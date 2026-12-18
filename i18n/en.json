@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download failed.",
-      "unavailable": "The payment feature is currently unavailable. Please contact us if this keeps happening."
+      "unavailable": "The payment feature is currently unavailable. Please contact us if this keeps happening.",
+      "blockedHint": "You declined ads, so cloud sync is paused. Go ad-free, or use the app with ads instead.",
+      "useWithAds": "Use with ads"
     }
   },
   "settings": {

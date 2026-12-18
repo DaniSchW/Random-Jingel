@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download mislykkedes.",
-      "unavailable": "Betalingsfunktionen er i øjeblikket ikke tilgængelig. Kontakt os venligst, hvis problemet fortsætter."
+      "unavailable": "Betalingsfunktionen er i øjeblikket ikke tilgængelig. Kontakt os venligst, hvis problemet fortsætter.",
+      "blockedHint": "Du har afvist annoncer, så cloud-synkronisering er sat på pause. Bliv reklamefri, eller brug appen med annoncer i stedet.",
+      "useWithAds": "Brug med annoncer"
     }
   },
   "settings": {

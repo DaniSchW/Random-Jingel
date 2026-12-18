@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Échec du téléchargement.",
-      "unavailable": "La fonction de paiement est actuellement indisponible. Merci de nous contacter si le problème persiste."
+      "unavailable": "La fonction de paiement est actuellement indisponible. Merci de nous contacter si le problème persiste.",
+      "blockedHint": "Tu as refusé la publicité, la synchronisation cloud est donc en pause. Passe en mode sans pub, ou utilise l'appli avec publicité à la place.",
+      "useWithAds": "Utiliser avec publicité"
     }
   },
   "settings": {

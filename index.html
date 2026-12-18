@@ -646,12 +646,16 @@
            convention as every other account-only feature here. -->
       <div id="billingSection" class="billing-section">
         <h3 data-i18n="account.billing.title">Werbefrei</h3>
+        <p id="billingBlockedHint" class="field-hint hidden" data-i18n="account.billing.blockedHint">
+          Du hast Werbung abgelehnt, daher ist die Cloud-Synchronisierung pausiert. Werde werbefrei, oder nutze die App stattdessen mit Werbung.
+        </p>
         <p id="billingActiveStatus" class="field-hint hidden"></p>
         <p id="billingInactiveHint" class="field-hint hidden" data-i18n="account.billing.inactiveHint">
           Mit „Werbefrei“ (1,49 € / Jahr) verschwindet die Werbung vollständig, und du unterstützt die Weiterentwicklung der App.
         </p>
         <div class="dialog-actions" style="margin-bottom: 14px;">
           <button type="button" id="billingBuyBtn" class="btn btn-primary hidden" data-i18n="account.billing.buyButton">Jetzt werbefrei werden</button>
+          <button type="button" id="billingUseWithAdsBtn" class="btn btn-ghost hidden" data-i18n="account.billing.useWithAds">Mit Werbung nutzen</button>
           <button type="button" id="billingManageBtn" class="btn btn-ghost hidden" data-i18n="account.billing.manageButton">Abo verwalten</button>
         </div>
         <p id="billingMessage" class="field-hint hidden" role="status" aria-live="polite"></p>

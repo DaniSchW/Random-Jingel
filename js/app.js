@@ -109,9 +109,11 @@
   const signOutBtn = document.getElementById('signOutBtn');
   const syncNowBtn = document.getElementById('syncNowBtn');
   const billingSection = document.getElementById('billingSection');
+  const billingBlockedHint = document.getElementById('billingBlockedHint');
   const billingActiveStatus = document.getElementById('billingActiveStatus');
   const billingInactiveHint = document.getElementById('billingInactiveHint');
   const billingBuyBtn = document.getElementById('billingBuyBtn');
+  const billingUseWithAdsBtn = document.getElementById('billingUseWithAdsBtn');
   const billingManageBtn = document.getElementById('billingManageBtn');
   const billingMessage = document.getElementById('billingMessage');
   const billingNoInvoices = document.getElementById('billingNoInvoices');
@@ -1561,6 +1563,9 @@
     if (status.authenticated) {
       authUserEmail.textContent = status.email || '';
       syncStatusText.textContent = formatSyncStatus(status);
+      const syncBlockedByConsent = status.lastError === 'consent_required';
+      billingBlockedHint.classList.toggle('hidden', !syncBlockedByConsent);
+      billingUseWithAdsBtn.classList.toggle('hidden', !syncBlockedByConsent);
       if (RJSync.isConfigured()) {
         const data = await RJSync.refreshBillingStatus();
         renderBillingSection(data);
@@ -1591,6 +1596,15 @@
       billingMessage.classList.remove('hidden');
       billingBuyBtn.disabled = false;
     }
+  });
+
+  // Alternative to buying ad-free when sync is paused for declining ad
+  // cookies (see js/sync.js onSignedIn()): re-grants consent, which the
+  // RJConsent.onChange() listener below turns into a
+  // RJSync.reevaluateSyncGate() call that resumes sync immediately, no
+  // re-login needed.
+  billingUseWithAdsBtn.addEventListener('click', () => {
+    RJConsent.setStatus('granted');
   });
 
   billingManageBtn.addEventListener('click', async () => {
@@ -1646,23 +1660,29 @@
       ? RJI18n.t('header.accountTitleLoggedIn', { email: status.email })
       : RJI18n.t('header.accountTitleLoggedOut');
     // Re-run refreshAccountDialog() only when who's signed in actually
-    // changes, not on every status tick - refreshAccountDialog() itself
-    // calls refreshBillingStatus(), which calls setStatus({adFree}) and
-    // would otherwise re-trigger this very callback, hammering
+    // changes (or the consent-gate's blocked/unblocked state flips), not on
+    // every status tick - refreshAccountDialog() itself calls
+    // refreshBillingStatus(), which calls setStatus({adFree}) and would
+    // otherwise re-trigger this very callback, hammering
     // /billing/status.php in a tight loop for as long as the dialog stays
     // open (same hazard the lastAdminAuthKey check below guards against).
-    const accountAuthKey = `${status.authenticated}|${status.email}`;
+    const syncBlockedByConsent = status.lastError === 'consent_required';
+    const accountAuthKey = `${status.authenticated}|${status.email}|${syncBlockedByConsent}`;
     if (accountDialog.open && accountAuthKey !== lastAccountAuthKey) refreshAccountDialog();
     lastAccountAuthKey = accountAuthKey;
     updateAdArea();
     updateConsentBanner();
 
-    // One-shot toast for RJSync.onSignedIn()'s consent-gate (see js/sync.js):
-    // it signs the user back out and sets this sentinel instead of a real
-    // error message. Checked by reference to the previous tick so it fires
-    // exactly once per occurrence, not on every subsequent status tick.
-    if (status.lastError === 'consent_required' && lastHandledSyncError !== 'consent_required') {
-      showToast(RJI18n.t('consent.syncBlockedToast'));
+    // RJSync.onSignedIn()'s consent-gate (see js/sync.js) pauses sync and
+    // sets this sentinel instead of a real error message - open the account
+    // dialog right away so the price and the "use with ads instead" button
+    // are immediately visible, not just a toast easy to miss. Checked by
+    // reference to the previous tick so it fires (and opens the dialog)
+    // exactly once per occurrence, not on every subsequent status tick -
+    // and never re-opens a dialog the person already closed on their own.
+    if (syncBlockedByConsent && lastHandledSyncError !== 'consent_required') {
+      refreshAccountDialog();
+      if (!accountDialog.open) accountDialog.showModal();
     }
     lastHandledSyncError = status.lastError;
 
@@ -2623,19 +2643,19 @@
     accountDialog.showModal();
   });
 
-  RJConsent.onChange((value) => {
+  RJConsent.onChange(() => {
     updateAdArea();
     updateConsentBanner();
-    // Mirrors the same rule RJSync.onSignedIn() applies at sign-in time
-    // (see js/sync.js) for someone who's already mid-session: declining
-    // ads while signed in immediately ends Cloud-Sync too, unless they're
-    // an admin/superadmin or already ad-free. Accepting ads or going
-    // ad-free never needs a matching check here - sync was never stopped
-    // for those cases to begin with.
+    // Re-runs the same consent-gate check RJSync.onSignedIn() applies at
+    // sign-in time (see js/sync.js) for someone who's already mid-session,
+    // in either direction: declining ads pauses Cloud-Sync (unless they're
+    // an admin/superadmin or already ad-free - reevaluateSyncGate() itself
+    // is a no-op while signed out), and accepting ads (e.g. via the new
+    // "mit Werbung nutzen" button the paused state shows) resumes it again
+    // immediately, no re-login needed.
     const status = RJSync.getStatus();
-    if (value === 'denied' && status.authenticated && !status.isAdmin && !status.adFree) {
-      RJSync.signOut();
-      showToast(RJI18n.t('consent.syncBlockedToast'));
+    if (status.authenticated && !status.isAdmin) {
+      RJSync.reevaluateSyncGate();
     }
   });
 

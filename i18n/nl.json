@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download mislukt.",
-      "unavailable": "De betaalfunctie is momenteel niet beschikbaar. Neem contact met ons op als dit probleem aanhoudt."
+      "unavailable": "De betaalfunctie is momenteel niet beschikbaar. Neem contact met ons op als dit probleem aanhoudt.",
+      "blockedHint": "Je hebt advertenties geweigerd, daarom is cloud-synchronisatie gepauzeerd. Word advertentievrij, of gebruik de app in plaats daarvan met advertenties.",
+      "useWithAds": "Gebruiken met advertenties"
     }
   },
   "settings": {

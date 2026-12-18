@@ -565,34 +565,46 @@ const RJSync = (() => {
 
   // Cloud-Sync is deliberately tied to the ad-consent decision (product
   // decision, not a technical necessity): a plain user account that
-  // declined ad cookies and isn't on the ad-free subscription gets signed
-  // straight back out here, with status.lastError set to the sentinel
-  // 'consent_required' so app.js can show an explanatory toast (see
-  // RJSync.onStatusChange() and the RJConsent.onChange() listener there,
-  // which applies the same rule the moment an already-signed-in user
-  // declines mid-session). admin/superadmin accounts are explicitly
-  // exempt, so nobody can lock themselves out of Verwaltung by clicking
-  // "Ablehnen" on their own device. Billing status is fetched (and
-  // awaited) before this check runs so a real ad-free subscriber is never
-  // incorrectly blocked by a stale/default adFree:false - if that fetch
-  // itself fails (e.g. offline), this fails open (does NOT block) rather
-  // than risk locking out a paying customer over a transient network
-  // error.
+  // declined ad cookies and isn't on the ad-free subscription stays signed
+  // in (so the account dialog's billing section - price + buy button -
+  // stays reachable), but sync itself is paused and status.lastError is set
+  // to the sentinel 'consent_required' so app.js can react (open the
+  // account dialog with the price and an "use with ads instead" button -
+  // see RJSync.onStatusChange() and the RJConsent.onChange() listener in
+  // app.js, which calls reevaluateSyncGate() below for the same check the
+  // moment an already-signed-in user changes their mind mid-session, in
+  // either direction). admin/superadmin accounts are explicitly exempt, so
+  // nobody can lock themselves out of Verwaltung by clicking "Ablehnen" on
+  // their own device. Billing status is fetched (and awaited) before this
+  // check runs so a real ad-free subscriber is never incorrectly blocked
+  // by a stale/default adFree:false - if that fetch itself fails (e.g.
+  // offline), this fails open (does NOT block) rather than risk locking
+  // out a paying customer over a transient network error.
   async function onSignedIn(user) {
     const isAdminRole = userRole === 'admin' || userRole === 'superadmin';
     if (!isAdminRole) {
       const billing = await refreshBillingStatus();
       const adFree = billing !== null && !!billing.ad_free;
       if (!adFree && RJConsent.getStatus() === 'denied') {
-        await signOut();
+        stopPolling();
         setStatus({ lastError: 'consent_required' });
         return;
       }
     }
+    setStatus({ lastError: null });
     await RJDB.claimUnownedRecords(user.id);
     startPolling();
     await syncAll();
     if (isAdminRole) refreshBillingStatus();
+  }
+
+  // Re-runs the same signed-in/consent-gate check as onSignedIn() above,
+  // without a fresh sign-in - for when the consent decision itself changes
+  // (either direction) while already authenticated. A no-op while signed
+  // out (userId is only set between handleAuthChange(user) and sign-out).
+  async function reevaluateSyncGate() {
+    if (!userId) return;
+    await onSignedIn({ id: userId });
   }
 
   function onSignedOut() {
@@ -687,6 +699,7 @@ const RJSync = (() => {
     onRemoteChange,
     signInWithEmail,
     signOut,
+    reevaluateSyncGate,
     syncNow: syncAll,
     pushSoon,
     ensureBlob,

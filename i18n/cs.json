@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Stahování se nezdařilo.",
-      "unavailable": "Platební funkce není momentálně k dispozici. Pokud problém přetrvává, kontaktujte nás prosím."
+      "unavailable": "Platební funkce není momentálně k dispozici. Pokud problém přetrvává, kontaktujte nás prosím.",
+      "blockedHint": "Odmítl jsi reklamy, proto je cloudová synchronizace pozastavena. Přejdi na režim bez reklam, nebo používej aplikaci s reklamami.",
+      "useWithAds": "Používat s reklamami"
     }
   },
   "settings": {

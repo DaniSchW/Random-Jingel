@@ -165,7 +165,9 @@
       "downloadZugferd": "ZUGFeRD",
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Pobieranie nie powiodło się.",
-      "unavailable": "Funkcja płatności jest obecnie niedostępna. Skontaktuj się z nami, jeśli problem się powtarza."
+      "unavailable": "Funkcja płatności jest obecnie niedostępna. Skontaktuj się z nami, jeśli problem się powtarza.",
+      "blockedHint": "Odrzuciłeś reklamy, więc synchronizacja w chmurze jest wstrzymana. Przejdź na tryb bez reklam albo korzystaj z aplikacji z reklamami.",
+      "useWithAds": "Używaj z reklamami"
     }
   },
   "settings": {
