@@ -12,6 +12,78 @@ require_once __DIR__ . '/invoice.php';
 
 const RJ_STRIPE_API_BASE = 'https://api.stripe.com/v1';
 
+// ---- Stripe settings (DB-backed, superadmin-editable - see
+//      server/api/admin/stripe-settings.php) ----
+
+// '' means "not set", whether that's a genuinely empty value or the
+// config.example.php placeholder - both count as unconfigured everywhere
+// these settings are read.
+function rj_stripe_legacy_value(string $value): string {
+  return in_array($value, ['', 'change-me'], true) ? '' : $value;
+}
+
+// Pure (no rj_config()/DB side effects) so standalone tests can check the
+// adoption decision with a fake $cfg array - see rj_stripe_settings() below
+// for the one real caller.
+function rj_stripe_legacy_settings_from_config(array $cfg): array {
+  return [
+    'secret_key' => rj_stripe_legacy_value($cfg['STRIPE_SECRET_KEY'] ?? ''),
+    'webhook_secret' => rj_stripe_legacy_value($cfg['STRIPE_WEBHOOK_SECRET'] ?? ''),
+    'price_id_adfree_yearly' => rj_stripe_legacy_value($cfg['STRIPE_PRICE_ID_ADFREE_YEARLY'] ?? ''),
+  ];
+}
+
+// Stripe credentials live in billing_stripe_settings (singleton row, id=1)
+// so a superadmin can enter/change them in Verwaltung > Stripe instead of
+// needing FTP access to server/config.php. One-time auto-adoption: as long
+// as that DB row is still completely empty, but server/config.php (the old
+// way of setting these, before this feature existed) already has real
+// values, those are imported into the DB once and used from then on -
+// nothing already configured there gets lost or has to be retyped. Once
+// the DB row holds anything at all (whether from that import or from the
+// admin UI), server/config.php's STRIPE_* keys are never consulted again.
+function rj_stripe_settings(PDO $db): array {
+  $row = $db->query(
+    'SELECT stripe_secret_key, stripe_webhook_secret, stripe_price_id_adfree_yearly FROM billing_stripe_settings WHERE id = 1'
+  )->fetch();
+  $settings = [
+    'secret_key' => $row['stripe_secret_key'] ?? '',
+    'webhook_secret' => $row['stripe_webhook_secret'] ?? '',
+    'price_id_adfree_yearly' => $row['stripe_price_id_adfree_yearly'] ?? '',
+  ];
+
+  if ($settings['secret_key'] === '' && $settings['webhook_secret'] === '' && $settings['price_id_adfree_yearly'] === '') {
+    $legacy = rj_stripe_legacy_settings_from_config(rj_config());
+    if ($legacy['secret_key'] !== '' || $legacy['webhook_secret'] !== '' || $legacy['price_id_adfree_yearly'] !== '') {
+      rj_save_stripe_settings($db, $legacy);
+      $settings = $legacy;
+    }
+  }
+
+  return $settings;
+}
+
+// Partial update: a key absent from $values leaves that column untouched;
+// present with '' clears it (NULL); present non-empty sets it. Used both by
+// the admin endpoint (superadmin submits whichever fields changed) and by
+// rj_stripe_settings()'s own one-time legacy import above.
+function rj_save_stripe_settings(PDO $db, array $values): void {
+  $columns = [
+    'secret_key' => 'stripe_secret_key',
+    'webhook_secret' => 'stripe_webhook_secret',
+    'price_id_adfree_yearly' => 'stripe_price_id_adfree_yearly',
+  ];
+  $sets = [];
+  $params = [];
+  foreach ($columns as $key => $column) {
+    if (!array_key_exists($key, $values)) continue;
+    $sets[] = "{$column} = ?";
+    $params[] = $values[$key] === '' ? null : $values[$key];
+  }
+  if (!$sets) return;
+  $db->prepare('UPDATE billing_stripe_settings SET ' . implode(', ', $sets) . ' WHERE id = 1')->execute($params);
+}
+
 // Low-level Stripe API call. $params is form-encoded (Stripe's API accepts
 // application/x-www-form-urlencoded with PHP-style bracketed array keys,
 // which http_build_query() already produces for nested arrays). Returns the
@@ -19,9 +91,8 @@ const RJ_STRIPE_API_BASE = 'https://api.stripe.com/v1';
 // non-2xx response (message taken from Stripe's own error.message where
 // present, so callers/logs see the real reason, e.g. "No such price").
 function rj_stripe_request(string $method, string $path, array $params = []): array {
-  $cfg = rj_config();
-  $secretKey = $cfg['STRIPE_SECRET_KEY'] ?? '';
-  if ($secretKey === '' || $secretKey === 'change-me') {
+  $secretKey = rj_stripe_settings(rj_db())['secret_key'];
+  if ($secretKey === '') {
     throw new RuntimeException('stripe_not_configured');
   }
 
@@ -70,9 +141,8 @@ function rj_stripe_request(string $method, string $path, array $params = []): ar
 // user via client_reference_id + metadata (belt-and-suspenders: the webhook
 // handler can recover the user id from either).
 function rj_stripe_create_checkout_session(array $user, string $successUrl, string $cancelUrl): string {
-  $cfg = rj_config();
-  $priceId = $cfg['STRIPE_PRICE_ID_ADFREE_YEARLY'] ?? '';
-  if ($priceId === '' || $priceId === 'change-me') {
+  $priceId = rj_stripe_settings(rj_db())['price_id_adfree_yearly'];
+  if ($priceId === '') {
     throw new RuntimeException('stripe_price_not_configured');
   }
 

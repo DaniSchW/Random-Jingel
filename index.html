@@ -194,6 +194,7 @@
         <button type="button" class="admin-tab" data-admin-tab="usage" role="tab" data-i18n="admin.tabUsage">Nutzung</button>
         <button type="button" class="admin-tab" data-admin-tab="status" role="tab" data-i18n="admin.tabStatus">Status</button>
         <button type="button" class="admin-tab" data-admin-tab="vat" role="tab" data-i18n="admin.tabVat">Steuer</button>
+        <button type="button" class="admin-tab" data-admin-tab="stripe" role="tab" data-i18n="admin.tabStripe">Stripe</button>
         <button type="button" class="admin-tab" data-admin-tab="invoices" role="tab" data-i18n="admin.tabInvoices">Rechnungen</button>
       </nav>
 
@@ -321,6 +322,35 @@
           </label>
           <p id="adminVatFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
           <button type="submit" class="btn btn-primary" data-i18n="admin.vatFormSubmit">Anlegen</button>
+        </form>
+      </section>
+
+      <section id="adminPanelStripe" class="admin-panel hidden" role="tabpanel">
+        <p class="field-hint" data-i18n="admin.stripeHint">Zugangsdaten für das "Werbefrei"-Abo per Stripe-Checkout. Optional – ohne diese Angaben bleibt der Kaufen-Button einfach ausgeblendet, Werbefrei lässt sich weiterhin manuell im Nutzer-Tab freischalten.</p>
+
+        <ul id="adminStripeStatusList" class="admin-status-list"></ul>
+
+        <form id="adminStripeForm" class="admin-vat-form">
+          <h3 data-i18n="admin.stripeFormTitle">Zugangsdaten ändern</h3>
+          <label class="field">
+            <span data-i18n="admin.stripeSecretKeyLabel">Secret Key</span>
+            <input id="adminStripeSecretKey" type="password" autocomplete="off" data-i18n-placeholder="admin.stripeFieldPlaceholder" placeholder="Leer lassen = unverändert">
+          </label>
+          <button type="button" id="adminStripeSecretKeyClear" class="btn btn-ghost admin-row-action" data-i18n="admin.stripeClearBtn">Entfernen</button>
+
+          <label class="field">
+            <span data-i18n="admin.stripeWebhookSecretLabel">Webhook Secret</span>
+            <input id="adminStripeWebhookSecret" type="password" autocomplete="off" data-i18n-placeholder="admin.stripeFieldPlaceholder" placeholder="Leer lassen = unverändert">
+          </label>
+          <button type="button" id="adminStripeWebhookSecretClear" class="btn btn-ghost admin-row-action" data-i18n="admin.stripeClearBtn">Entfernen</button>
+
+          <label class="field">
+            <span data-i18n="admin.stripePriceIdLabel">Price-ID (Werbefrei, jährlich)</span>
+            <input id="adminStripePriceId" type="text" autocomplete="off" placeholder="price_...">
+          </label>
+
+          <p id="adminStripeFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary" data-i18n="admin.stripeFormSubmit">Speichern</button>
         </form>
       </section>
 

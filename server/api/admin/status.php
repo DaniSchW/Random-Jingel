@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
 require_once __DIR__ . '/../../lib/auth.php';
 require_once __DIR__ . '/../../lib/migrate.php';
+require_once __DIR__ . '/../../lib/billing.php';
 
 rj_require_method('GET');
 rj_require_admin();
@@ -79,20 +80,15 @@ $result['checks']['mail_function_available'] = ['ok' => $mailAvailable, 'detail'
 
 // Never exposes the actual key/secret values (not even partially) - just
 // whether they were set at all, so an admin can tell at a glance if the
-// "Werbefrei"-Abo is actually wired up. The values themselves are only
-// ever edited directly in server/config.php (same place as DB_PASS) -
-// see server/config.example.php for the full setup steps; there's
-// deliberately no web UI to enter them, since that would mean a real
-// Stripe secret key and webhook signing secret could leak through a web
-// response/XSS, whereas editing config.php requires actual server/SSH
-// access, exactly like DB_PASS already does.
-$stripeCfg = rj_config();
-$stripeKeysSet = !in_array($stripeCfg['STRIPE_SECRET_KEY'] ?? '', ['', 'change-me'], true)
-  && !in_array($stripeCfg['STRIPE_WEBHOOK_SECRET'] ?? '', ['', 'change-me'], true)
-  && !in_array($stripeCfg['STRIPE_PRICE_ID_ADFREE_YEARLY'] ?? '', ['', 'change-me'], true);
+// "Werbefrei"-Abo is actually wired up. See server/api/admin/stripe-
+// settings.php (superadmin-only) for where they're actually entered.
+$stripeSettings = rj_stripe_settings($db);
+$stripeKeysSet = $stripeSettings['secret_key'] !== ''
+  && $stripeSettings['webhook_secret'] !== ''
+  && $stripeSettings['price_id_adfree_yearly'] !== '';
 $result['checks']['stripe_configured'] = [
   'ok' => $stripeKeysSet,
-  'detail' => $stripeKeysSet ? null : 'In server/config.php eintragen (siehe server/config.example.php)',
+  'detail' => $stripeKeysSet ? null : 'In Verwaltung > Stripe eintragen',
 ];
 
 $diskFree = @disk_free_space($uploadsDir);

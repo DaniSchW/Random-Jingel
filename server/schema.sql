@@ -214,6 +214,22 @@ CREATE TABLE IF NOT EXISTS invoices (
 CREATE INDEX invoices_user_id_idx ON invoices (user_id);
 CREATE INDEX invoices_status_idx ON invoices (status);
 
+-- Stripe-Zugangsdaten ("Werbefrei"-Abo), in der Admin-Oberfläche pflegbar
+-- statt nur per FTP in server/config.php - siehe server/lib/billing.php
+-- (rj_stripe_settings()) und server/api/admin/stripe-settings.php.
+-- Singleton-Zeile (id immer 1).
+CREATE TABLE IF NOT EXISTS billing_stripe_settings (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  stripe_secret_key VARCHAR(255) NULL,
+  stripe_webhook_secret VARCHAR(255) NULL,
+  stripe_price_id_adfree_yearly VARCHAR(255) NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO billing_stripe_settings (id)
+SELECT 1
+WHERE NOT EXISTS (SELECT 1 FROM billing_stripe_settings WHERE id = 1);
+
 -- One-time: promote a specific account to superadmin (full Verwaltung
 -- access, including roles and account deletion) once they've signed in at
 -- least once (this is a no-op / 0 rows affected until then - re-run after

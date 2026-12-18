@@ -41,14 +41,19 @@ return [
   // endpoint refusing every request, since anyone can reach its URL.
   'CRON_TOKEN' => 'change-me',
 
-  // Stripe ("Werbefrei"-Abo, server/lib/billing.php). All three values
-  // below are real secrets - never commit real values here, never share
-  // them outside this file (same treatment as DB_PASS above). There is no
-  // client-side Stripe key anywhere - Checkout/Billing Portal are plain
-  // server-side redirects, nothing Stripe.js-based runs in the browser.
-  // Verwaltung > Status (superadmin) shows whether these three are set,
-  // without ever exposing the values themselves, so you can check this
-  // was done right without opening this file again.
+  // Stripe ("Werbefrei"-Abo, server/lib/billing.php) - OPTIONAL and, as of
+  // the billing_stripe_settings DB table, no longer the normal way to set
+  // these: enter them in Verwaltung > Stripe (superadmin) instead, which
+  // saves straight to the database and needs no FTP/file access. The three
+  // keys below exist purely as a one-time migration path - the first time
+  // anything reads Stripe settings after that DB table is still completely
+  // empty, whatever real values are found here get imported into it
+  // automatically and are used from then on; this file's copy is never
+  // looked at again afterward (editing it later does nothing). There is no
+  // client-side Stripe key anywhere either way - Checkout/Billing Portal
+  // are plain server-side redirects, nothing Stripe.js-based runs in the
+  // browser. Verwaltung > Status (any admin) shows whether Stripe is
+  // configured, without ever exposing the actual values.
   //
   // Setup in the Stripe Dashboard:
   //  1. Products -> add a recurring yearly price (e.g. "Random Jingle -

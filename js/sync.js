@@ -445,6 +445,22 @@ const RJSync = (() => {
     return apiPostJson('/admin/user-unlock.php', { user_id: userId, days });
   }
 
+  // { secret_key_set, webhook_secret_set, price_id_adfree_yearly } - die
+  // beiden *_set-Flags sind bewusst die einzige Auskunft über Secret Key
+  // und Webhook Secret, siehe server/api/admin/stripe-settings.php.
+  async function adminStripeSettings() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson('/admin/stripe-settings.php');
+  }
+
+  // values: Teilmenge aus { secret_key, webhook_secret, price_id_adfree_yearly }
+  // - ein fehlendes Feld lässt den bisherigen Wert unverändert, ein leerer
+  // String löscht ihn, siehe server/api/admin/stripe-settings-save.php.
+  async function adminSaveStripeSettings(values) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/stripe-settings-save.php', values);
+  }
+
   // Same blob-download trick as downloadInvoice() below (needs the
   // Authorization header, so a plain <a href> won't do) - just against the
   // admin-only endpoint that can fetch any user's invoice, not only one's
@@ -716,6 +732,8 @@ const RJSync = (() => {
     adminCreateInvoice,
     adminMarkInvoicePaid,
     adminUnlockUser,
+    adminStripeSettings,
+    adminSaveStripeSettings,
     refreshBillingStatus,
     createCheckoutSession,
     createPortalSession,

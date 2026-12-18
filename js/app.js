@@ -180,6 +180,7 @@
   const adminPanelUsage = document.getElementById('adminPanelUsage');
   const adminPanelStatus = document.getElementById('adminPanelStatus');
   const adminPanelVat = document.getElementById('adminPanelVat');
+  const adminPanelStripe = document.getElementById('adminPanelStripe');
   const adminPanelInvoices = document.getElementById('adminPanelInvoices');
   const adminInvoicesRows = document.getElementById('adminInvoicesRows');
   const adminInvoicesEmpty = document.getElementById('adminInvoicesEmpty');
@@ -199,6 +200,14 @@
   const adminVatRateField = document.getElementById('adminVatRateField');
   const adminVatRate = document.getElementById('adminVatRate');
   const adminVatFormMessage = document.getElementById('adminVatFormMessage');
+  const adminStripeStatusList = document.getElementById('adminStripeStatusList');
+  const adminStripeForm = document.getElementById('adminStripeForm');
+  const adminStripeSecretKey = document.getElementById('adminStripeSecretKey');
+  const adminStripeSecretKeyClear = document.getElementById('adminStripeSecretKeyClear');
+  const adminStripeWebhookSecret = document.getElementById('adminStripeWebhookSecret');
+  const adminStripeWebhookSecretClear = document.getElementById('adminStripeWebhookSecretClear');
+  const adminStripePriceId = document.getElementById('adminStripePriceId');
+  const adminStripeFormMessage = document.getElementById('adminStripeFormMessage');
   const adminInvoicesSumTotal = document.getElementById('adminInvoicesSumTotal');
   const adminInvoicesSumPaid = document.getElementById('adminInvoicesSumPaid');
   const adminInvoicesSumOpen = document.getElementById('adminInvoicesSumOpen');
@@ -1766,6 +1775,7 @@
   let adminUsageLoaded = false;
   let adminVatLoaded = false;
   let adminInvoicesLoaded = false;
+  let adminStripeLoaded = false;
 
   function setAdminTab(tab) {
     for (const btn of adminTabs.querySelectorAll('.admin-tab')) {
@@ -1776,10 +1786,12 @@
     adminPanelUsage.classList.toggle('hidden', tab !== 'usage');
     adminPanelStatus.classList.toggle('hidden', tab !== 'status');
     adminPanelVat.classList.toggle('hidden', tab !== 'vat');
+    adminPanelStripe.classList.toggle('hidden', tab !== 'stripe');
     adminPanelInvoices.classList.toggle('hidden', tab !== 'invoices');
     if (tab === 'usage' && !adminUsageLoaded) loadAdminUsage();
     if (tab === 'status' && !adminStatusLoaded) loadAdminStatus();
     if (tab === 'vat' && !adminVatLoaded) loadAdminVat();
+    if (tab === 'stripe' && !adminStripeLoaded) loadAdminStripe();
     if (tab === 'invoices' && !adminInvoicesLoaded) loadAdminInvoices();
   }
 
@@ -2120,6 +2132,47 @@
     }
   }
 
+  // Same green/red-dot row styling as the Status tab's generic checks list
+  // (admin-status-list/-row/-dot) - secret_key/webhook_secret only ever
+  // show "gesetzt"/"nicht gesetzt" (see server/api/admin/stripe-
+  // settings.php for why), the price id is shown in full since it isn't a
+  // secret.
+  function renderAdminStripe(data) {
+    adminStripeStatusList.innerHTML = '';
+    const rows = [
+      { ok: data.secret_key_set, label: RJI18n.t('admin.stripeSecretKeyLabel'), detail: data.secret_key_set ? RJI18n.t('admin.stripeSet') : RJI18n.t('admin.stripeNotSet') },
+      { ok: data.webhook_secret_set, label: RJI18n.t('admin.stripeWebhookSecretLabel'), detail: data.webhook_secret_set ? RJI18n.t('admin.stripeSet') : RJI18n.t('admin.stripeNotSet') },
+      { ok: Boolean(data.price_id_adfree_yearly), label: RJI18n.t('admin.stripePriceIdLabel'), detail: data.price_id_adfree_yearly || RJI18n.t('admin.stripeNotSet') },
+    ];
+    for (const row of rows) {
+      const li = document.createElement('li');
+      li.className = 'admin-status-row';
+      const dot = document.createElement('span');
+      dot.className = `admin-status-dot ${row.ok ? 'is-ok' : 'is-fail'}`;
+      const text = document.createElement('span');
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'admin-status-label';
+      labelSpan.textContent = row.label;
+      const detailSpan = document.createElement('span');
+      detailSpan.className = 'admin-status-detail';
+      detailSpan.textContent = row.detail;
+      text.append(labelSpan, detailSpan);
+      li.append(dot, text);
+      adminStripeStatusList.appendChild(li);
+    }
+  }
+
+  async function loadAdminStripe() {
+    try {
+      const data = await RJSync.adminStripeSettings();
+      renderAdminStripe(data);
+      adminStripeLoaded = true;
+    } catch (err) {
+      console.error('Admin: Stripe-Einstellungen laden fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    }
+  }
+
   let adminInvoicesCache = [];
 
   function filteredAdminInvoices() {
@@ -2378,6 +2431,50 @@
     }
   });
 
+  adminStripeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    adminStripeFormMessage.classList.add('hidden');
+
+    // Partial update: only fields the admin actually typed into are sent -
+    // an empty/untouched password field must never overwrite the stored
+    // secret with an empty string (that's what the "Entfernen" buttons are
+    // for, explicitly).
+    const values = {};
+    if (adminStripeSecretKey.value.trim() !== '') values.secret_key = adminStripeSecretKey.value.trim();
+    if (adminStripeWebhookSecret.value.trim() !== '') values.webhook_secret = adminStripeWebhookSecret.value.trim();
+    values.price_id_adfree_yearly = adminStripePriceId.value.trim();
+
+    const submitBtn = adminStripeForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      await RJSync.adminSaveStripeSettings(values);
+      showToast(RJI18n.t('admin.stripeSavedToast'));
+      adminStripeSecretKey.value = '';
+      adminStripeWebhookSecret.value = '';
+      await loadAdminStripe();
+    } catch (err) {
+      console.error('Admin: Stripe-Einstellungen speichern fehlgeschlagen', err);
+      adminStripeFormMessage.textContent = err.message || RJI18n.t('admin.stripeSaveFailedToast');
+      adminStripeFormMessage.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  async function clearAdminStripeField(key, confirmMessageKey) {
+    if (!window.confirm(RJI18n.t(confirmMessageKey))) return;
+    try {
+      await RJSync.adminSaveStripeSettings({ [key]: '' });
+      showToast(RJI18n.t('admin.stripeSavedToast'));
+      await loadAdminStripe();
+    } catch (err) {
+      console.error('Admin: Stripe-Feld entfernen fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    }
+  }
+  adminStripeSecretKeyClear.addEventListener('click', () => clearAdminStripeField('secret_key', 'admin.stripeClearSecretKeyConfirm'));
+  adminStripeWebhookSecretClear.addEventListener('click', () => clearAdminStripeField('webhook_secret', 'admin.stripeClearWebhookSecretConfirm'));
+
   async function enterAdminRoute() {
     // Legacy bookmarks/links used the #/admin hash - normalize those to the
     // real /platform path so the URL bar always reflects the real route.
@@ -2419,12 +2516,16 @@
     // VAT-Regelung - deshalb ebenfalls superadmin-only, auch wenn die reine
     // Rechnungsübersicht für jeden Admin sichtbar bleibt.
     adminInvoiceCreateBtn.classList.toggle('hidden', !status.isSuperAdmin);
+    // Stripe-Zugangsdaten sind mindestens so sensibel wie die VAT-Regelung.
+    const stripeTabBtn = adminTabs.querySelector('[data-admin-tab="stripe"]');
+    stripeTabBtn.classList.toggle('hidden', !status.isSuperAdmin);
 
     adminLoading.classList.remove('hidden');
     try {
       adminStatusLoaded = false;
       adminVatLoaded = false;
       adminInvoicesLoaded = false;
+      adminStripeLoaded = false;
       setAdminTab('users');
       await loadAdminUsers();
       adminContent.classList.remove('hidden');

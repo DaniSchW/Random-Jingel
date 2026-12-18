@@ -1326,6 +1326,7 @@ button.footer-link {
 .field.hidden { display: none; }
 
 .field input[type="text"],
+.field input[type="password"],
 .field input[type="number"],
 .field input[type="datetime-local"],
 .field select {
