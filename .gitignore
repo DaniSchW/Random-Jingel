@@ -2,6 +2,7 @@
 node_modules/
 dist/
 server/config.php
+server/stripe-import.php
 server/uploads/*
 !server/uploads/.htaccess
 !server/uploads/.gitkeep

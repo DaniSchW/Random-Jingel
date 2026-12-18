@@ -6,7 +6,7 @@
 # are deliberately NOT blocked here: the api/ scripts are the actual
 # endpoints and must stay reachable, and lib/*.php only defines functions
 # (no top-level side effects), so a stray direct request to one is inert.
-<FilesMatch "^config(\.example)?\.php$">
+<FilesMatch "^(config(\.example)?|stripe-import)\.php$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

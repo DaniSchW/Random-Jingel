@@ -43,6 +43,7 @@ function rj_stripe_legacy_settings_from_config(array $cfg): array {
 // the DB row holds anything at all (whether from that import or from the
 // admin UI), server/config.php's STRIPE_* keys are never consulted again.
 function rj_stripe_settings(PDO $db): array {
+  rj_stripe_apply_import_file($db, rj_stripe_import_file_path());
   $row = $db->query(
     'SELECT stripe_secret_key, stripe_webhook_secret, stripe_price_id_adfree_yearly FROM billing_stripe_settings WHERE id = 1'
   )->fetch();
@@ -61,6 +62,26 @@ function rj_stripe_settings(PDO $db): array {
   }
 
   return $settings;
+}
+
+// Optional one-time handover file (gitignored, same STRIPE_* keys as
+// config.php): lets credentials ride along in a release upload without
+// ever being committed. Its non-empty values overwrite the DB, then the
+// file deletes itself so the secret doesn't linger on disk.
+function rj_stripe_import_file_path(): string {
+  return __DIR__ . '/../stripe-import.php';
+}
+
+function rj_stripe_apply_import_file(PDO $db, string $path): void {
+  if (!is_file($path)) return;
+  $values = require $path;
+  if (is_array($values)) {
+    $import = array_filter(rj_stripe_legacy_settings_from_config($values), fn($v) => $v !== '');
+    if ($import) rj_save_stripe_settings($db, $import);
+  }
+  if (!@unlink($path)) {
+    error_log('Random Jingle: server/stripe-import.php konnte nicht gelöscht werden - bitte per FTP entfernen.');
+  }
 }
 
 // Partial update: a key absent from $values leaves that column untouched;
