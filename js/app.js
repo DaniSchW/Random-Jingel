@@ -2146,15 +2146,24 @@
   }
 
   // Same green/red-dot row styling as the Status tab's generic checks list
-  // (admin-status-list/-row/-dot) - secret_key/webhook_secret only ever
-  // show "gesetzt"/"nicht gesetzt" (see server/api/admin/stripe-
-  // settings.php for why), the price id is shown in full since it isn't a
-  // secret.
+  // (admin-status-list/-row/-dot) - secrets only arrive masked (see
+  // server/api/admin/stripe-settings.php), the price id in full since it
+  // isn't a secret.
+  let adminStripeStoredPriceId = '';
+
   function renderAdminStripe(data) {
+    // Show what's stored right in the form - empty fields after a save
+    // looked exactly like "nothing was saved".
+    adminStripeStoredPriceId = data.price_id_adfree_yearly || '';
+    adminStripePriceId.value = adminStripeStoredPriceId;
+    const placeholder = RJI18n.t('admin.stripeFieldPlaceholder');
+    adminStripeSecretKey.placeholder = data.secret_key_hint ? `${data.secret_key_hint} – ${placeholder}` : placeholder;
+    adminStripeWebhookSecret.placeholder = data.webhook_secret_hint ? `${data.webhook_secret_hint} – ${placeholder}` : placeholder;
+
     adminStripeStatusList.innerHTML = '';
     const rows = [
-      { ok: data.secret_key_set, label: RJI18n.t('admin.stripeSecretKeyLabel'), detail: data.secret_key_set ? RJI18n.t('admin.stripeSet') : RJI18n.t('admin.stripeNotSet') },
-      { ok: data.webhook_secret_set, label: RJI18n.t('admin.stripeWebhookSecretLabel'), detail: data.webhook_secret_set ? RJI18n.t('admin.stripeSet') : RJI18n.t('admin.stripeNotSet') },
+      { ok: data.secret_key_set, label: RJI18n.t('admin.stripeSecretKeyLabel'), detail: data.secret_key_set ? (data.secret_key_hint || RJI18n.t('admin.stripeSet')) : RJI18n.t('admin.stripeNotSet') },
+      { ok: data.webhook_secret_set, label: RJI18n.t('admin.stripeWebhookSecretLabel'), detail: data.webhook_secret_set ? (data.webhook_secret_hint || RJI18n.t('admin.stripeSet')) : RJI18n.t('admin.stripeNotSet') },
       { ok: Boolean(data.price_id_adfree_yearly), label: RJI18n.t('admin.stripePriceIdLabel'), detail: data.price_id_adfree_yearly || RJI18n.t('admin.stripeNotSet') },
     ];
     for (const row of rows) {
@@ -2455,7 +2464,10 @@
     const values = {};
     if (adminStripeSecretKey.value.trim() !== '') values.secret_key = adminStripeSecretKey.value.trim();
     if (adminStripeWebhookSecret.value.trim() !== '') values.webhook_secret = adminStripeWebhookSecret.value.trim();
-    values.price_id_adfree_yearly = adminStripePriceId.value.trim();
+    // Only when actually changed - otherwise saving just a secret would
+    // re-send (and could blank) the stored price id.
+    if (adminStripePriceId.value.trim() !== adminStripeStoredPriceId) values.price_id_adfree_yearly = adminStripePriceId.value.trim();
+    if (!Object.keys(values).length) return;
 
     const submitBtn = adminStripeForm.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
@@ -2465,6 +2477,8 @@
       adminStripeSecretKey.value = '';
       adminStripeWebhookSecret.value = '';
       await loadAdminStripe();
+      adminStripeFormMessage.textContent = RJI18n.t('admin.stripeSavedToast');
+      adminStripeFormMessage.classList.remove('hidden');
     } catch (err) {
       console.error('Admin: Stripe-Einstellungen speichern fehlgeschlagen', err);
       adminStripeFormMessage.textContent = err.message || RJI18n.t('admin.stripeSaveFailedToast');

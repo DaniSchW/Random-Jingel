@@ -66,8 +66,9 @@ function rj_stripe_settings(PDO $db): array {
 
 // Optional one-time handover file (gitignored, same STRIPE_* keys as
 // config.php): lets credentials ride along in a release upload without
-// ever being committed. Its non-empty values overwrite the DB, then the
-// file deletes itself so the secret doesn't linger on disk.
+// ever being committed. Only fills fields that are still empty in the DB
+// (re-uploading an old release must never clobber a key entered in the
+// admin UI since), then the file deletes itself.
 function rj_stripe_import_file_path(): string {
   return __DIR__ . '/../stripe-import.php';
 }
@@ -76,7 +77,17 @@ function rj_stripe_apply_import_file(PDO $db, string $path): void {
   if (!is_file($path)) return;
   $values = require $path;
   if (is_array($values)) {
-    $import = array_filter(rj_stripe_legacy_settings_from_config($values), fn($v) => $v !== '');
+    $row = $db->query('SELECT stripe_secret_key, stripe_webhook_secret, stripe_price_id_adfree_yearly FROM billing_stripe_settings WHERE id = 1')->fetch() ?: [];
+    $current = [
+      'secret_key' => $row['stripe_secret_key'] ?? '',
+      'webhook_secret' => $row['stripe_webhook_secret'] ?? '',
+      'price_id_adfree_yearly' => $row['stripe_price_id_adfree_yearly'] ?? '',
+    ];
+    $import = array_filter(
+      rj_stripe_legacy_settings_from_config($values),
+      fn($v, $k) => $v !== '' && ($current[$k] ?? '') === '',
+      ARRAY_FILTER_USE_BOTH
+    );
     if ($import) rj_save_stripe_settings($db, $import);
   }
   if (!@unlink($path)) {
