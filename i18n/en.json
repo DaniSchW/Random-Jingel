@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Edit category",
+    "limitReachedToast": "Without ads or the ad-free subscription, you can create up to {limit} categories.",
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingles",
     "noJinglesToast": "No jingles in \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Decline",
     "settingsLabel": "Ad cookies",
     "settingsGranted": "Accepted (A-Ads)",
-    "settingsDenied": "Declined (no ads)"
+    "settingsDenied": "Declined (no ads)",
+    "syncBlockedToast": "Cloud sync isn't available without allowing ads or going ad-free. Please allow ads or buy ad-free."
   },
   "importChoice": {
     "title": "Import: merge or overwrite?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "New entry saved.",
     "vatCreateFailedToast": "Entry could not be created.",
     "vatDeleteConfirm": "Really delete the scheduled entry from \"{date}\"?",
-    "vatDeletedToast": "Entry deleted."
+    "vatDeletedToast": "Entry deleted.",
+    "tabInvoices": "Invoices",
+    "invoicesHint": "All issued invoices (PDF/ZUGFeRD/XRechnung), across all users.",
+    "invoicesColDate": "Date",
+    "invoicesColNumber": "Invoice number",
+    "invoicesColCustomer": "Customer",
+    "invoicesColAmount": "Amount",
+    "invoicesColDownloads": "Downloads",
+    "invoicesEmpty": "No invoices yet."
   },
   "help": {
     "toggleTitle": "Guide & Help",

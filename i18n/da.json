@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Rediger kategori",
+    "limitReachedToast": "Uden reklamer eller reklamefrit abonnement kan du oprette højst {limit} kategorier.",
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingles",
     "noJinglesToast": "Ingen jingles i \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Afvis",
     "settingsLabel": "Annoncecookies",
     "settingsGranted": "Accepteret (A-Ads)",
-    "settingsDenied": "Afvist (ingen annoncer)"
+    "settingsDenied": "Afvist (ingen annoncer)",
+    "syncBlockedToast": "Cloud-synkronisering er ikke tilgængelig uden reklamer eller reklamefrit abonnement. Accepter reklamecookies, eller køb reklamefri."
   },
   "importChoice": {
     "title": "Import: flet eller overskriv?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Ny regel gemt.",
     "vatCreateFailedToast": "Reglen kunne ikke oprettes.",
     "vatDeleteConfirm": "Slet virkelig den planlagte regel fra \"{date}\"?",
-    "vatDeletedToast": "Regel slettet."
+    "vatDeletedToast": "Regel slettet.",
+    "tabInvoices": "Fakturaer",
+    "invoicesHint": "Alle udstedte fakturaer (PDF/ZUGFeRD/XRechnung), på tværs af brugere.",
+    "invoicesColDate": "Dato",
+    "invoicesColNumber": "Fakturanummer",
+    "invoicesColCustomer": "Kunde",
+    "invoicesColAmount": "Beløb",
+    "invoicesColDownloads": "Downloads",
+    "invoicesEmpty": "Endnu ingen fakturaer."
   },
   "help": {
     "toggleTitle": "Vejledning & hjælp",

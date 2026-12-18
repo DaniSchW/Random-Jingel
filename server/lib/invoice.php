@@ -98,11 +98,11 @@ function rj_build_plain_invoice_pdf(
     $pdf->Cell(0, 6, 'Leistungszeitraum: ' . $periodStart->format('d.m.Y') . ' - ' . $periodEnd->format('d.m.Y'), 0, 1);
   }
   $pdf->Ln(4);
-  if ($billingAddress && $billingAddress['name']) {
+  if ($billingAddress && ($billingAddress['name'] ?? null)) {
     $pdf->SetFont('Helvetica', '', 10);
     $pdf->Cell(0, 5, $billingAddress['name'], 0, 1);
-    if ($billingAddress['line1']) $pdf->Cell(0, 5, $billingAddress['line1'], 0, 1);
-    if ($billingAddress['line2']) $pdf->Cell(0, 5, $billingAddress['line2'], 0, 1);
+    if ($billingAddress['line1'] ?? null) $pdf->Cell(0, 5, $billingAddress['line1'], 0, 1);
+    if ($billingAddress['line2'] ?? null) $pdf->Cell(0, 5, $billingAddress['line2'], 0, 1);
     $cityLine = trim(($billingAddress['zip'] ?? '') . ' ' . ($billingAddress['city'] ?? ''));
     if ($cityLine !== '') $pdf->Cell(0, 5, $cityLine, 0, 1);
   }
@@ -187,7 +187,7 @@ function rj_build_invoice_xml(
   // only for invoices that predate billing_address_collection (see file
   // header comment) - normally $billingAddress['name'] is the real name.
   $b->setDocumentBuyer($billingAddress['name'] ?? $customerEmail);
-  if ($billingAddress && ($billingAddress['line1'] || $billingAddress['city'])) {
+  if ($billingAddress && (($billingAddress['line1'] ?? null) || ($billingAddress['city'] ?? null))) {
     $b->setDocumentBuyerAddress(
       $billingAddress['line1'] ?? '',
       $billingAddress['line2'] ?? '',

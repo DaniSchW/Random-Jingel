@@ -20,6 +20,21 @@
   const VIEW_MODE_STORAGE_KEY = 'rj_view_mode';
   const GRID_CATEGORY_STORAGE_KEY = 'rj_grid_category';
 
+  // Same "pay or ads" lever as Cloud-Sync (see RJSync.onSignedIn() /
+  // RJConsent.onChange() below): someone who neither allows ads nor has the
+  // ad-free subscription is capped at a small number of categories, as a
+  // conversion incentive. Admins/superadmins are exempt (same reason as the
+  // sync gate - nobody should get locked out of Verwaltung by this), as is
+  // anyone who already accepted ads or bought ad-free.
+  const FREE_CATEGORY_LIMIT = 2;
+
+  function canCreateMoreCategories() {
+    const sync = RJSync.getStatus();
+    if (sync.isAdmin || sync.adFree) return true;
+    if (RJConsent.getStatus() === 'granted') return true;
+    return state.categories.length < FREE_CATEGORY_LIMIT;
+  }
+
   function getViewMode() {
     try {
       return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'grid' ? 'grid' : 'scroll';
@@ -159,6 +174,9 @@
   const adminPanelUsage = document.getElementById('adminPanelUsage');
   const adminPanelStatus = document.getElementById('adminPanelStatus');
   const adminPanelVat = document.getElementById('adminPanelVat');
+  const adminPanelInvoices = document.getElementById('adminPanelInvoices');
+  const adminInvoicesRows = document.getElementById('adminInvoicesRows');
+  const adminInvoicesEmpty = document.getElementById('adminInvoicesEmpty');
   const adminUsageTotalVisits = document.getElementById('adminUsageTotalVisits');
   const adminUsageAvgDuration = document.getElementById('adminUsageAvgDuration');
   const adminUsageRows = document.getElementById('adminUsageRows');
@@ -192,6 +210,7 @@
   let toastTimer = null;
   let lastAdminAuthKey = null;
   let lastAccountAuthKey = null;
+  let lastHandledSyncError = null;
   // The /platform route path. Declared this early (rather than down by
   // isAdminRouteActive()) because RJSync.onStatusChange's callback below
   // fires synchronously on registration and already calls
@@ -818,6 +837,10 @@
 
   addCategoryMenuItem.addEventListener('click', () => {
     toggleAddMenu(false);
+    if (!canCreateMoreCategories()) {
+      showToast(RJI18n.t('category.limitReachedToast', { limit: FREE_CATEGORY_LIMIT }));
+      return;
+    }
     openCategoryDialog(null);
   });
 
@@ -895,6 +918,11 @@
     if (!name) return;
 
     const id = categoryIdInput.value || null;
+    if (!id && !canCreateMoreCategories()) {
+      closeDialog(categoryDialog);
+      showToast(RJI18n.t('category.limitReachedToast', { limit: FREE_CATEGORY_LIMIT }));
+      return;
+    }
     try {
       if (id) {
         await RJDB.updateCategory(id, { name, color, playbackMode });
@@ -1414,6 +1442,7 @@
   // ---- Account / Cloud-Sync ----
   function formatSyncStatus(status) {
     if (status.syncing) return RJI18n.t('account.syncStatus.syncing');
+    if (status.lastError === 'consent_required') return RJI18n.t('consent.syncBlockedToast');
     if (status.lastError) return RJI18n.t('account.syncStatus.failed', { error: status.lastError });
     if (!status.online) return RJI18n.t('account.syncStatus.offline');
     if (status.lastSyncAt) {
@@ -1574,7 +1603,7 @@
     accountBtn.classList.toggle('hidden', !status.configured);
     accountBtn.classList.toggle('is-authed', status.authenticated);
     accountBtn.classList.toggle('is-syncing', status.syncing);
-    accountBtn.classList.toggle('is-error', Boolean(status.lastError) && !status.syncing);
+    accountBtn.classList.toggle('is-error', Boolean(status.lastError) && status.lastError !== 'consent_required' && !status.syncing);
     accountBtn.title = status.authenticated
       ? RJI18n.t('header.accountTitleLoggedIn', { email: status.email })
       : RJI18n.t('header.accountTitleLoggedOut');
@@ -1589,6 +1618,15 @@
     lastAccountAuthKey = accountAuthKey;
     updateAdArea();
     updateConsentBanner();
+
+    // One-shot toast for RJSync.onSignedIn()'s consent-gate (see js/sync.js):
+    // it signs the user back out and sets this sentinel instead of a real
+    // error message. Checked by reference to the previous tick so it fires
+    // exactly once per occurrence, not on every subsequent status tick.
+    if (status.lastError === 'consent_required' && lastHandledSyncError !== 'consent_required') {
+      showToast(RJI18n.t('consent.syncBlockedToast'));
+    }
+    lastHandledSyncError = status.lastError;
 
     const adminGate = status.authenticated && status.isAdmin;
     adminBtn.classList.toggle('hidden', !adminGate);
@@ -1650,6 +1688,7 @@
   let adminStatusLoaded = false;
   let adminUsageLoaded = false;
   let adminVatLoaded = false;
+  let adminInvoicesLoaded = false;
 
   function setAdminTab(tab) {
     for (const btn of adminTabs.querySelectorAll('.admin-tab')) {
@@ -1660,9 +1699,11 @@
     adminPanelUsage.classList.toggle('hidden', tab !== 'usage');
     adminPanelStatus.classList.toggle('hidden', tab !== 'status');
     adminPanelVat.classList.toggle('hidden', tab !== 'vat');
+    adminPanelInvoices.classList.toggle('hidden', tab !== 'invoices');
     if (tab === 'usage' && !adminUsageLoaded) loadAdminUsage();
     if (tab === 'status' && !adminStatusLoaded) loadAdminStatus();
     if (tab === 'vat' && !adminVatLoaded) loadAdminVat();
+    if (tab === 'invoices' && !adminInvoicesLoaded) loadAdminInvoices();
   }
 
   adminTabs.addEventListener('click', (e) => {
@@ -1912,6 +1953,67 @@
     }
   }
 
+  function renderAdminInvoices(rows) {
+    adminInvoicesRows.innerHTML = '';
+    adminInvoicesEmpty.classList.toggle('hidden', rows.length > 0);
+    for (const invoice of rows) {
+      const tr = document.createElement('tr');
+
+      const dateTd = document.createElement('td');
+      dateTd.textContent = new Date(invoice.issued_at).toLocaleDateString(RJI18n.getLocale());
+
+      const numberTd = document.createElement('td');
+      numberTd.textContent = invoice.invoice_number;
+
+      const customerTd = document.createElement('td');
+      customerTd.textContent = invoice.customer_name
+        ? `${invoice.customer_name} (${invoice.user_email})`
+        : invoice.user_email;
+
+      const amountTd = document.createElement('td');
+      amountTd.textContent = formatBillingAmount(invoice.amount_gross_cents, invoice.currency);
+
+      const downloadsTd = document.createElement('td');
+      const formats = [
+        ['pdf', 'account.billing.downloadPdf', 'pdf', ''],
+        ['zugferd', 'account.billing.downloadZugferd', 'pdf', '-zugferd'],
+        ['xrechnung', 'account.billing.downloadXrechnung', 'xml', '-xrechnung'],
+      ];
+      for (const [format, i18nKey, ext, suffix] of formats) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-ghost admin-row-action';
+        btn.textContent = RJI18n.t(i18nKey);
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            await RJSync.adminDownloadInvoice(invoice.id, format, `${invoice.invoice_number}${suffix}.${ext}`);
+          } catch (err) {
+            console.error('Admin: Rechnungs-Download fehlgeschlagen', err);
+            showToast(RJI18n.t('account.billing.downloadFailed'));
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        downloadsTd.appendChild(btn);
+      }
+
+      tr.append(dateTd, numberTd, customerTd, amountTd, downloadsTd);
+      adminInvoicesRows.appendChild(tr);
+    }
+  }
+
+  async function loadAdminInvoices() {
+    try {
+      const rows = await RJSync.adminInvoices();
+      renderAdminInvoices(rows);
+      adminInvoicesLoaded = true;
+    } catch (err) {
+      console.error('Admin: Rechnungen laden fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    }
+  }
+
   function updateAdminVatRateFieldVisibility() {
     const isKleinunternehmer = adminVatRegime.value === 'kleinunternehmer';
     adminVatRateField.classList.toggle('hidden', isKleinunternehmer);
@@ -1987,6 +2089,7 @@
     try {
       adminStatusLoaded = false;
       adminVatLoaded = false;
+      adminInvoicesLoaded = false;
       setAdminTab('users');
       await loadAdminUsers();
       adminContent.classList.remove('hidden');
@@ -2217,9 +2320,20 @@
   consentAcceptBtn.addEventListener('click', () => RJConsent.setStatus('granted'));
   consentDeclineBtn.addEventListener('click', () => RJConsent.setStatus('denied'));
 
-  RJConsent.onChange(() => {
+  RJConsent.onChange((value) => {
     updateAdArea();
     updateConsentBanner();
+    // Mirrors the same rule RJSync.onSignedIn() applies at sign-in time
+    // (see js/sync.js) for someone who's already mid-session: declining
+    // ads while signed in immediately ends Cloud-Sync too, unless they're
+    // an admin/superadmin or already ad-free. Accepting ads or going
+    // ad-free never needs a matching check here - sync was never stopped
+    // for those cases to begin with.
+    const status = RJSync.getStatus();
+    if (value === 'denied' && status.authenticated && !status.isAdmin && !status.adFree) {
+      RJSync.signOut();
+      showToast(RJI18n.t('consent.syncBlockedToast'));
+    }
   });
 
   window.addEventListener('online', updateAdArea);

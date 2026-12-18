@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Modifica categoria",
+    "limitReachedToast": "Senza pubblicità o abbonamento senza pubblicità puoi creare al massimo {limit} categorie.",
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingle",
     "noJinglesToast": "Nessun jingle in \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Rifiuta",
     "settingsLabel": "Cookie pubblicitari",
     "settingsGranted": "Accettato (A-Ads)",
-    "settingsDenied": "Rifiutato (nessuna pubblicità)"
+    "settingsDenied": "Rifiutato (nessuna pubblicità)",
+    "syncBlockedToast": "La sincronizzazione cloud non è disponibile senza pubblicità o abbonamento senza pubblicità. Accetta i cookie pubblicitari oppure acquista la versione senza pubblicità."
   },
   "importChoice": {
     "title": "Importazione: unire o sovrascrivere?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Nuova voce salvata.",
     "vatCreateFailedToast": "Impossibile creare la voce.",
     "vatDeleteConfirm": "Eliminare davvero la voce programmata dal \"{date}\"?",
-    "vatDeletedToast": "Voce eliminata."
+    "vatDeletedToast": "Voce eliminata.",
+    "tabInvoices": "Fatture",
+    "invoicesHint": "Tutte le fatture emesse (PDF/ZUGFeRD/XRechnung), per tutti gli utenti.",
+    "invoicesColDate": "Data",
+    "invoicesColNumber": "Numero fattura",
+    "invoicesColCustomer": "Cliente",
+    "invoicesColAmount": "Importo",
+    "invoicesColDownloads": "Download",
+    "invoicesEmpty": "Ancora nessuna fattura."
   },
   "help": {
     "toggleTitle": "Guida e aiuto",

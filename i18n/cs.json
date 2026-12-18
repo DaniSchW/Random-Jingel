@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Upravit kategorii",
+    "limitReachedToast": "Bez reklam nebo předplatného bez reklam můžete vytvořit maximálně {limit} kategorie.",
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingly",
     "noJinglesToast": "V \"{name}\" nejsou žádné jingly.",
@@ -215,7 +216,8 @@
     "decline": "Odmítnout",
     "settingsLabel": "Reklamní cookies",
     "settingsGranted": "Přijato (A-Ads)",
-    "settingsDenied": "Odmítnuto (žádná reklama)"
+    "settingsDenied": "Odmítnuto (žádná reklama)",
+    "syncBlockedToast": "Cloudová synchronizace není bez reklam nebo předplatného bez reklam k dispozici. Povolte prosím reklamní cookies, nebo si kupte verzi bez reklam."
   },
   "importChoice": {
     "title": "Import: sloučit, nebo přepsat?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Nový záznam uložen.",
     "vatCreateFailedToast": "Záznam se nepodařilo vytvořit.",
     "vatDeleteConfirm": "Opravdu smazat naplánovaný záznam od „{date}“?",
-    "vatDeletedToast": "Záznam smazán."
+    "vatDeletedToast": "Záznam smazán.",
+    "tabInvoices": "Faktury",
+    "invoicesHint": "Všechny vystavené faktury (PDF/ZUGFeRD/XRechnung), napříč uživateli.",
+    "invoicesColDate": "Datum",
+    "invoicesColNumber": "Číslo faktury",
+    "invoicesColCustomer": "Zákazník",
+    "invoicesColAmount": "Částka",
+    "invoicesColDownloads": "Stažení",
+    "invoicesEmpty": "Zatím žádné faktury."
   },
   "help": {
     "toggleTitle": "Návod a nápověda",

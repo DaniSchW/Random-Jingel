@@ -420,6 +420,29 @@ const RJSync = (() => {
     return apiPostJson('/admin/vat-settings-delete.php', { id });
   }
 
+  async function adminInvoices() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson('/admin/invoices.php');
+  }
+
+  // Same blob-download trick as downloadInvoice() below (needs the
+  // Authorization header, so a plain <a href> won't do) - just against the
+  // admin-only endpoint that can fetch any user's invoice, not only one's
+  // own.
+  async function adminDownloadInvoice(invoiceId, format, filename) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    const res = await apiFetch(`/admin/invoice-download.php?id=${encodeURIComponent(invoiceId)}&format=${encodeURIComponent(format)}`, { method: 'GET' });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   // ---- Billing ("Werbefrei") ----
   // status.adFree is what updateAdArea()/updateConsentBanner() in app.js
   // actually read for ad-gating - refreshed right after sign-in and
@@ -496,11 +519,36 @@ const RJSync = (() => {
     });
   }
 
+  // Cloud-Sync is deliberately tied to the ad-consent decision (product
+  // decision, not a technical necessity): a plain user account that
+  // declined ad cookies and isn't on the ad-free subscription gets signed
+  // straight back out here, with status.lastError set to the sentinel
+  // 'consent_required' so app.js can show an explanatory toast (see
+  // RJSync.onStatusChange() and the RJConsent.onChange() listener there,
+  // which applies the same rule the moment an already-signed-in user
+  // declines mid-session). admin/superadmin accounts are explicitly
+  // exempt, so nobody can lock themselves out of Verwaltung by clicking
+  // "Ablehnen" on their own device. Billing status is fetched (and
+  // awaited) before this check runs so a real ad-free subscriber is never
+  // incorrectly blocked by a stale/default adFree:false - if that fetch
+  // itself fails (e.g. offline), this fails open (does NOT block) rather
+  // than risk locking out a paying customer over a transient network
+  // error.
   async function onSignedIn(user) {
+    const isAdminRole = userRole === 'admin' || userRole === 'superadmin';
+    if (!isAdminRole) {
+      const billing = await refreshBillingStatus();
+      const adFree = billing !== null && !!billing.ad_free;
+      if (!adFree && RJConsent.getStatus() === 'denied') {
+        await signOut();
+        setStatus({ lastError: 'consent_required' });
+        return;
+      }
+    }
     await RJDB.claimUnownedRecords(user.id);
     startPolling();
     await syncAll();
-    refreshBillingStatus();
+    if (isAdminRole) refreshBillingStatus();
   }
 
   function onSignedOut() {
@@ -606,6 +654,8 @@ const RJSync = (() => {
     adminVatSettings,
     adminCreateVatSetting,
     adminDeleteVatSetting,
+    adminInvoices,
+    adminDownloadInvoice,
     refreshBillingStatus,
     createCheckoutSession,
     createPortalSession,

@@ -194,6 +194,7 @@
         <button type="button" class="admin-tab" data-admin-tab="usage" role="tab" data-i18n="admin.tabUsage">Nutzung</button>
         <button type="button" class="admin-tab" data-admin-tab="status" role="tab" data-i18n="admin.tabStatus">Status</button>
         <button type="button" class="admin-tab" data-admin-tab="vat" role="tab" data-i18n="admin.tabVat">Steuer</button>
+        <button type="button" class="admin-tab" data-admin-tab="invoices" role="tab" data-i18n="admin.tabInvoices">Rechnungen</button>
       </nav>
 
       <section id="adminPanelUsers" class="admin-panel" role="tabpanel">
@@ -320,6 +321,25 @@
           <p id="adminVatFormMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
           <button type="submit" class="btn btn-primary" data-i18n="admin.vatFormSubmit">Anlegen</button>
         </form>
+      </section>
+
+      <section id="adminPanelInvoices" class="admin-panel hidden" role="tabpanel">
+        <p class="field-hint" data-i18n="admin.invoicesHint">Alle ausgestellten Rechnungen (PDF/ZUGFeRD/XRechnung), unabhängig vom Nutzer.</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.invoicesColDate">Datum</th>
+                <th data-i18n="admin.invoicesColNumber">Rechnungsnummer</th>
+                <th data-i18n="admin.invoicesColCustomer">Kunde</th>
+                <th data-i18n="admin.invoicesColAmount">Betrag</th>
+                <th data-i18n="admin.invoicesColDownloads">Downloads</th>
+              </tr>
+            </thead>
+            <tbody id="adminInvoicesRows"></tbody>
+          </table>
+        </div>
+        <p id="adminInvoicesEmpty" class="field-hint hidden" data-i18n="admin.invoicesEmpty">Noch keine Rechnungen vorhanden.</p>
       </section>
     </div>
   </div>

@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Kategorie bearbeiten",
+    "limitReachedToast": "Ohne Werbung oder Werbefrei-Abo sind maximal {limit} Kategorien möglich.",
     "jingleCountOne": "{count} Jingle",
     "jingleCountOther": "{count} Jingles",
     "noJinglesToast": "Keine Jingles in \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Ablehnen",
     "settingsLabel": "Werbe-Cookies",
     "settingsGranted": "Akzeptiert (A-Ads)",
-    "settingsDenied": "Abgelehnt (keine Werbung)"
+    "settingsDenied": "Abgelehnt (keine Werbung)",
+    "syncBlockedToast": "Ohne Werbung oder Werbefrei-Abo ist Cloud-Sync nicht möglich. Bitte Werbung erlauben oder Werbefrei kaufen."
   },
   "importChoice": {
     "title": "Import: Zusammenführen oder überschreiben?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Neue Regelung gespeichert.",
     "vatCreateFailedToast": "Regelung konnte nicht angelegt werden.",
     "vatDeleteConfirm": "Geplante Regelung ab „{date}“ wirklich löschen?",
-    "vatDeletedToast": "Regelung gelöscht."
+    "vatDeletedToast": "Regelung gelöscht.",
+    "tabInvoices": "Rechnungen",
+    "invoicesHint": "Alle ausgestellten Rechnungen (PDF/ZUGFeRD/XRechnung), unabhängig vom Nutzer.",
+    "invoicesColDate": "Datum",
+    "invoicesColNumber": "Rechnungsnummer",
+    "invoicesColCustomer": "Kunde",
+    "invoicesColAmount": "Betrag",
+    "invoicesColDownloads": "Downloads",
+    "invoicesEmpty": "Noch keine Rechnungen vorhanden."
   },
   "help": {
     "toggleTitle": "Anleitung & Hilfe",

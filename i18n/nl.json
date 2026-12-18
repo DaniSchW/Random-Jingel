@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Categorie bewerken",
+    "limitReachedToast": "Zonder advertenties of advertentievrij abonnement kun je maximaal {limit} categorieën aanmaken.",
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingles",
     "noJinglesToast": "Geen jingles in \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Weigeren",
     "settingsLabel": "Advertentiecookies",
     "settingsGranted": "Geaccepteerd (A-Ads)",
-    "settingsDenied": "Geweigerd (geen advertenties)"
+    "settingsDenied": "Geweigerd (geen advertenties)",
+    "syncBlockedToast": "Cloudsynchronisatie is niet beschikbaar zonder advertenties of het advertentievrije abonnement. Accepteer advertentiecookies of koop advertentievrij."
   },
   "importChoice": {
     "title": "Importeren: samenvoegen of overschrijven?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Nieuwe regeling opgeslagen.",
     "vatCreateFailedToast": "Regeling kon niet worden aangemaakt.",
     "vatDeleteConfirm": "Geplande regeling vanaf '{date}' echt verwijderen?",
-    "vatDeletedToast": "Regeling verwijderd."
+    "vatDeletedToast": "Regeling verwijderd.",
+    "tabInvoices": "Facturen",
+    "invoicesHint": "Alle uitgegeven facturen (PDF/ZUGFeRD/XRechnung), van alle gebruikers.",
+    "invoicesColDate": "Datum",
+    "invoicesColNumber": "Factuurnummer",
+    "invoicesColCustomer": "Klant",
+    "invoicesColAmount": "Bedrag",
+    "invoicesColDownloads": "Downloads",
+    "invoicesEmpty": "Nog geen facturen."
   },
   "help": {
     "toggleTitle": "Handleiding & hulp",

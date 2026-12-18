@@ -20,6 +20,7 @@
   },
   "category": {
     "editTitle": "Edytuj kategorię",
+    "limitReachedToast": "Bez reklam lub subskrypcji bez reklam można utworzyć maksymalnie {limit} kategorie.",
     "jingleCountOne": "{count} jingiel",
     "jingleCountOther": "{count} jingli",
     "noJinglesToast": "Brak jingli w \"{name}\".",
@@ -215,7 +216,8 @@
     "decline": "Odmów",
     "settingsLabel": "Pliki cookie reklamowe",
     "settingsGranted": "Zaakceptowano (A-Ads)",
-    "settingsDenied": "Odrzucono (brak reklam)"
+    "settingsDenied": "Odrzucono (brak reklam)",
+    "syncBlockedToast": "Synchronizacja w chmurze nie jest dostępna bez reklam lub subskrypcji bez reklam. Zaakceptuj pliki cookie reklamowe lub kup wersję bez reklam."
   },
   "importChoice": {
     "title": "Import: scalić czy zastąpić?",
@@ -295,7 +297,15 @@
     "vatCreatedToast": "Nowy wpis zapisany.",
     "vatCreateFailedToast": "Nie udało się utworzyć wpisu.",
     "vatDeleteConfirm": "Czy na pewno usunąć zaplanowany wpis od \"{date}\"?",
-    "vatDeletedToast": "Wpis usunięty."
+    "vatDeletedToast": "Wpis usunięty.",
+    "tabInvoices": "Faktury",
+    "invoicesHint": "Wszystkie wystawione faktury (PDF/ZUGFeRD/XRechnung), niezależnie od użytkownika.",
+    "invoicesColDate": "Data",
+    "invoicesColNumber": "Numer faktury",
+    "invoicesColCustomer": "Klient",
+    "invoicesColAmount": "Kwota",
+    "invoicesColDownloads": "Pobieranie",
+    "invoicesEmpty": "Brak faktur."
   },
   "help": {
     "toggleTitle": "Instrukcja i pomoc",
