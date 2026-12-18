@@ -222,6 +222,7 @@
                 <th data-i18n="admin.colJingles">Jingles</th>
                 <th data-i18n="admin.colStorage">Speicher</th>
                 <th data-i18n="admin.colRole">Rolle</th>
+                <th data-i18n="admin.colAdFree">Werbefrei</th>
                 <th><span class="sr-only" data-i18n="admin.colActions">Aktionen</span></th>
               </tr>
             </thead>
@@ -325,6 +326,40 @@
 
       <section id="adminPanelInvoices" class="admin-panel hidden" role="tabpanel">
         <p class="field-hint" data-i18n="admin.invoicesHint">Alle ausgestellten Rechnungen (PDF/ZUGFeRD/XRechnung), unabhängig vom Nutzer.</p>
+
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span id="adminInvoicesSumTotal" class="admin-stat-value">0,00 €</span>
+            <span class="admin-stat-label" data-i18n="admin.invoicesSumTotal">Gesamt</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminInvoicesSumPaid" class="admin-stat-value">0,00 €</span>
+            <span class="admin-stat-label" data-i18n="admin.invoicesSumPaid">Bezahlt</span>
+          </div>
+          <div class="admin-stat">
+            <span id="adminInvoicesSumOpen" class="admin-stat-value">0,00 €</span>
+            <span class="admin-stat-label" data-i18n="admin.invoicesSumOpen">Offen</span>
+          </div>
+        </div>
+
+        <div class="admin-filter-bar">
+          <label class="field">
+            <span data-i18n="admin.invoicesFilterStatusLabel">Status</span>
+            <select id="adminInvoicesFilterStatus">
+              <option value="" data-i18n="admin.invoicesFilterStatusAll">Alle</option>
+              <option value="open" data-i18n="admin.invoicesFilterStatusOpen">Offen</option>
+              <option value="paid" data-i18n="admin.invoicesFilterStatusPaid">Bezahlt</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.invoicesFilterSearchLabel">Suche (E-Mail/Nummer)</span>
+            <input id="adminInvoicesFilterSearch" type="search">
+          </label>
+          <span class="spacer"></span>
+          <button type="button" id="adminInvoicesExportBtn" class="btn btn-ghost" data-i18n="admin.invoicesExportCsv">CSV-Export</button>
+          <button type="button" id="adminInvoiceCreateBtn" class="btn btn-primary hidden" data-i18n="admin.invoiceCreateOpenBtn">Rechnung erstellen</button>
+        </div>
+
         <div class="admin-table-wrap">
           <table class="admin-table">
             <thead>
@@ -333,7 +368,9 @@
                 <th data-i18n="admin.invoicesColNumber">Rechnungsnummer</th>
                 <th data-i18n="admin.invoicesColCustomer">Kunde</th>
                 <th data-i18n="admin.invoicesColAmount">Betrag</th>
+                <th data-i18n="admin.invoicesColStatus">Status</th>
                 <th data-i18n="admin.invoicesColDownloads">Downloads</th>
+                <th><span class="sr-only" data-i18n="admin.colActions">Aktionen</span></th>
               </tr>
             </thead>
             <tbody id="adminInvoicesRows"></tbody>
@@ -745,6 +782,120 @@
       <span class="spacer"></span>
       <button type="button" id="importOverwriteBtn" class="btn btn-danger" data-i18n="importChoice.overwrite">Überschreiben</button>
       <button type="button" id="importMergeBtn" class="btn btn-primary" data-i18n="importChoice.merge">Zusammenführen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Verwaltung > Nutzer: Account manuell und zeitlich befristet werbefrei
+     schalten (oder die Freischaltung widerrufen) - unabhängig von Stripe. -->
+<dialog id="unlockDialog" class="app-dialog">
+  <form id="unlockForm" method="dialog">
+    <h2 data-i18n="admin.unlockDialogTitle">Werbefrei freischalten</h2>
+    <input type="hidden" id="unlockUserId">
+    <p class="field-hint" id="unlockUserEmail" style="margin-top: -4px;"></p>
+    <p class="field-hint" id="unlockCurrentStatus" style="margin-top: -4px;"></p>
+
+    <label class="field">
+      <span data-i18n="admin.unlockDurationLabel">Dauer</span>
+      <select id="unlockDuration">
+        <option value="30" data-i18n="admin.unlockDuration30">30 Tage</option>
+        <option value="90" data-i18n="admin.unlockDuration90">90 Tage</option>
+        <option value="365" selected data-i18n="admin.unlockDuration365">365 Tage</option>
+        <option value="0" data-i18n="admin.unlockDurationPermanent">Dauerhaft</option>
+        <option value="custom" data-i18n="admin.unlockDurationCustom">Benutzerdefiniert</option>
+      </select>
+    </label>
+    <label class="field" id="unlockCustomDaysField">
+      <span data-i18n="admin.unlockCustomDaysLabel">Anzahl Tage</span>
+      <input id="unlockCustomDays" type="number" min="1" step="1" value="30">
+    </label>
+
+    <div class="dialog-actions">
+      <button type="button" id="unlockRevokeBtn" class="btn btn-danger hidden" data-i18n="admin.unlockRevoke">Widerrufen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" data-close-dialog data-i18n="dialogCommon.cancel">Abbrechen</button>
+      <button type="submit" class="btn btn-primary" data-i18n="admin.unlockSubmit">Freischalten</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Verwaltung > Rechnungen: manuelle Rechnung anlegen (superadmin) - sofort
+     bezahlt oder per Überweisung mit Zahlungsziel, optional gekoppelt an
+     eine Werbefrei-Freischaltung. -->
+<dialog id="invoiceCreateDialog" class="app-dialog">
+  <form id="invoiceCreateForm" method="dialog">
+    <h2 data-i18n="admin.invoiceCreateTitle">Rechnung erstellen</h2>
+
+    <label class="field">
+      <span data-i18n="admin.invoiceCreateUserLabel">Nutzer</span>
+      <select id="invoiceCreateUser" required></select>
+    </label>
+
+    <label class="field">
+      <span data-i18n="admin.invoiceCreateAmountLabel">Betrag (EUR, brutto)</span>
+      <input id="invoiceCreateAmount" type="number" min="0.01" step="0.01" value="1.49" required>
+    </label>
+
+    <label class="field">
+      <span data-i18n="admin.invoiceCreateDescriptionLabel">Beschreibung</span>
+      <input id="invoiceCreateDescription" type="text" maxlength="255" required>
+    </label>
+
+    <label class="field">
+      <span data-i18n="admin.invoiceCreatePaymentModeLabel">Zahlungsart</span>
+      <select id="invoiceCreatePaymentMode">
+        <option value="paid" data-i18n="admin.invoiceCreatePaymentModePaid">Sofort bezahlt (z. B. bar/PayPal)</option>
+        <option value="open" data-i18n="admin.invoiceCreatePaymentModeOpen">Überweisung (Zahlungsziel)</option>
+      </select>
+    </label>
+    <label class="field" id="invoiceCreateDueDaysField">
+      <span data-i18n="admin.invoiceCreateDueDaysLabel">Zahlungsziel (Tage)</span>
+      <input id="invoiceCreateDueDays" type="number" min="1" step="1" value="14">
+    </label>
+
+    <label class="field field-checkbox">
+      <input id="invoiceCreateGrantsAdFree" type="checkbox">
+      <span data-i18n="admin.invoiceCreateGrantsAdFreeLabel">Schaltet Werbefrei frei</span>
+    </label>
+    <label class="field hidden" id="invoiceCreateAdFreeDaysField">
+      <span data-i18n="admin.unlockDurationLabel">Dauer</span>
+      <select id="invoiceCreateAdFreeDays">
+        <option value="30" data-i18n="admin.unlockDuration30">30 Tage</option>
+        <option value="90" data-i18n="admin.unlockDuration90">90 Tage</option>
+        <option value="365" selected data-i18n="admin.unlockDuration365">365 Tage</option>
+        <option value="0" data-i18n="admin.unlockDurationPermanent">Dauerhaft</option>
+      </select>
+    </label>
+
+    <details class="admin-invoice-address">
+      <summary data-i18n="admin.invoiceCreateAddressSummary">Rechnungsanschrift (optional)</summary>
+      <label class="field">
+        <span data-i18n="admin.invoiceCreateAddressNameLabel">Name</span>
+        <input id="invoiceCreateAddressName" type="text" maxlength="255">
+      </label>
+      <label class="field">
+        <span data-i18n="admin.invoiceCreateAddressLine1Label">Straße, Hausnummer</span>
+        <input id="invoiceCreateAddressLine1" type="text" maxlength="255">
+      </label>
+      <label class="field">
+        <span data-i18n="admin.invoiceCreateAddressZipLabel">PLZ</span>
+        <input id="invoiceCreateAddressZip" type="text" maxlength="32">
+      </label>
+      <label class="field">
+        <span data-i18n="admin.invoiceCreateAddressCityLabel">Ort</span>
+        <input id="invoiceCreateAddressCity" type="text" maxlength="255">
+      </label>
+      <label class="field">
+        <span data-i18n="admin.invoiceCreateAddressCountryLabel">Land</span>
+        <input id="invoiceCreateAddressCountry" type="text" maxlength="8" placeholder="DE">
+      </label>
+    </details>
+
+    <p id="invoiceCreateMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" data-close-dialog data-i18n="dialogCommon.cancel">Abbrechen</button>
+      <button type="submit" class="btn btn-primary" data-i18n="admin.invoiceCreateSubmit">Erstellen</button>
     </div>
   </form>
 </dialog>

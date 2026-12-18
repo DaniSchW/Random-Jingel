@@ -313,3 +313,58 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
     'stripe_payment_intent_id' => $invoice['payment_intent'] ?? null,
   ], $billingAddress);
 }
+
+// ---- Manuelles Freischalten + manuelle Rechnungen (unabhängig von Stripe) ----
+// Für Betreiber, die die Stripe-API nicht selbst pflegen wollen/können:
+// server/api/admin/{invoice-create,invoice-mark-paid,user-unlock}.php bauen
+// hierauf auf, komplett ohne Stripe-Zugriff.
+
+// Ist Werbefrei aktiv? Über Stripe (aktives/trialing-Abo) ODER über eine
+// zeitlich befristete manuelle Freischaltung (users.manual_ad_free_until in
+// der Zukunft) - beide Wege sind gleichwertig und schließen sich nicht aus.
+// Einzige Stelle, die diese Berechnung macht (server/api/billing/status.php,
+// admin/users.php und admin/invoices.php rufen sie alle auf), damit Stripe-
+// und manueller Pfad nie auseinanderlaufen können.
+function rj_user_ad_free(array $userRow): bool {
+  $viaStripe = in_array($userRow['subscription_status'] ?? '', ['active', 'trialing'], true);
+  $manualUntil = $userRow['manual_ad_free_until'] ?? null;
+  $viaManual = $manualUntil !== null && strtotime($manualUntil) > time();
+  return $viaStripe || $viaManual;
+}
+
+// Setzt/verlängert/widerruft die manuelle Freischaltung. $days === null
+// widerruft sie sofort (Werbefrei gilt danach nur noch, wenn ein aktives
+// Stripe-Abo vorliegt). $days <= 0 bedeutet "dauerhaft" (weit in der
+// Zukunft, siehe RJ_PERMANENT_UNLOCK_YEARS) statt eines echten Enddatums,
+// weil die Spalte selbst keinen eigenen "für immer"-Wert kennt.
+const RJ_PERMANENT_UNLOCK_YEARS = 100;
+
+function rj_set_manual_ad_free(PDO $db, string $userId, ?int $days): void {
+  if ($days === null) {
+    $until = null;
+  } elseif ($days <= 0) {
+    $until = (new DateTime('now', new DateTimeZone('UTC')))->modify('+' . RJ_PERMANENT_UNLOCK_YEARS . ' years')->format('Y-m-d H:i:s');
+  } else {
+    $until = (new DateTime('now', new DateTimeZone('UTC')))->modify('+' . $days . ' days')->format('Y-m-d H:i:s');
+  }
+  $db->prepare('UPDATE users SET manual_ad_free_until = ? WHERE id = ?')->execute([$until, $userId]);
+}
+
+// Verbucht den Zahlungseingang einer offenen (Überweisungs-)Rechnung: nur
+// bei status='open' wirksam (idempotent - ein zweiter Aufruf auf eine schon
+// bezahlte Rechnung ändert nichts und meldet false), setzt paid_at und
+// schaltet bei Bedarf Werbefrei für die darin festgehaltene Dauer frei.
+function rj_mark_invoice_paid(PDO $db, string $invoiceId): bool {
+  $stmt = $db->prepare('SELECT user_id, grants_ad_free_days FROM invoices WHERE id = ? AND status = ?');
+  $stmt->execute([$invoiceId, 'open']);
+  $row = $stmt->fetch();
+  if (!$row) return false;
+
+  $now = (new DateTime('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+  $db->prepare('UPDATE invoices SET status = ?, paid_at = ? WHERE id = ?')->execute(['paid', $now, $invoiceId]);
+
+  if ($row['grants_ad_free_days'] !== null) {
+    rj_set_manual_ad_free($db, $row['user_id'], (int) $row['grants_ad_free_days']);
+  }
+  return true;
+}

@@ -425,6 +425,26 @@ const RJSync = (() => {
     return apiGetJson('/admin/invoices.php');
   }
 
+  // Manuelle Rechnung anlegen (superadmin-only) - unabhängig von Stripe,
+  // siehe server/api/admin/invoice-create.php. charge: { user_id,
+  // amount_gross_cents, description, payment_mode: 'paid'|'open', due_days,
+  // grants_ad_free_days?, customer_name?, customer_address_line1?, ... }.
+  async function adminCreateInvoice(charge) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/invoice-create.php', charge);
+  }
+
+  async function adminMarkInvoicePaid(invoiceId) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/invoice-mark-paid.php', { id: invoiceId });
+  }
+
+  // days: Anzahl Tage ab jetzt, <= 0 für dauerhaft, null zum Widerrufen.
+  async function adminUnlockUser(userId, days) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiPostJson('/admin/user-unlock.php', { user_id: userId, days });
+  }
+
   // Same blob-download trick as downloadInvoice() below (needs the
   // Authorization header, so a plain <a href> won't do) - just against the
   // admin-only endpoint that can fetch any user's invoice, not only one's
@@ -466,16 +486,40 @@ const RJSync = (() => {
     }
   }
 
+  // Status 502 ("stripe_error" in server/api/billing/{create-checkout-
+  // session,portal}.php) means rj_stripe_*() itself threw - that message is
+  // raw internal detail (e.g. "stripe_not_configured", or Stripe's own API
+  // error text) and was never meant for an end customer to read, especially
+  // since this app's Stripe integration may go unmaintained/unconfigured
+  // for long stretches. Logged for whoever does look, but the thrown error
+  // becomes a stable generic code app.js can show a translated, friendly
+  // message for instead.
   async function createCheckoutSession() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    const data = await apiPostJson('/billing/create-checkout-session.php', {});
-    return data.url;
+    try {
+      const data = await apiPostJson('/billing/create-checkout-session.php', {});
+      return data.url;
+    } catch (err) {
+      if (err.status === 502) {
+        console.error('Stripe Checkout fehlgeschlagen (Detail):', err.message);
+        throw new Error('billing_unavailable');
+      }
+      throw err;
+    }
   }
 
   async function createPortalSession() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    const data = await apiPostJson('/billing/portal.php', {});
-    return data.url;
+    try {
+      const data = await apiPostJson('/billing/portal.php', {});
+      return data.url;
+    } catch (err) {
+      if (err.status === 502) {
+        console.error('Stripe Portal fehlgeschlagen (Detail):', err.message);
+        throw new Error('billing_unavailable');
+      }
+      throw err;
+    }
   }
 
   // Invoice downloads need the session token as an Authorization header
@@ -656,6 +700,9 @@ const RJSync = (() => {
     adminDeleteVatSetting,
     adminInvoices,
     adminDownloadInvoice,
+    adminCreateInvoice,
+    adminMarkInvoicePaid,
+    adminUnlockUser,
     refreshBillingStatus,
     createCheckoutSession,
     createPortalSession,

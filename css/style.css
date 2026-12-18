@@ -620,6 +620,43 @@ button {
 .admin-status-label { font-weight: 600; font-size: 0.9rem; }
 .admin-status-detail { font-size: 0.8rem; color: var(--text-muted); }
 
+.admin-invoice-status-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.admin-invoice-status-badge.is-paid { color: #22c55e; }
+.admin-invoice-status-badge.is-open { color: var(--accent); }
+
+.admin-adfree-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.admin-adfree-badge.is-active { color: #22c55e; }
+
+.admin-invoice-address {
+  max-width: 360px;
+  margin-top: 4px;
+}
+.admin-invoice-address summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.admin-invoice-address .field { margin-top: 10px; }
+
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.admin-filter-bar .field { margin: 0; }
+.admin-filter-bar .field input,
+.admin-filter-bar .field select { min-width: 160px; }
+
 /* ---------- Category row ---------- */
 .category-row {
   background: var(--bg-elevated);

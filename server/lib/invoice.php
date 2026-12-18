@@ -277,6 +277,18 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
   @mkdir(dirname($xrechnungXmlAbs), 0775, true);
   $xrechnungBuilder->writeFile($xrechnungXmlAbs);
 
+  // Manual invoices (admin/invoice-create.php) pass 'status' => 'open' for
+  // a bank-transfer invoice awaiting payment - everything else (Stripe's
+  // invoice.paid webhook) only ever creates an invoice once Stripe has
+  // already confirmed the charge, so 'paid' stays the default. paid_at
+  // mirrors issued_at for anything created already-paid; an 'open' invoice
+  // gets its paid_at only once rj_mark_invoice_paid() runs.
+  $status = $charge['status'] ?? 'paid';
+  $source = $charge['source'] ?? 'stripe';
+  $dueAt = $charge['due_at'] ?? null;
+  $grantsAdFreeDays = $charge['grants_ad_free_days'] ?? null;
+  $paidAt = $status === 'paid' ? $issuedAt : null;
+
   $invoiceId = rj_uuid4();
   $stmt = $db->prepare(
     'INSERT INTO invoices (
@@ -284,8 +296,9 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
       period_start, period_end, currency, amount_gross_cents, amount_net_cents,
       vat_rate_percent, vat_amount_cents, kleinunternehmer, customer_name, customer_email,
       customer_address_line1, customer_address_line2, customer_zip, customer_city, customer_country,
-      pdf_path, zugferd_path, xrechnung_path
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      pdf_path, zugferd_path, xrechnung_path,
+      status, source, due_at, paid_at, grants_ad_free_days, line_description
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   );
   $stmt->execute([
     $invoiceId,
@@ -312,7 +325,20 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     $paths['pdf'],
     $paths['zugferd'],
     $paths['xrechnung'],
+    $status,
+    $source,
+    $dueAt instanceof DateTimeInterface ? $dueAt->format('Y-m-d') : $dueAt,
+    $paidAt ? $paidAt->format('Y-m-d H:i:s') : null,
+    $grantsAdFreeDays,
+    $charge['description'] ?? null,
   ]);
+
+  // A manual invoice created already-paid (e.g. cash/PayPal outside
+  // Stripe) grants Werbefrei immediately; one created 'open' (bank
+  // transfer) only grants it once rj_mark_invoice_paid() marks it paid.
+  if ($status === 'paid' && $grantsAdFreeDays !== null) {
+    rj_set_manual_ad_free($db, $userId, (int) $grantsAdFreeDays);
+  }
 
   return [
     'id' => $invoiceId,
@@ -326,5 +352,6 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     'pdf_path' => $paths['pdf'],
     'zugferd_path' => $paths['zugferd'],
     'xrechnung_path' => $paths['xrechnung'],
+    'status' => $status,
   ];
 }

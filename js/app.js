@@ -194,6 +194,39 @@
   const adminVatRateField = document.getElementById('adminVatRateField');
   const adminVatRate = document.getElementById('adminVatRate');
   const adminVatFormMessage = document.getElementById('adminVatFormMessage');
+  const adminInvoicesSumTotal = document.getElementById('adminInvoicesSumTotal');
+  const adminInvoicesSumPaid = document.getElementById('adminInvoicesSumPaid');
+  const adminInvoicesSumOpen = document.getElementById('adminInvoicesSumOpen');
+  const adminInvoicesFilterStatus = document.getElementById('adminInvoicesFilterStatus');
+  const adminInvoicesFilterSearch = document.getElementById('adminInvoicesFilterSearch');
+  const adminInvoicesExportBtn = document.getElementById('adminInvoicesExportBtn');
+  const adminInvoiceCreateBtn = document.getElementById('adminInvoiceCreateBtn');
+  const unlockDialog = document.getElementById('unlockDialog');
+  const unlockForm = document.getElementById('unlockForm');
+  const unlockUserId = document.getElementById('unlockUserId');
+  const unlockUserEmail = document.getElementById('unlockUserEmail');
+  const unlockCurrentStatus = document.getElementById('unlockCurrentStatus');
+  const unlockDuration = document.getElementById('unlockDuration');
+  const unlockCustomDaysField = document.getElementById('unlockCustomDaysField');
+  const unlockCustomDays = document.getElementById('unlockCustomDays');
+  const unlockRevokeBtn = document.getElementById('unlockRevokeBtn');
+  const invoiceCreateDialog = document.getElementById('invoiceCreateDialog');
+  const invoiceCreateForm = document.getElementById('invoiceCreateForm');
+  const invoiceCreateUser = document.getElementById('invoiceCreateUser');
+  const invoiceCreateAmount = document.getElementById('invoiceCreateAmount');
+  const invoiceCreateDescription = document.getElementById('invoiceCreateDescription');
+  const invoiceCreatePaymentMode = document.getElementById('invoiceCreatePaymentMode');
+  const invoiceCreateDueDaysField = document.getElementById('invoiceCreateDueDaysField');
+  const invoiceCreateDueDays = document.getElementById('invoiceCreateDueDays');
+  const invoiceCreateGrantsAdFree = document.getElementById('invoiceCreateGrantsAdFree');
+  const invoiceCreateAdFreeDaysField = document.getElementById('invoiceCreateAdFreeDaysField');
+  const invoiceCreateAdFreeDays = document.getElementById('invoiceCreateAdFreeDays');
+  const invoiceCreateAddressName = document.getElementById('invoiceCreateAddressName');
+  const invoiceCreateAddressLine1 = document.getElementById('invoiceCreateAddressLine1');
+  const invoiceCreateAddressZip = document.getElementById('invoiceCreateAddressZip');
+  const invoiceCreateAddressCity = document.getElementById('invoiceCreateAddressCity');
+  const invoiceCreateAddressCountry = document.getElementById('invoiceCreateAddressCountry');
+  const invoiceCreateMessage = document.getElementById('invoiceCreateMessage');
 
   const exportDataBtn = document.getElementById('exportDataBtn');
   const importDataBtn = document.getElementById('importDataBtn');
@@ -1552,7 +1585,9 @@
       window.location.href = url;
     } catch (err) {
       console.error('Checkout-Start fehlgeschlagen', err);
-      billingMessage.textContent = RJI18n.t('account.billing.checkoutFailed', { error: err.message || err });
+      billingMessage.textContent = err.message === 'billing_unavailable'
+        ? RJI18n.t('account.billing.unavailable')
+        : RJI18n.t('account.billing.checkoutFailed', { error: err.message || err });
       billingMessage.classList.remove('hidden');
       billingBuyBtn.disabled = false;
     }
@@ -1566,7 +1601,9 @@
       window.location.href = url;
     } catch (err) {
       console.error('Billing-Portal-Start fehlgeschlagen', err);
-      billingMessage.textContent = RJI18n.t('account.billing.portalFailed', { error: err.message || err });
+      billingMessage.textContent = err.message === 'billing_unavailable'
+        ? RJI18n.t('account.billing.unavailable')
+        : RJI18n.t('account.billing.portalFailed', { error: err.message || err });
       billingMessage.classList.remove('hidden');
       billingManageBtn.disabled = false;
     }
@@ -1712,7 +1749,83 @@
     if (btn) setAdminTab(btn.dataset.adminTab);
   });
 
+  let adminUsersCache = [];
+
+  // Werbefrei-Status für die Nutzer-Tab-Spalte: Stripe-Abo hat Vorrang in der
+  // Anzeige vor der manuellen Freischaltung, auch wenn rj_user_ad_free() auf
+  // dem Server beides gleichwertig ODER-verknüpft (server/lib/billing.php).
+  // RJ_PERMANENT_UNLOCK_YEARS (100 Jahre, selbe Konstante wie dort) wird als
+  // "Dauerhaft" statt als konkretes Datum angezeigt.
+  function adFreeLabel(row) {
+    if (row.subscription_status === 'active' || row.subscription_status === 'trialing') {
+      return RJI18n.t('admin.adFreeViaSubscription');
+    }
+    if (row.manual_ad_free_until && Date.parse(row.manual_ad_free_until) > Date.now()) {
+      const yearsLeft = (Date.parse(row.manual_ad_free_until) - Date.now()) / (365 * 24 * 60 * 60 * 1000);
+      return yearsLeft > 50
+        ? RJI18n.t('admin.adFreeViaManualPermanent')
+        : RJI18n.t('admin.adFreeViaManualUntil', { date: formatAdminDate(row.manual_ad_free_until) });
+    }
+    return RJI18n.t('admin.adFreeNo');
+  }
+
+  function openUnlockDialog(row) {
+    unlockUserId.value = row.user_id;
+    unlockUserEmail.textContent = row.email;
+    unlockCurrentStatus.textContent = RJI18n.t('admin.unlockCurrentStatus', { status: adFreeLabel(row) });
+    const hasManualGrant = row.manual_ad_free_until && Date.parse(row.manual_ad_free_until) > Date.now();
+    unlockRevokeBtn.classList.toggle('hidden', !hasManualGrant);
+    unlockDuration.value = '365';
+    updateUnlockCustomDaysVisibility();
+    unlockDialog.showModal();
+  }
+
+  function updateUnlockCustomDaysVisibility() {
+    unlockCustomDaysField.classList.toggle('hidden', unlockDuration.value !== 'custom');
+  }
+  unlockDuration.addEventListener('change', updateUnlockCustomDaysVisibility);
+  updateUnlockCustomDaysVisibility();
+
+  unlockRevokeBtn.addEventListener('click', async () => {
+    const userId = unlockUserId.value;
+    unlockRevokeBtn.disabled = true;
+    try {
+      await RJSync.adminUnlockUser(userId, null);
+      showToast(RJI18n.t('admin.unlockRevokedToast'));
+      closeDialog(unlockDialog);
+      await loadAdminUsers();
+    } catch (err) {
+      console.error('Admin: Freischaltung widerrufen fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    } finally {
+      unlockRevokeBtn.disabled = false;
+    }
+  });
+
+  unlockForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userId = unlockUserId.value;
+    const duration = unlockDuration.value;
+    const days = duration === 'custom' ? parseInt(unlockCustomDays.value, 10) : parseInt(duration, 10);
+    if (!Number.isFinite(days)) return;
+
+    const submitBtn = unlockForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      await RJSync.adminUnlockUser(userId, days);
+      showToast(RJI18n.t('admin.unlockedToast'));
+      closeDialog(unlockDialog);
+      await loadAdminUsers();
+    } catch (err) {
+      console.error('Admin: Freischalten fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.actionFailedToast'));
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
   function renderAdminUsers(rows) {
+    adminUsersCache = rows;
     const now = Date.now();
     const DAY_MS = 24 * 60 * 60 * 1000;
     adminStatTotal.textContent = String(rows.length);
@@ -1776,7 +1889,21 @@
         roleTd.appendChild(badge);
       }
 
+      const adFreeTd = document.createElement('td');
+      const adFreeBadge = document.createElement('span');
+      adFreeBadge.className = 'admin-adfree-badge' + (row.ad_free ? ' is-active' : '');
+      adFreeBadge.textContent = adFreeLabel(row);
+      adFreeTd.appendChild(adFreeBadge);
+
       const actionsTd = document.createElement('td');
+      if (canManageRoles) {
+        const unlockBtn = document.createElement('button');
+        unlockBtn.type = 'button';
+        unlockBtn.className = 'btn btn-ghost admin-row-action';
+        unlockBtn.textContent = RJI18n.t('admin.unlockOpenBtn');
+        unlockBtn.addEventListener('click', () => openUnlockDialog(row));
+        actionsTd.appendChild(unlockBtn);
+      }
       if (canManageRoles && !isSelf) {
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
@@ -1797,7 +1924,7 @@
         actionsTd.appendChild(deleteBtn);
       }
 
-      tr.append(emailTd, dateTd, catTd, jingleTd, storageTd, roleTd, actionsTd);
+      tr.append(emailTd, dateTd, catTd, jingleTd, storageTd, roleTd, adFreeTd, actionsTd);
       adminUserRows.appendChild(tr);
     }
   }
@@ -1954,7 +2081,32 @@
     }
   }
 
-  function renderAdminInvoices(rows) {
+  let adminInvoicesCache = [];
+
+  function filteredAdminInvoices() {
+    const statusFilter = adminInvoicesFilterStatus.value;
+    const search = adminInvoicesFilterSearch.value.trim().toLowerCase();
+    return adminInvoicesCache.filter((invoice) => {
+      if (statusFilter && invoice.status !== statusFilter) return false;
+      if (search
+        && !invoice.user_email.toLowerCase().includes(search)
+        && !invoice.invoice_number.toLowerCase().includes(search)) return false;
+      return true;
+    });
+  }
+
+  function renderAdminInvoices() {
+    const rows = filteredAdminInvoices();
+    const status = RJSync.getStatus();
+    const canManage = status.isSuperAdmin;
+
+    const sumAll = rows.reduce((s, r) => s + r.amount_gross_cents, 0);
+    const sumPaid = rows.filter((r) => r.status === 'paid').reduce((s, r) => s + r.amount_gross_cents, 0);
+    const sumOpen = rows.filter((r) => r.status === 'open').reduce((s, r) => s + r.amount_gross_cents, 0);
+    adminInvoicesSumTotal.textContent = formatBillingAmount(sumAll, 'eur');
+    adminInvoicesSumPaid.textContent = formatBillingAmount(sumPaid, 'eur');
+    adminInvoicesSumOpen.textContent = formatBillingAmount(sumOpen, 'eur');
+
     adminInvoicesRows.innerHTML = '';
     adminInvoicesEmpty.classList.toggle('hidden', rows.length > 0);
     for (const invoice of rows) {
@@ -1973,6 +2125,19 @@
 
       const amountTd = document.createElement('td');
       amountTd.textContent = formatBillingAmount(invoice.amount_gross_cents, invoice.currency);
+
+      const statusTd = document.createElement('td');
+      const statusBadge = document.createElement('span');
+      statusBadge.className = `admin-invoice-status-badge is-${invoice.status}`;
+      statusBadge.textContent = RJI18n.t(invoice.status === 'open' ? 'admin.invoicesFilterStatusOpen' : 'admin.invoicesFilterStatusPaid');
+      statusTd.appendChild(statusBadge);
+      if (invoice.status === 'open' && invoice.due_at) {
+        const dueSpan = document.createElement('span');
+        dueSpan.className = 'admin-status-detail';
+        dueSpan.style.display = 'block';
+        dueSpan.textContent = RJI18n.t('admin.invoicesDueAt', { date: new Date(invoice.due_at).toLocaleDateString(RJI18n.getLocale()) });
+        statusTd.appendChild(dueSpan);
+      }
 
       const downloadsTd = document.createElement('td');
       const formats = [
@@ -1999,21 +2164,147 @@
         downloadsTd.appendChild(btn);
       }
 
-      tr.append(dateTd, numberTd, customerTd, amountTd, downloadsTd);
+      const actionsTd = document.createElement('td');
+      if (canManage && invoice.status === 'open') {
+        const markPaidBtn = document.createElement('button');
+        markPaidBtn.type = 'button';
+        markPaidBtn.className = 'btn btn-primary admin-row-action';
+        markPaidBtn.textContent = RJI18n.t('admin.invoicesMarkPaidBtn');
+        markPaidBtn.addEventListener('click', async () => {
+          if (!window.confirm(RJI18n.t('admin.invoicesMarkPaidConfirm', { number: invoice.invoice_number }))) return;
+          markPaidBtn.disabled = true;
+          try {
+            await RJSync.adminMarkInvoicePaid(invoice.id);
+            showToast(RJI18n.t('admin.invoicesMarkPaidToast'));
+            await loadAdminInvoices();
+          } catch (err) {
+            console.error('Admin: Rechnung als bezahlt markieren fehlgeschlagen', err);
+            showToast(RJI18n.t('admin.actionFailedToast'));
+            markPaidBtn.disabled = false;
+          }
+        });
+        actionsTd.appendChild(markPaidBtn);
+      }
+
+      tr.append(dateTd, numberTd, customerTd, amountTd, statusTd, downloadsTd, actionsTd);
       adminInvoicesRows.appendChild(tr);
     }
   }
 
+  adminInvoicesFilterStatus.addEventListener('change', renderAdminInvoices);
+  adminInvoicesFilterSearch.addEventListener('input', renderAdminInvoices);
+
+  function csvField(value) {
+    const s = String(value ?? '');
+    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  adminInvoicesExportBtn.addEventListener('click', () => {
+    const rows = filteredAdminInvoices();
+    const header = ['Datum', 'Rechnungsnummer', 'Kunde', 'E-Mail', 'Betrag', 'Währung', 'Status', 'Quelle', 'Fällig am', 'Bezahlt am'];
+    const lines = [header.map(csvField).join(';')];
+    for (const invoice of rows) {
+      lines.push([
+        invoice.issued_at ? new Date(invoice.issued_at).toLocaleDateString('de-DE') : '',
+        invoice.invoice_number,
+        invoice.customer_name || '',
+        invoice.user_email,
+        (invoice.amount_gross_cents / 100).toFixed(2).replace('.', ','),
+        invoice.currency,
+        invoice.status,
+        invoice.source,
+        invoice.due_at ? new Date(invoice.due_at).toLocaleDateString('de-DE') : '',
+        invoice.paid_at ? new Date(invoice.paid_at).toLocaleDateString('de-DE') : '',
+      ].map(csvField).join(';'));
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rechnungen-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
   async function loadAdminInvoices() {
     try {
-      const rows = await RJSync.adminInvoices();
-      renderAdminInvoices(rows);
+      adminInvoicesCache = await RJSync.adminInvoices();
+      renderAdminInvoices();
       adminInvoicesLoaded = true;
     } catch (err) {
       console.error('Admin: Rechnungen laden fehlgeschlagen', err);
       showToast(RJI18n.t('admin.actionFailedToast'));
     }
   }
+
+  function updateInvoiceCreateFieldVisibility() {
+    invoiceCreateDueDaysField.classList.toggle('hidden', invoiceCreatePaymentMode.value !== 'open');
+    invoiceCreateAdFreeDaysField.classList.toggle('hidden', !invoiceCreateGrantsAdFree.checked);
+  }
+  invoiceCreatePaymentMode.addEventListener('change', updateInvoiceCreateFieldVisibility);
+  invoiceCreateGrantsAdFree.addEventListener('change', updateInvoiceCreateFieldVisibility);
+
+  adminInvoiceCreateBtn.addEventListener('click', async () => {
+    invoiceCreateForm.reset();
+    invoiceCreateMessage.classList.add('hidden');
+    updateInvoiceCreateFieldVisibility();
+
+    invoiceCreateUser.innerHTML = '';
+    try {
+      const users = adminUsersCache.length ? adminUsersCache : await RJSync.adminUserStats();
+      for (const user of users) {
+        const option = document.createElement('option');
+        option.value = user.user_id;
+        option.textContent = user.email;
+        invoiceCreateUser.appendChild(option);
+      }
+    } catch (err) {
+      console.error('Admin: Nutzerliste laden fehlgeschlagen', err);
+    }
+
+    invoiceCreateDialog.showModal();
+  });
+
+  invoiceCreateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    invoiceCreateMessage.classList.add('hidden');
+
+    const charge = {
+      user_id: invoiceCreateUser.value,
+      amount_gross_cents: Math.round(parseFloat(invoiceCreateAmount.value) * 100),
+      description: invoiceCreateDescription.value.trim(),
+      payment_mode: invoiceCreatePaymentMode.value,
+      due_days: parseInt(invoiceCreateDueDays.value, 10) || 14,
+    };
+    if (invoiceCreateGrantsAdFree.checked) {
+      charge.grants_ad_free_days = parseInt(invoiceCreateAdFreeDays.value, 10);
+    }
+    const addressName = invoiceCreateAddressName.value.trim();
+    if (addressName) {
+      charge.customer_name = addressName;
+      charge.customer_address_line1 = invoiceCreateAddressLine1.value.trim();
+      charge.customer_zip = invoiceCreateAddressZip.value.trim();
+      charge.customer_city = invoiceCreateAddressCity.value.trim();
+      charge.customer_country = invoiceCreateAddressCountry.value.trim();
+    }
+
+    const submitBtn = invoiceCreateForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      await RJSync.adminCreateInvoice(charge);
+      showToast(RJI18n.t('admin.invoiceCreatedToast'));
+      closeDialog(invoiceCreateDialog);
+      await loadAdminInvoices();
+    } catch (err) {
+      console.error('Admin: Rechnung erstellen fehlgeschlagen', err);
+      invoiceCreateMessage.textContent = err.message || RJI18n.t('admin.invoiceCreateFailedToast');
+      invoiceCreateMessage.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
 
   function updateAdminVatRateFieldVisibility() {
     const isKleinunternehmer = adminVatRegime.value === 'kleinunternehmer';
@@ -2085,6 +2376,10 @@
     // avoids a confusing 403 when they click it.
     const vatTabBtn = adminTabs.querySelector('[data-admin-tab="vat"]');
     vatTabBtn.classList.toggle('hidden', !status.isSuperAdmin);
+    // Manuelle Rechnung erstellen hat dieselbe finanzielle Tragweite wie die
+    // VAT-Regelung - deshalb ebenfalls superadmin-only, auch wenn die reine
+    // Rechnungsübersicht für jeden Admin sichtbar bleibt.
+    adminInvoiceCreateBtn.classList.toggle('hidden', !status.isSuperAdmin);
 
     adminLoading.classList.remove('hidden');
     try {

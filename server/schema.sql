@@ -136,12 +136,16 @@ CREATE TABLE IF NOT EXISTS stats_visits (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Stripe-Abo ("Werbefrei") + Rechnungsstellung (server/migrations/0004_billing.sql,
--- 0005_invoice_buyer_address.sql). See server/lib/billing.php und server/lib/invoice.php.
+-- 0005_invoice_buyer_address.sql, 0006_manual_billing.sql). See
+-- server/lib/billing.php und server/lib/invoice.php.
 ALTER TABLE users
   ADD COLUMN stripe_customer_id VARCHAR(255) NULL,
   ADD COLUMN stripe_subscription_id VARCHAR(255) NULL,
   ADD COLUMN subscription_status VARCHAR(32) NULL,
-  ADD COLUMN subscription_current_period_end DATETIME NULL;
+  ADD COLUMN subscription_current_period_end DATETIME NULL,
+  -- Zeitlich befristete Freischaltung unabhängig von Stripe - siehe
+  -- rj_user_ad_free() in server/lib/billing.php.
+  ADD COLUMN manual_ad_free_until DATETIME NULL;
 
 CREATE INDEX users_stripe_customer_idx ON users (stripe_customer_id);
 
@@ -191,6 +195,16 @@ CREATE TABLE IF NOT EXISTS invoices (
   pdf_path VARCHAR(512) NULL,
   zugferd_path VARCHAR(512) NULL,
   xrechnung_path VARCHAR(512) NULL,
+  -- status/source/due_at/paid_at/grants_ad_free_days/line_description:
+  -- manuelle Rechnungen (Überweisung oder freier Betrag) unabhängig von
+  -- Stripe - siehe rj_create_invoice()/rj_mark_invoice_paid() in
+  -- server/lib/billing.php und server/api/admin/invoice-create.php.
+  status ENUM('paid', 'open') NOT NULL DEFAULT 'paid',
+  source ENUM('stripe', 'manual') NOT NULL DEFAULT 'stripe',
+  due_at DATE NULL,
+  paid_at DATETIME NULL,
+  grants_ad_free_days INT NULL,
+  line_description VARCHAR(255) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT invoices_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   UNIQUE KEY invoices_number_uk (invoice_number),
@@ -198,6 +212,7 @@ CREATE TABLE IF NOT EXISTS invoices (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE INDEX invoices_user_id_idx ON invoices (user_id);
+CREATE INDEX invoices_status_idx ON invoices (status);
 
 -- One-time: promote a specific account to superadmin (full Verwaltung
 -- access, including roles and account deletion) once they've signed in at

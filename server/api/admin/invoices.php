@@ -16,7 +16,8 @@ $db = rj_db();
 $stmt = $db->query(
   "SELECT i.id, i.invoice_number, i.issued_at, i.user_id, u.email AS user_email,
           i.customer_name, i.customer_email, i.amount_gross_cents, i.currency,
-          i.kleinunternehmer, i.vat_rate_percent
+          i.kleinunternehmer, i.vat_rate_percent,
+          i.status, i.source, i.due_at, i.paid_at, i.grants_ad_free_days, i.line_description
    FROM invoices i
    JOIN users u ON u.id = i.user_id
    ORDER BY i.issued_at DESC"
@@ -35,6 +36,12 @@ $rows = array_map(function (array $row): array {
     'currency' => $row['currency'],
     'kleinunternehmer' => (bool) $row['kleinunternehmer'],
     'vat_rate_percent' => (float) $row['vat_rate_percent'],
+    'status' => $row['status'],
+    'source' => $row['source'],
+    'due_at' => $row['due_at'],
+    'paid_at' => rj_datetime_to_iso($row['paid_at']),
+    'grants_ad_free_days' => $row['grants_ad_free_days'] !== null ? (int) $row['grants_ad_free_days'] : null,
+    'line_description' => $row['line_description'],
   ];
 }, $stmt->fetchAll());
 
