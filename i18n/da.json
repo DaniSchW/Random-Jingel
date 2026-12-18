@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download mislykkedes.",
       "unavailable": "Betalingsfunktionen er i øjeblikket ikke tilgængelig. Kontakt os venligst, hvis problemet fortsætter.",
+      "adminDetail": "Note til admins (kun synlig for dig): {detail}",
+      "adminKeyMissing": "Der er ikke angivet en hemmelig nøgle under Administration › Stripe.",
+      "adminPriceMissing": "Der er ikke angivet et pris-ID under Administration › Stripe.",
       "blockedHint": "Du har afvist annoncer, så cloud-synkronisering er sat på pause. Bliv reklamefri, eller brug appen med annoncer i stedet.",
       "useWithAds": "Brug med annoncer"
     }

@@ -1881,3 +1881,7 @@ button.footer-link {
 .legal-content h1 { margin-top: 0; }
 .legal-content a { color: var(--accent); }
 .legal-translation-note { color: var(--text-muted); font-size: 0.9em; }
+
+/* billingErrorText() (js/app.js) separates the admin-only detail with a
+   blank line. */
+#billingMessage { white-space: pre-line; }

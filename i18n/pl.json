@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Pobieranie nie powiodło się.",
       "unavailable": "Funkcja płatności jest obecnie niedostępna. Skontaktuj się z nami, jeśli problem się powtarza.",
+      "adminDetail": "Uwaga dla adminów (widoczna tylko dla Ciebie): {detail}",
+      "adminKeyMissing": "W Administracja › Stripe nie ustawiono klucza tajnego.",
+      "adminPriceMissing": "W Administracja › Stripe nie ustawiono ID ceny.",
       "blockedHint": "Odrzuciłeś reklamy, więc synchronizacja w chmurze jest wstrzymana. Przejdź na tryb bez reklam albo korzystaj z aplikacji z reklamami.",
       "useWithAds": "Używaj z reklamami"
     }

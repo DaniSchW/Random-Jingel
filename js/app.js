@@ -1614,6 +1614,26 @@
     accountDialog.showModal();
   });
 
+  // Customers only ever see the generic "unavailable" text; a superadmin
+  // additionally gets the real reason (missing price ID, missing key
+  // permission, "No such price", ...) since they're the one who has to fix
+  // it in Verwaltung > Stripe or the Stripe Dashboard.
+  function billingErrorText(err, failedKey) {
+    if (err.message !== 'billing_unavailable') {
+      return RJI18n.t(failedKey, { error: err.message || err });
+    }
+    let text = RJI18n.t('account.billing.unavailable');
+    if (err.detail && RJSync.getStatus().isSuperAdmin) {
+      const knownKey = {
+        stripe_not_configured: 'account.billing.adminKeyMissing',
+        stripe_price_not_configured: 'account.billing.adminPriceMissing',
+      }[err.detail];
+      const detail = knownKey ? RJI18n.t(knownKey) : err.detail;
+      text += '\n\n' + RJI18n.t('account.billing.adminDetail', { detail });
+    }
+    return text;
+  }
+
   billingBuyBtn.addEventListener('click', async () => {
     billingMessage.classList.add('hidden');
     billingBuyBtn.disabled = true;
@@ -1622,9 +1642,7 @@
       window.location.href = url;
     } catch (err) {
       console.error('Checkout-Start fehlgeschlagen', err);
-      billingMessage.textContent = err.message === 'billing_unavailable'
-        ? RJI18n.t('account.billing.unavailable')
-        : RJI18n.t('account.billing.checkoutFailed', { error: err.message || err });
+      billingMessage.textContent = billingErrorText(err, 'account.billing.checkoutFailed');
       billingMessage.classList.remove('hidden');
       billingBuyBtn.disabled = false;
     }
@@ -1654,9 +1672,7 @@
       window.location.href = url;
     } catch (err) {
       console.error('Billing-Portal-Start fehlgeschlagen', err);
-      billingMessage.textContent = err.message === 'billing_unavailable'
-        ? RJI18n.t('account.billing.unavailable')
-        : RJI18n.t('account.billing.portalFailed', { error: err.message || err });
+      billingMessage.textContent = billingErrorText(err, 'account.billing.portalFailed');
       billingMessage.classList.remove('hidden');
       billingManageBtn.disabled = false;
     }

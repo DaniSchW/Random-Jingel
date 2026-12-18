@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download non riuscito.",
       "unavailable": "La funzione di pagamento non è attualmente disponibile. Contattaci se il problema persiste.",
+      "adminDetail": "Nota per gli admin (visibile solo a te): {detail}",
+      "adminKeyMissing": "Nessuna chiave segreta impostata in Amministrazione › Stripe.",
+      "adminPriceMissing": "Nessun ID prezzo impostato in Amministrazione › Stripe.",
       "blockedHint": "Hai rifiutato la pubblicità, quindi la sincronizzazione cloud è in pausa. Passa a senza pubblicità, oppure usa l'app con la pubblicità.",
       "useWithAds": "Usa con pubblicità"
     }

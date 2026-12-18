@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download fehlgeschlagen.",
       "unavailable": "Die Zahlungsfunktion ist aktuell nicht verfügbar. Bitte kontaktiere uns, falls das Problem bestehen bleibt.",
+      "adminDetail": "Hinweis für Admins (nur für dich sichtbar): {detail}",
+      "adminKeyMissing": "In Verwaltung › Stripe ist kein Secret Key hinterlegt.",
+      "adminPriceMissing": "In Verwaltung › Stripe ist keine Price-ID hinterlegt.",
       "blockedHint": "Du hast Werbung abgelehnt, daher ist die Cloud-Synchronisierung pausiert. Werde werbefrei, oder nutze die App stattdessen mit Werbung.",
       "useWithAds": "Mit Werbung nutzen"
     }

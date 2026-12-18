@@ -510,6 +510,14 @@ const RJSync = (() => {
   // for long stretches. Logged for whoever does look, but the thrown error
   // becomes a stable generic code app.js can show a translated, friendly
   // message for instead.
+  // The raw detail still rides along on .detail - app.js shows it only to a
+  // superadmin, who is exactly the person who can fix the Stripe setup.
+  function billingUnavailableError(detail) {
+    const e = new Error('billing_unavailable');
+    e.detail = detail;
+    return e;
+  }
+
   async function createCheckoutSession() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
     try {
@@ -518,7 +526,7 @@ const RJSync = (() => {
     } catch (err) {
       if (err.status === 502) {
         console.error('Stripe Checkout fehlgeschlagen (Detail):', err.message);
-        throw new Error('billing_unavailable');
+        throw billingUnavailableError(err.message);
       }
       throw err;
     }
@@ -532,7 +540,7 @@ const RJSync = (() => {
     } catch (err) {
       if (err.status === 502) {
         console.error('Stripe Portal fehlgeschlagen (Detail):', err.message);
-        throw new Error('billing_unavailable');
+        throw billingUnavailableError(err.message);
       }
       throw err;
     }

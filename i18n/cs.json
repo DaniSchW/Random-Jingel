@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Stahování se nezdařilo.",
       "unavailable": "Platební funkce není momentálně k dispozici. Pokud problém přetrvává, kontaktujte nás prosím.",
+      "adminDetail": "Poznámka pro adminy (viditelná jen pro tebe): {detail}",
+      "adminKeyMissing": "V Správa › Stripe není nastaven tajný klíč.",
+      "adminPriceMissing": "V Správa › Stripe není nastaveno ID ceny.",
       "blockedHint": "Odmítl jsi reklamy, proto je cloudová synchronizace pozastavena. Přejdi na režim bez reklam, nebo používej aplikaci s reklamami.",
       "useWithAds": "Používat s reklamami"
     }

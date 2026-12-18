@@ -167,6 +167,9 @@
       "downloadXrechnung": "XRechnung",
       "downloadFailed": "Download failed.",
       "unavailable": "The payment feature is currently unavailable. Please contact us if this keeps happening.",
+      "adminDetail": "Admin note (only visible to you): {detail}",
+      "adminKeyMissing": "No secret key is set in Admin › Stripe.",
+      "adminPriceMissing": "No price ID is set in Admin › Stripe.",
       "blockedHint": "You declined ads, so cloud sync is paused. Go ad-free, or use the app with ads instead.",
       "useWithAds": "Use with ads"
     }
