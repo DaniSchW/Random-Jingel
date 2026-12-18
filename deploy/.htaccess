@@ -17,7 +17,21 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# 2) Single-page-app fallback for client-side routing. Random Jingle's only
+# 2) Block known AI/LLM training-data crawlers outright (403 Forbidden).
+#    /robots.txt asks the same crawlers nicely via Disallow (same list,
+#    kept in sync by hand since mod_rewrite can't read that file directly)
+#    - this is the actual enforcement for whichever of them don't bother
+#    honoring robots.txt. Each entry is a company's dedicated AI-training
+#    crawler, distinct from its regular search-indexing bot (e.g.
+#    Google-Extended vs. Googlebot, FacebookBot vs. facebookexternalhit) -
+#    only the training-specific ones are blocked, so normal search
+#    visibility and link-preview unfurling are unaffected. Does nothing
+#    against a scraper that spoofs a regular browser's User-Agent, same
+#    caveat every UA-based block has.
+RewriteCond %{HTTP_USER_AGENT} "GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Google-Extended|Applebot-Extended|Bytespider|Diffbot|FacebookBot|Meta-ExternalAgent|PerplexityBot|Amazonbot|YouBot|Omgilibot|Omgili|Timpibot|cohere-ai|cohere-training-data-crawler|Ai2Bot|ImagesiftBot|Img2dataset|DuckAssistBot" [NC]
+RewriteRule ^ - [F,L]
+
+# 3) Single-page-app fallback for client-side routing. Random Jingle's only
 #    real client-side route is the admin dashboard, reachable at /platform
 #    (the legacy "#/admin" hash still works too, but a hash is never even
 #    sent to the server, so it needed no rule here). Only requests that
@@ -43,7 +57,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
 
-# 3) sw.js must NEVER be served from a cache - neither the browser's own
+# 4) sw.js must NEVER be served from a cache - neither the browser's own
 #    HTTP cache nor any intermediate cache on the hosting side. A service
 #    worker only updates when the browser re-fetches this exact file and
 #    byte-compares it against the currently installed one; if a host (or
