@@ -1767,6 +1767,11 @@ button.footer-link {
   margin-top: 8px;
 }
 
+/* Same specificity as the generic .hidden (one class each), so without this
+   override .dialog-actions's own display: flex would win on source order
+   alone whenever one is dynamically hidden (see #authSyncGateActions). */
+.dialog-actions.hidden { display: none; }
+
 .dialog-actions .spacer {
   flex-basis: 100%;
   height: 0;

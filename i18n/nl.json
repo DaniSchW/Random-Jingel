@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Account & synchronisatie",
     "loggedOutIntro": "Meld je aan met een magic link om je categorieën en jingles op al je apparaten te synchroniseren. Zonder aanmelden blijft de app volledig offline en lokaal werken.",
+    "syncGateHint": "Let op: synchroniseren werkt alleen als je advertenties toestaat of “Advertentievrij” (€ 1,49 / jaar, beschikbaar na inloggen) koopt. Zonder een van beide opties blijven je categorieën en jingles alleen lokaal op dit apparaat.",
     "emailLabel": "E-mailadres",
     "emailPlaceholder": "jij@voorbeeld.nl",
     "sendMagicLink": "Magic link versturen",

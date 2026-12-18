@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Účet a synchronizace",
     "loggedOutIntro": "Přihlaste se pomocí magického odkazu, abyste mohli synchronizovat kategorie a jingly mezi zařízeními. Bez přihlášení aplikace i nadále funguje zcela offline a lokálně.",
+    "syncGateHint": "Poznámka: synchronizace funguje pouze pokud buď povolíš reklamy, nebo si koupíš „Bez reklam“ (1,49 € / rok, dostupné po přihlášení). Bez jedné z těchto možností zůstanou tvé kategorie a znělky jen lokálně v tomto zařízení.",
     "emailLabel": "E-mailová adresa",
     "emailPlaceholder": "vy@priklad.cz",
     "sendMagicLink": "Odeslat magický odkaz",

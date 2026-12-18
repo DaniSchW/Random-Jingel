@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Konto i synchronizacja",
     "loggedOutIntro": "Zaloguj się za pomocą magicznego linku, aby synchronizować kategorie i jingle między urządzeniami. Bez logowania aplikacja nadal działa w pełni offline i lokalnie.",
+    "syncGateHint": "Uwaga: synchronizacja działa tylko wtedy, gdy zezwolisz na reklamy lub kupisz „Bez reklam” (1,49 € / rok, dostępne po zalogowaniu). Bez jednej z tych opcji Twoje kategorie i dżingle pozostaną tylko lokalnie na tym urządzeniu.",
     "emailLabel": "Adres e-mail",
     "emailPlaceholder": "ty@przyklad.pl",
     "sendMagicLink": "Wyślij magiczny link",

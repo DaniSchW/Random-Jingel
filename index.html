@@ -623,6 +623,16 @@
         geräteübergreifend zu synchronisieren. Ohne Anmeldung funktioniert
         die App weiterhin komplett offline und lokal.
       </p>
+      <p id="authSyncGateHint" class="field-hint hidden" data-i18n="account.syncGateHint">
+        Hinweis: Die Synchronisierung funktioniert nur, wenn du entweder Werbung
+        zulässt oder „Werbefrei“ (1,49 € / Jahr, nach der Anmeldung buchbar)
+        kaufst. Ohne eine der beiden Optionen bleiben deine Kategorien und
+        Jingles nur lokal auf diesem Gerät gespeichert.
+      </p>
+      <div id="authSyncGateActions" class="dialog-actions hidden" style="margin-bottom: 4px;">
+        <span class="spacer"></span>
+        <button type="button" id="authUseWithAdsBtn" class="btn btn-ghost" data-i18n="account.billing.useWithAds">Mit Werbung nutzen</button>
+      </div>
       <label class="field">
         <span data-i18n="account.emailLabel">E-Mail-Adresse</span>
         <input id="authEmail" type="email" required placeholder="du@example.com" autocomplete="email" data-i18n-placeholder="account.emailPlaceholder">

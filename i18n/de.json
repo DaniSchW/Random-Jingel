@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Konto & Synchronisierung",
     "loggedOutIntro": "Melde dich per Magic Link an, um deine Kategorien und Jingles geräteübergreifend zu synchronisieren. Ohne Anmeldung funktioniert die App weiterhin komplett offline und lokal.",
+    "syncGateHint": "Hinweis: Die Synchronisierung funktioniert nur, wenn du entweder Werbung zulässt oder „Werbefrei“ (1,49 € / Jahr, nach der Anmeldung buchbar) kaufst. Ohne eine der beiden Optionen bleiben deine Kategorien und Jingles nur lokal auf diesem Gerät gespeichert.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "du@example.com",
     "sendMagicLink": "Magic Link senden",

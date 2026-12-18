@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Compte & synchronisation",
     "loggedOutIntro": "Connectez-vous avec un lien magique pour synchroniser vos catégories et jingles entre appareils. Sans connexion, l'application continue de fonctionner entièrement hors ligne et localement.",
+    "syncGateHint": "Remarque : la synchronisation ne fonctionne que si tu acceptes la publicité ou si tu achètes « Sans publicité » (1,49 € / an, disponible après connexion). Sans l'une de ces deux options, tes catégories et jingles restent uniquement en local sur cet appareil.",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "vous@exemple.com",
     "sendMagicLink": "Envoyer le lien magique",

@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Account e sincronizzazione",
     "loggedOutIntro": "Accedi con un link magico per sincronizzare le tue categorie e i tuoi jingle su più dispositivi. Senza accesso, l'app continua a funzionare completamente offline e in locale.",
+    "syncGateHint": "Nota: la sincronizzazione funziona solo se accetti la pubblicità oppure acquisti “Senza pubblicità” (1,49 € / anno, disponibile dopo l'accesso). Senza una delle due opzioni, le tue categorie e jingle restano solo locali su questo dispositivo.",
     "emailLabel": "Indirizzo e-mail",
     "emailPlaceholder": "tu@esempio.com",
     "sendMagicLink": "Invia link magico",

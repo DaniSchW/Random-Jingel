@@ -100,6 +100,9 @@
   const accountDialog = document.getElementById('accountDialog');
   const authForm = document.getElementById('authForm');
   const authLoggedOutView = document.getElementById('authLoggedOutView');
+  const authSyncGateHint = document.getElementById('authSyncGateHint');
+  const authSyncGateActions = document.getElementById('authSyncGateActions');
+  const authUseWithAdsBtn = document.getElementById('authUseWithAdsBtn');
   const authLoggedInView = document.getElementById('authLoggedInView');
   const authEmailInput = document.getElementById('authEmail');
   const authMessage = document.getElementById('authMessage');
@@ -1574,6 +1577,15 @@
     } else {
       authMessage.classList.add('hidden');
       authSendBtn.disabled = false;
+      // Inform *before* the magic-link round trip, not only after signing
+      // in (see billingBlockedHint above) - nobody should type their email,
+      // wait for the mail, click the link, and only then discover sync
+      // needs either accepted ads or a paid "Werbefrei". Shown whenever no
+      // ad consent was granted yet (undecided or declined); irrelevant once
+      // billing isn't even configured.
+      const syncGateInfoRelevant = ADS_CONSENT_GATE_ENABLED && RJSync.isConfigured() && RJConsent.getStatus() !== 'granted';
+      authSyncGateHint.classList.toggle('hidden', !syncGateInfoRelevant);
+      authSyncGateActions.classList.toggle('hidden', !syncGateInfoRelevant);
     }
   }
 
@@ -1604,6 +1616,13 @@
   // RJSync.reevaluateSyncGate() call that resumes sync immediately, no
   // re-login needed.
   billingUseWithAdsBtn.addEventListener('click', () => {
+    RJConsent.setStatus('granted');
+  });
+
+  // Same decision, offered before signing in (see authSyncGateHint above) -
+  // RJConsent.onChange() below re-runs refreshAccountDialog() so the hint
+  // and this button disappear immediately once granted.
+  authUseWithAdsBtn.addEventListener('click', () => {
     RJConsent.setStatus('granted');
   });
 
@@ -2657,6 +2676,7 @@
     if (status.authenticated && !status.isAdmin) {
       RJSync.reevaluateSyncGate();
     }
+    if (accountDialog.open) refreshAccountDialog();
   });
 
   window.addEventListener('online', updateAdArea);

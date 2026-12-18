@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Konto & synkronisering",
     "loggedOutIntro": "Log ind med et magisk link for at synkronisere dine kategorier og jingles på tværs af enheder. Uden login fungerer appen fortsat helt offline og lokalt.",
+    "syncGateHint": "Bemærk: Synkronisering fungerer kun, hvis du enten tillader annoncer eller køber “Annoncefri” (1,49 € / år, tilgængelig efter login). Uden en af disse to muligheder forbliver dine kategorier og jingler kun lokale på denne enhed.",
     "emailLabel": "E-mailadresse",
     "emailPlaceholder": "dig@eksempel.dk",
     "sendMagicLink": "Send magisk link",

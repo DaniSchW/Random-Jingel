@@ -131,6 +131,7 @@
   "account": {
     "dialogTitle": "Account & sync",
     "loggedOutIntro": "Sign in with a magic link to sync your categories and jingles across devices. Without signing in, the app keeps working fully offline and locally.",
+    "syncGateHint": "Note: Syncing only works if you either allow ads or buy “Ad-free” (€1.49 / year, available after signing in). Without either option, your categories and jingles stay local to this device only.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendMagicLink": "Send magic link",
