@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Klanten met actief Reclamevrij",
     "billingNeverRun": "nog nooit uitgevoerd",
     "adFreeViaOwnCancelled": "Reclamevrij tot {date} (opgezegd)",
-    "adFreeViaOwn": "Reclamevrij tot {date}"
+    "adFreeViaOwn": "Reclamevrij tot {date}",
+    "previewTitle": "Voorbeeld: wat de klant ontvangt",
+    "previewHint": "Met de huidige prijs en de huidige btw-regeling. Er wordt niets opgeslagen en geen factuurnummer gebruikt.",
+    "previewPdfBtn": "Factuur bekijken (PDF)",
+    "previewMailsBtn": "E-mails bekijken",
+    "previewFailed": "Voorbeeld kon niet worden geladen: {error}"
   },
   "help": {
     "toggleTitle": "Handleiding & hulp",

@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Clienti con Senza pubblicità attivo",
     "billingNeverRun": "mai eseguito",
     "adFreeViaOwnCancelled": "Senza pubblicità fino al {date} (disdetto)",
-    "adFreeViaOwn": "Senza pubblicità fino al {date}"
+    "adFreeViaOwn": "Senza pubblicità fino al {date}",
+    "previewTitle": "Anteprima: cosa riceve il cliente",
+    "previewHint": "Con il prezzo attuale e il regime IVA attuale. Non viene salvato nulla e non viene usato alcun numero di fattura.",
+    "previewPdfBtn": "Vedi fattura (PDF)",
+    "previewMailsBtn": "Vedi e-mail",
+    "previewFailed": "Impossibile caricare l’anteprima: {error}"
   },
   "help": {
     "toggleTitle": "Guida e aiuto",

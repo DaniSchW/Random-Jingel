@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Customers with active Ad-free",
     "billingNeverRun": "never run",
     "adFreeViaOwnCancelled": "Ad-free until {date} (cancelled)",
-    "adFreeViaOwn": "Ad-free until {date}"
+    "adFreeViaOwn": "Ad-free until {date}",
+    "previewTitle": "Preview: what the customer receives",
+    "previewHint": "With the current price and the current tax setting. Nothing is saved and no invoice number is used.",
+    "previewPdfBtn": "View invoice (PDF)",
+    "previewMailsBtn": "View emails",
+    "previewFailed": "Preview could not be loaded: {error}"
   },
   "help": {
     "toggleTitle": "Guide & Help",

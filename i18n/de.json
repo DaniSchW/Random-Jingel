@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Kunden mit aktivem Werbefrei",
     "billingNeverRun": "noch nie gelaufen",
     "adFreeViaOwnCancelled": "Werbefrei bis {date} (gekündigt)",
-    "adFreeViaOwn": "Werbefrei bis {date}"
+    "adFreeViaOwn": "Werbefrei bis {date}",
+    "previewTitle": "Vorschau: Was der Kunde bekommt",
+    "previewHint": "Mit dem aktuellen Preis und der aktuellen Steuerregelung. Es wird nichts gespeichert und keine Rechnungsnummer verbraucht.",
+    "previewPdfBtn": "Rechnung ansehen (PDF)",
+    "previewMailsBtn": "E-Mails ansehen",
+    "previewFailed": "Vorschau konnte nicht geladen werden: {error}"
   },
   "help": {
     "toggleTitle": "Anleitung & Hilfe",

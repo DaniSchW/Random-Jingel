@@ -365,6 +365,18 @@
       <section id="adminPanelInvoices" class="admin-panel hidden" role="tabpanel">
         <p class="field-hint" data-i18n="admin.invoicesHint">Alle ausgestellten Rechnungen (PDF/ZUGFeRD/XRechnung), unabhängig vom Nutzer.</p>
 
+        <!-- Vorschau (server/api/admin/invoice-preview.php): Rechnung + alle
+             Kunden-Mails mit aktuellem Preis, ohne etwas zu speichern. -->
+        <div class="admin-preview">
+          <h3 data-i18n="admin.previewTitle">Vorschau: Was der Kunde bekommt</h3>
+          <p class="field-hint" data-i18n="admin.previewHint">Mit dem aktuellen Preis und der aktuellen Steuerregelung. Es wird nichts gespeichert und keine Rechnungsnummer verbraucht.</p>
+          <div class="admin-preview-actions">
+            <button type="button" id="adminInvoicePreviewBtn" class="btn btn-ghost" data-i18n="admin.previewPdfBtn">Rechnung ansehen (PDF)</button>
+            <button type="button" id="adminMailPreviewBtn" class="btn btn-ghost" data-i18n="admin.previewMailsBtn">E-Mails ansehen</button>
+          </div>
+          <div id="adminMailPreview" class="admin-mail-preview-list hidden"></div>
+        </div>
+
         <div class="admin-stats">
           <div class="admin-stat">
             <span id="adminInvoicesSumTotal" class="admin-stat-value">0,00 €</span>

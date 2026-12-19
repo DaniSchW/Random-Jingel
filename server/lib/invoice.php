@@ -68,6 +68,17 @@ function rj_format_cents(int $cents): string {
 // Builds the plain, human-readable one-page invoice PDF (no embedded XML -
 // that's added afterwards by rj_merge_zugferd_pdf()). FPDI/FPDF are already
 // pulled in transitively via horstoeko/zugferd.
+// FPDF's core fonts (Helvetica) only know Windows-1252 - UTF-8 text
+// would print as "MeergÃ¤ssle". Characters outside Windows-1252 are
+// transliterated (e.g. "ł" -> "l") instead of breaking the PDF.
+function rj_pdf_text(string $text): string {
+  $converted = function_exists('iconv') ? @iconv('UTF-8', 'Windows-1252//TRANSLIT', $text) : false;
+  if ($converted !== false) return $converted;
+  // Fallback (iconv missing or refusing): mbstring maps what it can and
+  // turns the rest into "?".
+  return mb_convert_encoding($text, 'Windows-1252', 'UTF-8');
+}
+
 function rj_build_plain_invoice_pdf(
   string $invoiceNumber,
   DateTimeInterface $issuedAt,
@@ -81,67 +92,89 @@ function rj_build_plain_invoice_pdf(
   int $vatCents,
   float $vatRatePercent,
   bool $kleinunternehmer,
-  string $outPath
+  string $outPath,
+  ?string $paymentNote = null,
+  ?string $previewNote = null
 ): void {
+  $t = 'rj_pdf_text';
   $pdf = new \setasign\Fpdi\Fpdi();
   $pdf->SetMargins(20, 18, 20);
   $pdf->AddPage();
 
+  if ($previewNote !== null) {
+    $pdf->SetFont('Helvetica', 'B', 10);
+    $pdf->SetTextColor(200, 30, 30);
+    $pdf->MultiCell(0, 5, $t($previewNote));
+    $pdf->SetTextColor(0, 0, 0);
+    $pdf->Ln(3);
+  }
+
   $pdf->SetFont('Helvetica', '', 9);
-  $pdf->Cell(0, 5, RJ_SELLER_NAME . ' · ' . RJ_SELLER_STREET . ' · ' . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY, 0, 1);
+  $pdf->Cell(0, 5, $t(RJ_SELLER_NAME . ' · ' . RJ_SELLER_STREET . ' · ' . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY), 0, 1);
   $pdf->Ln(6);
 
   $pdf->SetFont('Helvetica', 'B', 16);
-  $pdf->Cell(0, 8, 'Rechnung ' . $invoiceNumber, 0, 1);
+  $pdf->Cell(0, 8, $t('Rechnung ' . $invoiceNumber), 0, 1);
   $pdf->SetFont('Helvetica', '', 10);
-  $pdf->Cell(0, 6, 'Rechnungsdatum: ' . $issuedAt->format('d.m.Y'), 0, 1);
+  $pdf->Cell(0, 6, $t('Rechnungsdatum: ' . $issuedAt->format('d.m.Y')), 0, 1);
   if ($periodStart && $periodEnd) {
-    $pdf->Cell(0, 6, 'Leistungszeitraum: ' . $periodStart->format('d.m.Y') . ' - ' . $periodEnd->format('d.m.Y'), 0, 1);
+    $pdf->Cell(0, 6, $t('Leistungszeitraum: ' . $periodStart->format('d.m.Y') . ' – ' . $periodEnd->format('d.m.Y')), 0, 1);
   }
   $pdf->Ln(4);
   if ($billingAddress && ($billingAddress['name'] ?? null)) {
     $pdf->SetFont('Helvetica', '', 10);
-    $pdf->Cell(0, 5, $billingAddress['name'], 0, 1);
-    if ($billingAddress['line1'] ?? null) $pdf->Cell(0, 5, $billingAddress['line1'], 0, 1);
-    if ($billingAddress['line2'] ?? null) $pdf->Cell(0, 5, $billingAddress['line2'], 0, 1);
+    $pdf->Cell(0, 5, $t($billingAddress['name']), 0, 1);
+    if ($billingAddress['line1'] ?? null) $pdf->Cell(0, 5, $t($billingAddress['line1']), 0, 1);
+    if ($billingAddress['line2'] ?? null) $pdf->Cell(0, 5, $t($billingAddress['line2']), 0, 1);
     $cityLine = trim(($billingAddress['zip'] ?? '') . ' ' . ($billingAddress['city'] ?? ''));
-    if ($cityLine !== '') $pdf->Cell(0, 5, $cityLine, 0, 1);
+    if ($cityLine !== '') $pdf->Cell(0, 5, $t($cityLine), 0, 1);
+    $country = strtoupper((string) ($billingAddress['country'] ?? ''));
+    if ($country !== '' && $country !== 'DE') $pdf->Cell(0, 5, $t($country), 0, 1);
   }
-  $pdf->Cell(0, 5, $customerEmail, 0, 1);
+  $pdf->Cell(0, 5, $t($customerEmail), 0, 1);
   $pdf->Ln(6);
 
   $pdf->SetFont('Helvetica', 'B', 10);
-  $pdf->Cell(130, 7, 'Beschreibung', 0, 0);
-  $pdf->Cell(0, 7, 'Betrag', 0, 1, 'R');
+  $pdf->Cell(130, 7, $t('Beschreibung'), 0, 0);
+  $pdf->Cell(0, 7, $t('Betrag'), 0, 1, 'R');
   $pdf->SetDrawColor(200, 200, 200);
   $pdf->Line($pdf->GetX(), $pdf->GetY(), 190, $pdf->GetY());
   $pdf->Ln(2);
 
+  // Description may be longer than one line: wrap it in the left column,
+  // amount aligned with its first line.
   $pdf->SetFont('Helvetica', '', 10);
-  $pdf->Cell(130, 7, $description, 0, 0);
-  $pdf->Cell(0, 7, rj_format_cents($netCents) . ' EUR', 0, 1, 'R');
+  $y = $pdf->GetY();
+  $pdf->MultiCell(130, 6, $t($description));
+  $yAfter = $pdf->GetY();
+  $pdf->SetXY(150, $y);
+  $pdf->Cell(0, 6, $t(rj_format_cents($netCents) . ' EUR'), 0, 1, 'R');
+  $pdf->SetY(max($yAfter, $pdf->GetY()));
 
   if (!$kleinunternehmer && $vatCents > 0) {
-    $pdf->Cell(130, 7, sprintf('zzgl. %s%% MwSt.', rtrim(rtrim(number_format($vatRatePercent, 2, ',', '.'), '0'), ',')), 0, 0);
-    $pdf->Cell(0, 7, rj_format_cents($vatCents) . ' EUR', 0, 1, 'R');
+    $pdf->Cell(130, 7, $t(sprintf('zzgl. %s %% USt.', rtrim(rtrim(number_format($vatRatePercent, 2, ',', '.'), '0'), ','))), 0, 0);
+    $pdf->Cell(0, 7, $t(rj_format_cents($vatCents) . ' EUR'), 0, 1, 'R');
   }
 
   $pdf->Ln(2);
   $pdf->Line($pdf->GetX(), $pdf->GetY(), 190, $pdf->GetY());
   $pdf->Ln(2);
   $pdf->SetFont('Helvetica', 'B', 11);
-  $pdf->Cell(130, 8, 'Gesamtbetrag', 0, 0);
-  $pdf->Cell(0, 8, rj_format_cents($grossCents) . ' EUR', 0, 1, 'R');
+  $pdf->Cell(130, 8, $t('Gesamtbetrag'), 0, 0);
+  $pdf->Cell(0, 8, $t(rj_format_cents($grossCents) . ' EUR'), 0, 1, 'R');
 
-  $pdf->Ln(10);
+  $pdf->Ln(8);
   $pdf->SetFont('Helvetica', '', 9);
+  if ($paymentNote !== null && $paymentNote !== '') {
+    $pdf->MultiCell(0, 5, $t($paymentNote));
+  }
   if ($kleinunternehmer) {
-    $pdf->MultiCell(0, 5, 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
+    $pdf->MultiCell(0, 5, $t('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.'));
   }
   $pdf->Ln(4);
-  $pdf->MultiCell(0, 5, RJ_SELLER_NAME . "\n" . RJ_SELLER_STREET . "\n" . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY
+  $pdf->MultiCell(0, 5, $t(RJ_SELLER_NAME . "\n" . RJ_SELLER_STREET . "\n" . RJ_SELLER_ZIP . ' ' . RJ_SELLER_CITY
     . "\nTel. " . RJ_SELLER_PHONE . ' · ' . RJ_SELLER_EMAIL
-    . "\nUSt-IdNr.: " . RJ_SELLER_VAT_ID);
+    . "\nUSt-IdNr.: " . RJ_SELLER_VAT_ID));
 
   @mkdir(dirname($outPath), 0775, true);
   $pdf->Output('F', $outPath);
@@ -226,14 +259,11 @@ function rj_build_invoice_xml(
 // files to disk, and records the invoice row. Returns the inserted row
 // (including the relative file paths) so callers (the Stripe webhook
 // handler) can use it as-is.
-function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array $charge, ?array $billingAddress = null): array {
-  $issuedAt = new DateTime('now', new DateTimeZone('UTC'));
-  $year = (int) $issuedAt->format('Y');
-  $vat = rj_current_vat_setting($db, $issuedAt);
+// Gross -> net/VAT under the VAT regime valid at $issuedAt.
+function rj_invoice_amounts(PDO $db, DateTimeInterface $issuedAt, int $grossCents): array {
+  $vat = rj_current_vat_setting($db, DateTime::createFromInterface($issuedAt));
   $kleinunternehmer = $vat['kleinunternehmer'];
   $vatRatePercent = $vat['vat_rate_percent'];
-
-  $grossCents = (int) $charge['amount_gross_cents'];
   if ($kleinunternehmer) {
     $netCents = $grossCents;
     $vatCents = 0;
@@ -245,6 +275,25 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
     $netCents = (int) round($grossCents / (1 + $vatRatePercent / 100));
     $vatCents = $grossCents - $netCents;
   }
+  return [$netCents, $vatCents, $vatRatePercent, $kleinunternehmer];
+}
+
+// Zahlungshinweis unter dem Gesamtbetrag (rein, testbar).
+// $dueAt: DateTimeInterface (admin/invoice-create.php) or 'Y-m-d' string.
+function rj_invoice_payment_note(string $status, string $source, DateTimeInterface $issuedAt, DateTimeInterface|string|null $dueAt): string {
+  if ($status === 'paid') {
+    return 'Der Rechnungsbetrag wurde am ' . $issuedAt->format('d.m.Y') . ($source === 'stripe' ? ' über Stripe' : '') . ' bezahlt. Vielen Dank!';
+  }
+  $due = $dueAt instanceof DateTimeInterface ? $dueAt
+    : (is_string($dueAt) && $dueAt !== '' ? DateTime::createFromFormat('!Y-m-d', substr($dueAt, 0, 10)) : null);
+  return $due ? 'Bitte zahlen Sie den Rechnungsbetrag bis zum ' . $due->format('d.m.Y') . '.' : '';
+}
+
+function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array $charge, ?array $billingAddress = null): array {
+  $issuedAt = new DateTime('now', new DateTimeZone('UTC'));
+  $year = (int) $issuedAt->format('Y');
+  $grossCents = (int) $charge['amount_gross_cents'];
+  [$netCents, $vatCents, $vatRatePercent, $kleinunternehmer] = rj_invoice_amounts($db, $issuedAt, $grossCents);
 
   $invoiceNumber = rj_next_invoice_number($db, $year);
   $description = $charge['description'] ?? 'Random Jingle - Werbefrei (Jahresabo)';
@@ -259,7 +308,8 @@ function rj_create_invoice(PDO $db, string $userId, string $customerEmail, array
 
   rj_build_plain_invoice_pdf(
     $invoiceNumber, $issuedAt, $periodStart, $periodEnd, $customerEmail, $billingAddress, $description,
-    $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer, $plainPdfAbs
+    $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer, $plainPdfAbs,
+    rj_invoice_payment_note($charge['status'] ?? 'paid', $charge['source'] ?? 'stripe', $issuedAt, $charge['due_at'] ?? null)
   );
 
   $zugferdBuilder = rj_build_invoice_xml(
@@ -404,4 +454,23 @@ function rj_notify_superadmins_of_invoice(PDO $db, array $invoice): void {
   } catch (Throwable $e) {
     error_log('rj_notify_superadmins_of_invoice failed: ' . $e->getMessage());
   }
+}
+
+// Rechnungsvorschau für Verwaltung > Rechnungen: genau das PDF, das ein
+// Kunde beim Kauf von Werbefrei bekäme (aktueller Preis, aktuelle
+// Steuerregelung, Beschreibung wie in rj_adfree_issue_invoice()), aber
+// ohne Rechnungsnummer zu verbrauchen und ohne etwas zu speichern.
+// Deutlich als Vorschau markiert.
+function rj_build_invoice_preview_pdf(PDO $db, int $grossCents, string $customerEmail, ?array $billingAddress, string $outPath): void {
+  $issuedAt = new DateTime('now', new DateTimeZone('UTC'));
+  $start = DateTimeImmutable::createFromMutable($issuedAt);
+  $end = $start->modify('+1 year');
+  [$netCents, $vatCents, $vatRatePercent, $kleinunternehmer] = rj_invoice_amounts($db, $issuedAt, $grossCents);
+  rj_build_plain_invoice_pdf(
+    'RJ-' . $issuedAt->format('Y') . '-XXXX', $issuedAt, $start, $end, $customerEmail, $billingAddress,
+    'Random Jingle – Werbefrei, Laufzeit ' . $start->format('d.m.Y') . ' – ' . $end->format('d.m.Y'),
+    $grossCents, $netCents, $vatCents, $vatRatePercent, $kleinunternehmer, $outPath,
+    rj_invoice_payment_note('paid', 'stripe', $issuedAt, null),
+    'VORSCHAU – keine gültige Rechnung. So sieht die Rechnung aus, die ein Kunde beim Kauf von Werbefrei erhält.'
+  );
 }

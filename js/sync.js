@@ -479,6 +479,18 @@ const RJSync = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  // Verwaltung > Rechnungen > Vorschau (server/api/admin/invoice-preview.php).
+  async function adminFetchInvoicePreviewPdf() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    const res = await apiFetch('/admin/invoice-preview.php?format=pdf', { method: 'GET' });
+    return res.blob();
+  }
+
+  async function adminFetchMailPreview() {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson('/admin/invoice-preview.php?format=mail');
+  }
+
   // ---- Billing ("Werbefrei") ----
   // status.adFree is what updateAdArea()/updateConsentBanner() in app.js
   // actually read for ad-gating - refreshed right after sign-in and
@@ -769,6 +781,8 @@ const RJSync = (() => {
     adminDeleteVatSetting,
     adminInvoices,
     adminDownloadInvoice,
+    adminFetchInvoicePreviewPdf,
+    adminFetchMailPreview,
     adminCreateInvoice,
     adminMarkInvoicePaid,
     adminUnlockUser,

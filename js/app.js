@@ -229,6 +229,9 @@
   const adminInvoicesFilterStatus = document.getElementById('adminInvoicesFilterStatus');
   const adminInvoicesFilterSearch = document.getElementById('adminInvoicesFilterSearch');
   const adminInvoicesExportBtn = document.getElementById('adminInvoicesExportBtn');
+  const adminInvoicePreviewBtn = document.getElementById('adminInvoicePreviewBtn');
+  const adminMailPreviewBtn = document.getElementById('adminMailPreviewBtn');
+  const adminMailPreview = document.getElementById('adminMailPreview');
   const adminInvoiceCreateBtn = document.getElementById('adminInvoiceCreateBtn');
   const unlockDialog = document.getElementById('unlockDialog');
   const unlockForm = document.getElementById('unlockForm');
@@ -2407,6 +2410,68 @@
     const s = String(value ?? '');
     return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
+
+  // Vorschau: Rechnung (PDF in neuem Tab) und alle Kunden-Mails.
+  adminInvoicePreviewBtn.addEventListener('click', async () => {
+    // Open the tab synchronously (inside the click) so popup blockers let
+    // it through; fill it once the PDF is there.
+    const win = window.open('', '_blank');
+    adminInvoicePreviewBtn.disabled = true;
+    try {
+      const blob = await RJSync.adminFetchInvoicePreviewPdf();
+      const url = URL.createObjectURL(blob);
+      if (win) {
+        win.location.href = url;
+      } else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Rechnungsvorschau.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      if (win) win.close();
+      console.error('Rechnungsvorschau fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.previewFailed', { error: err.message || err }));
+    } finally {
+      adminInvoicePreviewBtn.disabled = false;
+    }
+  });
+
+  adminMailPreviewBtn.addEventListener('click', async () => {
+    if (!adminMailPreview.classList.contains('hidden')) {
+      adminMailPreview.classList.add('hidden');
+      return;
+    }
+    adminMailPreviewBtn.disabled = true;
+    try {
+      const data = await RJSync.adminFetchMailPreview();
+      adminMailPreview.innerHTML = '';
+      for (const mail of data.mails) {
+        const details = document.createElement('details');
+        details.className = 'admin-mail-preview';
+        const summary = document.createElement('summary');
+        const when = document.createElement('span');
+        when.className = 'admin-mail-preview-when';
+        when.textContent = mail.when;
+        const subject = document.createElement('strong');
+        subject.textContent = mail.subject;
+        summary.append(when, subject);
+        const body = document.createElement('pre');
+        body.textContent = mail.body;
+        details.append(summary, body);
+        adminMailPreview.appendChild(details);
+      }
+      adminMailPreview.classList.remove('hidden');
+    } catch (err) {
+      console.error('Mail-Vorschau fehlgeschlagen', err);
+      showToast(RJI18n.t('admin.previewFailed', { error: err.message || err }));
+    } finally {
+      adminMailPreviewBtn.disabled = false;
+    }
+  });
 
   adminInvoicesExportBtn.addEventListener('click', () => {
     const rows = filteredAdminInvoices();

@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Klienci z aktywnym Bez reklam",
     "billingNeverRun": "jeszcze nie uruchomiono",
     "adFreeViaOwnCancelled": "Bez reklam do {date} (wypowiedziane)",
-    "adFreeViaOwn": "Bez reklam do {date}"
+    "adFreeViaOwn": "Bez reklam do {date}",
+    "previewTitle": "Podgląd: co otrzymuje klient",
+    "previewHint": "Z aktualną ceną i aktualnym ustawieniem podatku. Nic nie jest zapisywane i nie jest zużywany żaden numer faktury.",
+    "previewPdfBtn": "Zobacz fakturę (PDF)",
+    "previewMailsBtn": "Zobacz e-maile",
+    "previewFailed": "Nie udało się załadować podglądu: {error}"
   },
   "help": {
     "toggleTitle": "Instrukcja i pomoc",

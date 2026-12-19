@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Clients avec Sans pub actif",
     "billingNeverRun": "jamais exécuté",
     "adFreeViaOwnCancelled": "Sans pub jusqu’au {date} (résilié)",
-    "adFreeViaOwn": "Sans pub jusqu’au {date}"
+    "adFreeViaOwn": "Sans pub jusqu’au {date}",
+    "previewTitle": "Aperçu : ce que reçoit le client",
+    "previewHint": "Avec le prix actuel et le régime de TVA actuel. Rien n’est enregistré et aucun numéro de facture n’est utilisé.",
+    "previewPdfBtn": "Voir la facture (PDF)",
+    "previewMailsBtn": "Voir les e-mails",
+    "previewFailed": "Impossible de charger l’aperçu : {error}"
   },
   "help": {
     "toggleTitle": "Guide et aide",

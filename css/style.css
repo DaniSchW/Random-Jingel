@@ -1903,3 +1903,13 @@ button.footer-link {
 .account-cancel-link { display: inline-block; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted, #9ca3af); }
 .account-legal-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 .admin-code { display: inline-block; max-width: 100%; margin: 2px 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+
+/* Verwaltung > Rechnungen > Vorschau */
+.admin-preview { border: 1px solid var(--border, #333); border-radius: 10px; padding: 12px 14px; margin: 12px 0 16px; }
+.admin-preview h3 { margin: 0 0 4px; font-size: 1rem; }
+.admin-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.admin-mail-preview-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.admin-mail-preview { border: 1px solid var(--border, #333); border-radius: 8px; padding: 8px 10px; }
+.admin-mail-preview summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.admin-mail-preview-when { font-size: 0.8rem; color: var(--text-muted, #9ca3af); }
+.admin-mail-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.85rem; margin: 10px 0 0; line-height: 1.45; }

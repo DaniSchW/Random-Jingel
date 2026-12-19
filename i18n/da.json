@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Kunder med aktiv Reklamefri",
     "billingNeverRun": "aldrig kørt",
     "adFreeViaOwnCancelled": "Reklamefri indtil {date} (opsagt)",
-    "adFreeViaOwn": "Reklamefri indtil {date}"
+    "adFreeViaOwn": "Reklamefri indtil {date}",
+    "previewTitle": "Forhåndsvisning: hvad kunden modtager",
+    "previewHint": "Med den aktuelle pris og den aktuelle momsindstilling. Intet gemmes, og der bruges intet fakturanummer.",
+    "previewPdfBtn": "Se faktura (PDF)",
+    "previewMailsBtn": "Se e-mails",
+    "previewFailed": "Forhåndsvisningen kunne ikke indlæses: {error}"
   },
   "help": {
     "toggleTitle": "Vejledning & hjælp",

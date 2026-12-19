@@ -396,7 +396,12 @@
     "stripeActiveCustomers": "Zákazníci s aktivním Bez reklam",
     "billingNeverRun": "ještě neproběhlo",
     "adFreeViaOwnCancelled": "Bez reklam do {date} (vypovězeno)",
-    "adFreeViaOwn": "Bez reklam do {date}"
+    "adFreeViaOwn": "Bez reklam do {date}",
+    "previewTitle": "Náhled: co zákazník dostane",
+    "previewHint": "S aktuální cenou a aktuálním nastavením daně. Nic se neukládá a nepoužije se žádné číslo faktury.",
+    "previewPdfBtn": "Zobrazit fakturu (PDF)",
+    "previewMailsBtn": "Zobrazit e-maily",
+    "previewFailed": "Náhled se nepodařilo načíst: {error}"
   },
   "help": {
     "toggleTitle": "Návod a nápověda",
