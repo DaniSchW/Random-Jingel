@@ -131,6 +131,7 @@
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsDialog = document.getElementById('settingsDialog');
   const languageSelect = document.getElementById('languageSelect');
+  const themeSelect = document.getElementById('themeSelect');
   const viewModeSelect = document.getElementById('viewModeSelect');
   const adConsentSelect = document.getElementById('adConsentSelect');
   const openTrashBtn = document.getElementById('openTrashBtn');
@@ -3087,6 +3088,7 @@
   // ---- Settings (language + view mode + ad-cookie consent) ----
   settingsBtn.addEventListener('click', () => {
     languageSelect.value = RJI18n.getLanguage();
+    themeSelect.value = window.RJTheme ? RJTheme.get() : 'system';
     viewModeSelect.value = getViewMode();
     adConsentSelect.value = RJConsent.getStatus() === 'granted' ? 'granted' : 'denied';
     settingsDialog.showModal();
@@ -3095,6 +3097,10 @@
   // Footer support link opens the same Settings dialog rather than picking
   // one of the two donation links itself — both stay equally one click away.
   footerSupportBtn.addEventListener('click', () => settingsBtn.click());
+
+  themeSelect.addEventListener('change', () => {
+    if (window.RJTheme) RJTheme.set(themeSelect.value);
+  });
 
   languageSelect.addEventListener('change', () => {
     RJI18n.setLanguage(languageSelect.value).then(() => RJSync.pushSoon());

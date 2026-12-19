@@ -1,5 +1,5 @@
 /* Service Worker for Random Jingle - caches the app shell for offline use. */
-const CACHE_VERSION = 'random-jingle-v62';
+const CACHE_VERSION = 'random-jingle-v63';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './js/audio.js',
   './js/trim.js',
   './js/mediasearch.js',
+  './js/theme.js',
   './js/i18n.js',
   './js/consent.js',
   './js/ads.js',
