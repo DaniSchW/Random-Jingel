@@ -1979,6 +1979,298 @@
     }
   });
 
+  // ---- Verwaltung > Nutzer: Details aufklappen ----
+  const ADMIN_USER_COLS = 9;
+  const adminExpandedUsers = new Set();
+
+  function adminCountryName(code) {
+    if (!code) return null;
+    try {
+      const names = new Intl.DisplayNames([RJI18n.getLocale()], { type: 'region' });
+      return `${names.of(code) || code} (${code})`;
+    } catch {
+      return code;
+    }
+  }
+
+  function formatAdminDateTime(iso) {
+    return new Date(iso).toLocaleString(RJI18n.getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function lastLoginLabel(row) {
+    if (!row.last_login_at) return '–';
+    const date = formatAdminDate(row.last_login_at);
+    return row.last_login_country ? `${date} · ${row.last_login_country}` : date;
+  }
+
+  function stripeDashboardUrl(detail, path) {
+    return `https://dashboard.stripe.com/${detail.stripe_test_mode ? 'test/' : ''}${path}`;
+  }
+
+  function adminDetailSection(titleKey) {
+    const section = document.createElement('section');
+    section.className = 'admin-user-detail-section';
+    const h = document.createElement('h4');
+    h.textContent = RJI18n.t(titleKey);
+    section.appendChild(h);
+    return section;
+  }
+
+  // Zeilen mit Wert null/'' werden weggelassen; value darf ein Node sein.
+  function adminDetailList(section, entries) {
+    const dl = document.createElement('dl');
+    dl.className = 'admin-user-detail-list';
+    for (const [labelKey, value] of entries) {
+      if (value === null || value === undefined || value === '') continue;
+      const dt = document.createElement('dt');
+      dt.textContent = RJI18n.t(labelKey);
+      const dd = document.createElement('dd');
+      if (value instanceof Node) dd.appendChild(value); else dd.textContent = String(value);
+      dl.append(dt, dd);
+    }
+    section.appendChild(dl);
+    return dl;
+  }
+
+  function adminDetailNote(section, text) {
+    const p = document.createElement('p');
+    p.className = 'admin-status-detail';
+    p.textContent = text;
+    section.appendChild(p);
+    return p;
+  }
+
+  function adminExternalLink(href, text) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = text;
+    return a;
+  }
+
+  function adminDetailTable(section, headKeys, rows) {
+    const wrap = document.createElement('div');
+    wrap.className = 'admin-user-detail-table-wrap';
+    const table = document.createElement('table');
+    table.className = 'admin-user-detail-table';
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    for (const key of headKeys) {
+      const th = document.createElement('th');
+      th.textContent = key ? RJI18n.t(key) : '';
+      htr.appendChild(th);
+    }
+    thead.appendChild(htr);
+    const tbody = document.createElement('tbody');
+    for (const cells of rows) {
+      const tr = document.createElement('tr');
+      for (const cell of cells) {
+        const td = document.createElement('td');
+        if (cell instanceof Node) td.appendChild(cell); else td.textContent = cell ?? '–';
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    section.appendChild(wrap);
+  }
+
+  function renderAdminUserDetail(container, d) {
+    container.innerHTML = '';
+    const t = RJI18n.t;
+    const fmtDate = (iso) => (iso ? formatAdminDate(iso) : null);
+    const period = (a, b) => (a && b ? `${formatAdminDate(a)} – ${formatAdminDate(b)}` : '–');
+
+    // Konto
+    const account = adminDetailSection('admin.detail.account');
+    let loginCountry;
+    if (!d.last_login_at) {
+      loginCountry = t('admin.detail.lastLoginUnknown');
+    } else {
+      loginCountry = document.createElement('span');
+      loginCountry.textContent = adminCountryName(d.last_login_country) || t('admin.detail.countryUnknown');
+    }
+    adminDetailList(account, [
+      ['admin.colEmail', d.email],
+      ['admin.detail.userId', d.user_id],
+      ['admin.colRole', t(`admin.role.${d.role}`)],
+      ['admin.colRegistered', formatAdminDateTime(d.created_at)],
+      ['admin.detail.lastLogin', d.last_login_at ? formatAdminDateTime(d.last_login_at) : null],
+      ['admin.detail.lastLoginCountry', loginCountry],
+      ['admin.detail.activeSessions', String(d.active_sessions)],
+    ]);
+    const geoNote = adminDetailNote(account, `${t('admin.detail.geoipNote')} `);
+    geoNote.appendChild(adminExternalLink('https://db-ip.com', 'IP Geolocation by DB-IP'));
+
+    // Nutzung
+    const usage = adminDetailSection('admin.detail.usage');
+    adminDetailList(usage, [
+      ['admin.colCategories', String(d.category_count)],
+      ['admin.colJingles', String(d.jingle_count)],
+      ['admin.colStorage', formatAdminBytes(d.storage_bytes)],
+    ]);
+
+    // Rechnungsanschrift
+    const addr = adminDetailSection('admin.detail.address');
+    const a = d.billing_address;
+    if (a) {
+      const block = document.createElement('address');
+      block.className = 'admin-user-detail-address';
+      const lines = [a.name, a.line1, a.line2, [a.zip, a.city].filter(Boolean).join(' '), adminCountryName(a.country)];
+      block.textContent = lines.filter(Boolean).join('\n');
+      addr.appendChild(block);
+      adminDetailNote(addr, t(a.source === 'stripe' ? 'admin.detail.addressFromStripe' : 'admin.detail.addressFromInvoice'));
+    } else {
+      adminDetailNote(addr, t('admin.detail.addressNone'));
+    }
+
+    // Werbefrei
+    const af = d.adfree;
+    const adfree = adminDetailSection('admin.detail.adfree');
+    let customer = null;
+    if (af.stripe_customer_id) {
+      customer = adminExternalLink(stripeDashboardUrl(d, `customers/${encodeURIComponent(af.stripe_customer_id)}`), af.stripe_customer_id);
+    }
+    const legacy = af.subscription_status
+      ? `${af.subscription_status}${af.subscription_current_period_end ? ` (${formatAdminDate(af.subscription_current_period_end)})` : ''}`
+      : null;
+    adminDetailList(adfree, [
+      ['admin.detail.status', adFreeLabel({
+        adfree_paid_until: af.paid_until,
+        adfree_cancelled: !!af.cancelled_at,
+        subscription_status: af.subscription_status,
+        manual_ad_free_until: af.manual_until,
+      })],
+      ['admin.detail.paidUntil', fmtDate(af.paid_until)],
+      ['admin.detail.price', af.price_cents != null ? formatBillingAmount(af.price_cents, 'eur') : null],
+      ['admin.detail.cancelledAt', fmtDate(af.cancelled_at)],
+      ['admin.detail.termsAcceptedAt', af.terms_accepted_at ? formatAdminDateTime(af.terms_accepted_at) : null],
+      ['admin.detail.reminderSentFor', fmtDate(af.reminder_sent_for)],
+      ['admin.detail.manualUntil', fmtDate(af.manual_until)],
+      ['admin.detail.legacySubscription', legacy],
+      ['admin.detail.stripeCustomer', customer],
+    ]);
+
+    // Zahlungen
+    const payments = adminDetailSection('admin.detail.payments');
+    if (d.payments.length === 0) {
+      adminDetailNote(payments, t('admin.detail.none'));
+    } else {
+      adminDetailTable(payments,
+        ['admin.detail.colDate', 'admin.detail.colKind', 'admin.detail.colAmount', 'admin.detail.colPeriod', 'admin.detail.colStatus', ''],
+        d.payments.map((p) => {
+          let status = t(`admin.detail.paymentStatus.${p.status}`);
+          if (p.withdrawn_at) {
+            status += ` · ${t('admin.detail.withdrawn', {
+              date: formatAdminDate(p.withdrawn_at),
+              amount: formatBillingAmount(p.refund_due_cents || 0, 'eur'),
+            })}`;
+          } else if (p.status === 'failed' && p.failure_message) {
+            status += ` · ${p.failure_message}`;
+          }
+          const link = p.stripe_payment_intent_id
+            ? adminExternalLink(stripeDashboardUrl(d, `payments/${encodeURIComponent(p.stripe_payment_intent_id)}`), t('admin.detail.openInStripe'))
+            : '';
+          return [
+            formatAdminDate(p.created_at),
+            t(`admin.detail.kind.${p.kind}`),
+            formatBillingAmount(p.amount_cents, 'eur'),
+            period(p.period_start, p.period_end),
+            status,
+            link,
+          ];
+        }));
+    }
+
+    // Rechnungen
+    const invoices = adminDetailSection('admin.detail.invoices');
+    if (d.invoices.length === 0) {
+      adminDetailNote(invoices, t('admin.detail.none'));
+    } else {
+      adminDetailTable(invoices,
+        ['admin.detail.colNumber', 'admin.detail.colDate', 'admin.detail.colAmount', 'admin.detail.colPeriod', 'admin.detail.colStatus', ''],
+        d.invoices.map((inv) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-ghost admin-row-action';
+          btn.textContent = t('account.billing.downloadPdf');
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              await RJSync.adminDownloadInvoice(inv.id, 'pdf', `${inv.invoice_number}.pdf`);
+            } catch (err) {
+              console.error('Admin: Rechnungs-Download fehlgeschlagen', err);
+              showToast(t('account.billing.downloadFailed'));
+            } finally {
+              btn.disabled = false;
+            }
+          });
+          return [
+            inv.invoice_number,
+            formatAdminDate(inv.issued_at),
+            formatBillingAmount(inv.amount_gross_cents, inv.currency || 'eur'),
+            period(inv.period_start, inv.period_end),
+            t(inv.status === 'open' ? 'admin.invoicesFilterStatusOpen' : 'admin.invoicesFilterStatusPaid'),
+            btn,
+          ];
+        }));
+    }
+
+    // Kündigungen & Widerrufe
+    const cancels = adminDetailSection('admin.detail.cancellations');
+    if (d.cancellations.length === 0) {
+      adminDetailNote(cancels, t('admin.detail.none'));
+    } else {
+      adminDetailTable(cancels,
+        ['admin.detail.colDate', 'admin.detail.colKind', 'admin.detail.colEffective'],
+        d.cancellations.map((c) => [
+          formatAdminDateTime(c.created_at),
+          t(`admin.detail.channel.${c.channel}`),
+          c.effective_at ? formatAdminDate(c.effective_at) : '–',
+        ]));
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'admin-user-detail-grid';
+    grid.append(account, usage, addr, adfree);
+    container.append(grid, payments, invoices, cancels);
+  }
+
+  async function loadAdminUserDetail(userId, container) {
+    container.textContent = RJI18n.t('admin.detail.loading');
+    try {
+      const detail = await RJSync.adminUserDetail(userId);
+      renderAdminUserDetail(container, detail);
+    } catch (err) {
+      console.error('Admin: Nutzerdetails laden fehlgeschlagen', err);
+      container.textContent = RJI18n.t('admin.detail.failed');
+    }
+  }
+
+  function setAdminUserExpanded(row, tr, toggle, expanded) {
+    toggle.setAttribute('aria-expanded', String(expanded));
+    tr.classList.toggle('is-expanded', expanded);
+    const existing = tr.nextElementSibling;
+    if (existing && existing.classList.contains('admin-user-detail-row')) existing.remove();
+    if (!expanded) {
+      adminExpandedUsers.delete(row.user_id);
+      return;
+    }
+    adminExpandedUsers.add(row.user_id);
+    const detailTr = document.createElement('tr');
+    detailTr.className = 'admin-user-detail-row';
+    const td = document.createElement('td');
+    td.colSpan = ADMIN_USER_COLS;
+    const container = document.createElement('div');
+    container.className = 'admin-user-detail';
+    td.appendChild(container);
+    detailTr.appendChild(td);
+    tr.after(detailTr);
+    loadAdminUserDetail(row.user_id, container);
+  }
+
   function renderAdminUsers(rows) {
     adminUsersCache = rows;
     const now = Date.now();
@@ -1996,9 +2288,27 @@
       const tr = document.createElement('tr');
 
       const emailTd = document.createElement('td');
-      emailTd.textContent = row.email;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'admin-user-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.title = RJI18n.t('admin.detail.toggle');
+      const chevron = document.createElement('span');
+      chevron.className = 'admin-user-toggle-icon';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '▸';
+      const emailText = document.createElement('span');
+      emailText.textContent = row.email;
+      toggle.append(chevron, emailText);
+      toggle.addEventListener('click', () => {
+        setAdminUserExpanded(row, tr, toggle, toggle.getAttribute('aria-expanded') !== 'true');
+      });
+      emailTd.appendChild(toggle);
       const dateTd = document.createElement('td');
       dateTd.textContent = formatAdminDate(row.created_at);
+      const lastLoginTd = document.createElement('td');
+      lastLoginTd.textContent = lastLoginLabel(row);
+      if (row.last_login_country) lastLoginTd.title = adminCountryName(row.last_login_country);
       const catTd = document.createElement('td');
       catTd.textContent = String(row.category_count);
       const jingleTd = document.createElement('td');
@@ -2081,8 +2391,9 @@
         actionsTd.appendChild(deleteBtn);
       }
 
-      tr.append(emailTd, dateTd, catTd, jingleTd, storageTd, roleTd, adFreeTd, actionsTd);
+      tr.append(emailTd, dateTd, lastLoginTd, catTd, jingleTd, storageTd, roleTd, adFreeTd, actionsTd);
       adminUserRows.appendChild(tr);
+      if (adminExpandedUsers.has(row.user_id)) setAdminUserExpanded(row, tr, toggle, true);
     }
   }
 

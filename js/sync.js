@@ -381,6 +381,11 @@ const RJSync = (() => {
     return apiGetJson('/admin/users.php');
   }
 
+  async function adminUserDetail(userId) {
+    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
+    return apiGetJson(`/admin/user-detail.php?user_id=${encodeURIComponent(userId)}`);
+  }
+
   async function adminStatus() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
     return apiGetJson('/admin/status.php');
@@ -772,6 +777,7 @@ const RJSync = (() => {
     pushSoon,
     ensureBlob,
     adminUserStats,
+    adminUserDetail,
     adminStatus,
     adminStatsOverview,
     adminSetRole,

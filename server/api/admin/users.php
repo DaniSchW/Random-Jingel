@@ -9,26 +9,17 @@ require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
 require_once __DIR__ . '/../../lib/auth.php';
 require_once __DIR__ . '/../../lib/billing.php';
+require_once __DIR__ . '/../../lib/admin_users.php';
 
 rj_require_method('GET');
 rj_require_admin();
-
-function rj_dir_size(string $dir): int {
-  if (!is_dir($dir)) return 0;
-  $total = 0;
-  foreach (scandir($dir) ?: [] as $entry) {
-    if ($entry === '.' || $entry === '..') continue;
-    $path = $dir . '/' . $entry;
-    if (is_file($path)) $total += filesize($path);
-  }
-  return $total;
-}
 
 $db = rj_db();
 $stmt = $db->query(
   "SELECT u.id AS user_id, u.email, u.role, u.created_at,
           u.subscription_status, u.subscription_current_period_end, u.manual_ad_free_until,
           u.adfree_paid_until, u.adfree_cancelled_at,
+          u.last_login_at, u.last_login_country,
           COUNT(DISTINCT c.id) AS category_count,
           COUNT(DISTINCT j.id) AS jingle_count
    FROM users u
@@ -36,7 +27,8 @@ $stmt = $db->query(
    LEFT JOIN jingles j ON j.user_id = u.id AND j.deleted = 0
    GROUP BY u.id, u.email, u.role, u.created_at,
             u.subscription_status, u.subscription_current_period_end, u.manual_ad_free_until,
-            u.adfree_paid_until, u.adfree_cancelled_at
+            u.adfree_paid_until, u.adfree_cancelled_at,
+            u.last_login_at, u.last_login_country
    ORDER BY u.created_at DESC"
 );
 
@@ -49,13 +41,15 @@ $rows = array_map(function (array $row) use ($uploadsRoot): array {
     'created_at' => rj_datetime_to_iso($row['created_at']),
     'category_count' => (int) $row['category_count'],
     'jingle_count' => (int) $row['jingle_count'],
-    'storage_bytes' => rj_dir_size($uploadsRoot . '/' . $row['user_id']),
+    'storage_bytes' => rj_admin_dir_size($uploadsRoot . '/' . $row['user_id']),
     'ad_free' => rj_user_ad_free($row),
     'subscription_status' => $row['subscription_status'],
     'subscription_current_period_end' => rj_datetime_to_iso($row['subscription_current_period_end'] ?? null),
     'manual_ad_free_until' => rj_datetime_to_iso($row['manual_ad_free_until'] ?? null),
     'adfree_paid_until' => rj_datetime_to_iso($row['adfree_paid_until'] ?? null),
     'adfree_cancelled' => $row['adfree_cancelled_at'] !== null,
+    'last_login_at' => rj_datetime_to_iso($row['last_login_at'] ?? null),
+    'last_login_country' => $row['last_login_country'] ?? null,
   ];
 }, $stmt->fetchAll());
 

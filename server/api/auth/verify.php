@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';
 require_once __DIR__ . '/../../lib/auth.php';
+require_once __DIR__ . '/../../lib/geoip.php';
 
 rj_require_method('POST');
 
@@ -48,6 +49,16 @@ try {
   $db->prepare(
     'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))'
   )->execute([$sessionHash, $user['id'], (int) $cfg['SESSION_TTL_DAYS']]);
+
+  // Letzter Login für die Verwaltung: nur das Land wird gespeichert, nie
+  // die IP. Ein Fehler beim Nachschlagen darf den Login nie verhindern.
+  try {
+    $country = rj_ip_country(rj_client_ip());
+  } catch (Throwable $e) {
+    $country = null;
+  }
+  $db->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP(), last_login_country = ? WHERE id = ?')
+    ->execute([$country, $user['id']]);
 
   $db->commit();
 } catch (Exception $e) {

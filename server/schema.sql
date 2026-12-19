@@ -302,6 +302,11 @@ ALTER TABLE billing_payments
 ALTER TABLE billing_cancellations
   MODIFY COLUMN channel ENUM('app', 'public_form', 'withdrawal') NOT NULL;
 
+-- Letzter Login + Land (Migration 0010; nur das Land, nie die IP).
+ALTER TABLE users
+  ADD COLUMN last_login_at DATETIME NULL,
+  ADD COLUMN last_login_country CHAR(2) NULL;
+
 -- One-time: promote a specific account to superadmin (full Verwaltung
 -- access, including roles and account deletion) once they've signed in at
 -- least once (this is a no-op / 0 rows affected until then - re-run after

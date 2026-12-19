@@ -462,6 +462,9 @@ button {
 }
 
 .admin-table-wrap {
+  /* position: relative hält auch absolut positionierte .sr-only-Spaltentitel
+     im Scrollbereich - sonst verbreitern sie auf dem Handy die ganze Seite. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1913,3 +1916,85 @@ button.footer-link {
 .admin-mail-preview summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .admin-mail-preview-when { font-size: 0.8rem; color: var(--text-muted, #9ca3af); }
 .admin-mail-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.85rem; margin: 10px 0 0; line-height: 1.45; }
+
+/* Verwaltung > Nutzer: Zeile aufklappen für alle Details */
+.admin-user-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.admin-user-toggle:hover span:last-child,
+.admin-user-toggle:focus-visible span:last-child { text-decoration: underline; }
+.admin-user-toggle-icon {
+  display: inline-block;
+  width: 1em;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+.admin-user-toggle[aria-expanded="true"] .admin-user-toggle-icon { transform: rotate(90deg); }
+.admin-table tbody tr.is-expanded td { border-bottom: none; }
+.admin-table tbody tr.admin-user-detail-row > td {
+  white-space: normal;
+  background: var(--bg-elevated-2);
+  padding: 16px 0;
+}
+.admin-user-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Bleibt beim seitlichen Scrollen der breiten Tabelle im Blick. */
+  position: sticky;
+  left: 16px;
+  width: min(1100px, calc(100vw - 72px));
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.admin-user-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+.admin-user-detail-section h4 {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.admin-user-detail-list {
+  display: grid;
+  grid-template-columns: fit-content(11em) minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+.admin-user-detail-list dt { color: var(--text-muted); }
+.admin-user-detail-list dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.admin-user-detail-address {
+  font-style: normal;
+  white-space: pre-line;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.admin-user-detail a { color: #b197fc; }
+.admin-user-detail .admin-status-detail { margin: 6px 0 0; }
+.admin-user-detail-table-wrap { overflow-x: auto; }
+.admin-user-detail-table {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.admin-user-detail-table th,
+.admin-user-detail-table td {
+  padding: 6px 14px 6px 0;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+}
+.admin-user-detail-table th { color: var(--text-muted); font-weight: 600; }
