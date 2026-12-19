@@ -1895,8 +1895,11 @@ button.footer-link {
 .cancel-done { margin: 16px 0 24px; }
 
 /* Konto-Dialog: eigene Jahresabrechnung */
-.billing-warning { color: var(--danger, #ef4444); }
-.billing-cancel-confirm { border: 1px solid var(--border, #333); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
-.billing-cancel-confirm p { margin-top: 0; }
+.billing-terms { border: 1px solid var(--border, #333); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.85rem; }
+.billing-terms-label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.4; }
+.billing-terms-label input { flex: 0 0 auto; margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent, #6366f1); }
+.billing-terms-links { display: flex; gap: 14px; margin: 6px 0 0 28px; }
+.billing-terms-links a { color: var(--text-muted, #9ca3af); }
 .account-cancel-link { display: inline-block; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted, #9ca3af); }
+.account-legal-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 .admin-code { display: inline-block; max-width: 100%; margin: 2px 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }

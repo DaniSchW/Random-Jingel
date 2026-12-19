@@ -1,7 +1,8 @@
 <?php
-/* Kündigung aus der App (zweiter Schritt nach der Bestätigungsabfrage im
- * Konto-Dialog). Wirksam zum Ende der bezahlten Laufzeit, Bestätigung per
- * E-Mail (§ 312k BGB). Ohne Anmeldung: cancel-public.php.
+/* Kündigung aus der App (altes Stripe-Abo; bei der eigenen
+ * Jahresabrechnung bestätigt sie nur das Laufzeitende und stoppt die
+ * Erinnerungen). Bestätigung per E-Mail (§ 312k BGB). Ohne Anmeldung:
+ * cancel-public.php.
  */
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';

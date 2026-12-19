@@ -1,7 +1,7 @@
 <?php
 /* Verwaltung > Stripe: saves whichever of the Stripe credential fields
- * and the "Werbefrei" price (adfree_price_cents, new customers only -
- * existing customers keep the price they bought at) were submitted.
+ * and the "Werbefrei" price (adfree_price_cents, applies to every purchase
+ * and renewal from now on - running years are never re-priced) were submitted.
  * Each key absent from the request body leaves that value untouched (so
  * re-saving the price, say, never wipes an already-
  * set secret key just because the frontend left that field blank) - an

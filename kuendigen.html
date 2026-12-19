@@ -30,7 +30,8 @@
      (server/api/billing/cancel-public.php). -->
 <main class="legal-content">
   <h1>Verträge hier kündigen</h1>
-  <p>Hier kannst du „Werbefrei“ für Random Jingle kündigen – ohne Anmeldung. Die Kündigung wird zum Ende der bereits bezahlten Laufzeit wirksam; bis dahin bleibt die App werbefrei. Danach wird nichts mehr abgebucht.</p>
+  <p>Hier kannst du „Werbefrei“ für Random Jingle kündigen – ohne Anmeldung. Werbefrei endet ohnehin nach einem Jahr automatisch und verlängert sich nicht; es wird nie automatisch etwas abgebucht. Mit der Kündigung bestätigen wir dir das Laufzeitende, und du bekommst keine Erinnerungen zum Verlängern mehr. Bis dahin bleibt die App werbefrei.</p>
+  <p>Du möchtest einen Kauf innerhalb von 14 Tagen widerrufen und dein Geld zurück? Das geht hier: <a href="widerruf.html#online">Vertrag widerrufen</a>.</p>
 
   <form id="cancelForm" class="cancel-form" novalidate>
     <label class="field">
@@ -41,7 +42,7 @@
       <span>Name (optional)</span>
       <input id="cancelName" type="text" autocomplete="name" maxlength="255">
     </label>
-    <p class="field-hint">Art der Kündigung: ordentliche Kündigung zum nächstmöglichen Zeitpunkt (Ende der bezahlten Laufzeit).</p>
+    <p class="field-hint">Art der Kündigung: Kündigung zum nächstmöglichen Zeitpunkt (Ende der bezahlten Laufzeit).</p>
     <p id="cancelError" class="field-hint cancel-error hidden" role="alert"></p>
     <button type="submit" id="cancelSubmit" class="btn btn-danger">Jetzt kündigen</button>
   </form>

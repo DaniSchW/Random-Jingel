@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widerrufsbelehrung – Random Jingle</title>
+<meta name="theme-color" content="#121212">
+<meta name="robots" content="noindex">
+<link rel="icon" href="app-icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <a class="logo" href="index.html">
+    <svg class="logo-lockup" viewBox="0 0 340 64" role="img" aria-label="Random Jingle">
+      <circle cx="32" cy="32" r="30" fill="#6D28D9"/>
+      <rect x="15" y="24" width="6" height="16" rx="3" fill="#FACC15"/>
+      <rect x="24" y="19" width="6" height="26" rx="3" fill="#FACC15"/>
+      <rect x="33" y="12" width="6" height="40" rx="3" fill="#FACC15"/>
+      <rect x="42" y="20" width="6" height="24" rx="3" fill="#FACC15"/>
+      <text x="76" y="43" font-family="'Baloo 2','Poppins','Segoe UI',system-ui,sans-serif" font-weight="700" font-size="34" fill="#F2F2F4">Random Jingle</text>
+    </svg>
+  </a>
+</header>
+
+<!-- Widerrufsbelehrung (Muster nach Anlage 1 zu Art. 246a § 1 Abs. 2 EGBGB,
+     Fassung für Dienstleistungen), Widerrufsfunktion nach § 356a BGB
+     (Formular -> server/api/billing/withdraw-public.php, Eingangsbestätigung
+     sofort hier und per E-Mail) und Muster-Widerrufsformular. -->
+<main class="legal-content">
+  <h1>Widerrufsbelehrung</h1>
+  <p>Diese Belehrung gilt für den Kauf von „Werbefrei“ für Random Jingle durch Verbraucher.</p>
+
+  <h2>Widerrufsrecht</h2>
+  <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+  <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+  <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (Daniel Schwarz, WEB Schwarz, Meergässle 8, 89180 Berghülen, Telefon: 016096837183, E-Mail: service@web-schwarz.de) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können den Vertrag auch direkt über die Schaltfläche „Widerruf bestätigen“ auf dieser Seite widerrufen.</p>
+  <p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+
+  <h2>Folgen des Widerrufs</h2>
+  <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.</p>
+  <p>Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.</p>
+  <p class="field-hint">Erläuterung: Bei Werbefrei entspricht dieser Betrag den bereits genutzten Tagen der zwölfmonatigen Laufzeit. Mit dem Widerruf endet Werbefrei für den widerrufenen Kauf sofort.</p>
+
+  <h2 id="online">Vertrag online widerrufen</h2>
+  <form id="cancelForm" class="cancel-form" novalidate>
+    <label class="field">
+      <span>E-Mail-Adresse deines Kontos</span>
+      <input id="cancelEmail" type="email" required autocomplete="email" maxlength="255">
+    </label>
+    <label class="field">
+      <span>Name (optional)</span>
+      <input id="cancelName" type="text" autocomplete="name" maxlength="255">
+    </label>
+    <label class="field">
+      <span>Bestellung, z. B. Kaufdatum oder Rechnungsnummer (optional)</span>
+      <input id="cancelOrder" type="text" maxlength="255">
+    </label>
+    <p class="field-hint">Erklärung: Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über „Werbefrei“ für Random Jingle.</p>
+    <p id="cancelError" class="field-hint cancel-error hidden" role="alert"></p>
+    <button type="submit" id="cancelSubmit" class="btn btn-danger">Widerruf bestätigen</button>
+  </form>
+
+  <div id="cancelDone" class="cancel-done hidden" role="status">
+    <h3>Dein Widerruf ist eingegangen</h3>
+    <p>Vielen Dank. Eine Eingangsbestätigung mit dem Inhalt deines Widerrufs und dem Erstattungsbetrag schicken wir dir per E-Mail an die Adresse deines Kontos.</p>
+    <p><strong>Eingegangen am:</strong> <span id="cancelReceivedAt"></span></p>
+    <p><strong>E-Mail-Adresse:</strong> <span id="cancelDoneEmail"></span></p>
+    <p class="field-hint">Tipp: Speichere oder drucke diese Seite als Nachweis. Kommt keine E-Mail an, prüfe bitte deinen Spam-Ordner oder schreibe uns (siehe Impressum).</p>
+  </div>
+
+  <h2>Muster-Widerrufsformular</h2>
+  <p>(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)</p>
+  <p>– An Daniel Schwarz, WEB Schwarz, Meergässle 8, 89180 Berghülen, E-Mail: service@web-schwarz.de:<br>
+  – Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)<br>
+  – Bestellt am (*)/erhalten am (*)<br>
+  – Name des/der Verbraucher(s)<br>
+  – Anschrift des/der Verbraucher(s)<br>
+  – Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)<br>
+  – Datum</p>
+  <p>(*) Unzutreffendes streichen.</p>
+
+  <p><a href="index.html">&larr; Zurück zur App</a></p>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('cancelForm');
+  var emailInput = document.getElementById('cancelEmail');
+  var nameInput = document.getElementById('cancelName');
+  var orderInput = document.getElementById('cancelOrder');
+  var errorEl = document.getElementById('cancelError');
+  var submitBtn = document.getElementById('cancelSubmit');
+  function showError(text) { errorEl.textContent = text; errorEl.classList.remove('hidden'); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errorEl.classList.add('hidden');
+    var email = emailInput.value.trim();
+    if (!emailInput.checkValidity() || !email) { showError('Bitte gib eine gültige E-Mail-Adresse an.'); return; }
+    submitBtn.disabled = true;
+    fetch('server/api/billing/withdraw-public.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, name: nameInput.value.trim(), order: orderInput.value.trim() })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.message || ('HTTP ' + res.status));
+        return body;
+      });
+    }).then(function (body) {
+      var at = body.received_at ? new Date(body.received_at) : new Date();
+      document.getElementById('cancelReceivedAt').textContent = at.toLocaleString('de-DE');
+      document.getElementById('cancelDoneEmail').textContent = email;
+      form.classList.add('hidden');
+      document.getElementById('cancelDone').classList.remove('hidden');
+    }).catch(function (err) {
+      showError('Der Widerruf konnte nicht gesendet werden. Bitte versuche es erneut oder schreibe uns (siehe Impressum).' + ' (' + err.message + ')');
+      submitBtn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -28,7 +28,7 @@ function rj_stripe_mask_secret(string $value): ?string {
   return ($m[0] ?? '') . '…' . substr($value, -4);
 }
 
-$activeCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_auto_renew = 1')->fetchColumn();
+$activeCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_paid_until > UTC_TIMESTAMP()')->fetchColumn();
 $cfg = rj_config();
 
 rj_json_response([

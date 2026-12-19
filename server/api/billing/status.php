@@ -1,8 +1,8 @@
 <?php
 /* "Werbefrei"-Status + Rechnungen des angemeldeten Nutzers für den
  * Konto-Dialog. ad_free ist das eine Feld, das die Werbe-Logik braucht;
- * adfree beschreibt die eigene Jahresabrechnung (Laufzeit, Verlängerung,
- * Kündigung, Zahlungsmittel), offer den aktuellen Preis für Neukunden.
+ * adfree beschreibt die eigene Jahresabrechnung (Laufzeit, ob verlängert
+ * werden kann), offer den aktuellen Preis.
  */
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';

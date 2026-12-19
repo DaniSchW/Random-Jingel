@@ -518,10 +518,12 @@ const RJSync = (() => {
     return e;
   }
 
-  async function createCheckoutSession() {
+  // acceptTerms: the customer ticked the consent box (AGB, immediate
+  // start, Wertersatz on withdrawal) - the backend refuses without it.
+  async function createCheckoutSession(acceptTerms) {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
     try {
-      const data = await apiPostJson('/billing/create-checkout-session.php', {});
+      const data = await apiPostJson('/billing/create-checkout-session.php', { accept_terms: acceptTerms === true });
       return data.url;
     } catch (err) {
       if (err.status === 502) {
@@ -532,23 +534,9 @@ const RJSync = (() => {
     }
   }
 
-  // Own yearly billing (server/lib/adfree.php): change payment method
-  // (Stripe Checkout in setup mode), cancel/resume, confirm the return
-  // from Checkout, and the public price for "Werbefrei".
-  async function createPaymentMethodSession() {
-    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    try {
-      const data = await apiPostJson('/billing/update-payment-method.php', {});
-      return data.url;
-    } catch (err) {
-      if (err.status === 502) {
-        console.error('Stripe Zahlungsmittel ändern fehlgeschlagen (Detail):', err.message);
-        throw billingUnavailableError(err.message);
-      }
-      throw err;
-    }
-  }
-
+  // Own yearly billing (server/lib/adfree.php, no automatic renewal):
+  // confirm the return from Checkout, cancel (legacy subscriptions / stop
+  // reminders), and the public price for "Werbefrei".
   async function confirmCheckout(sessionId) {
     if (!apiBase || !sessionToken) return null;
     return apiPostJson('/billing/confirm.php', { session_id: sessionId });
@@ -557,11 +545,6 @@ const RJSync = (() => {
   async function cancelAdfree() {
     if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
     return apiPostJson('/billing/cancel.php', {});
-  }
-
-  async function resumeAdfree() {
-    if (!apiBase) throw new Error('Backend ist nicht konfiguriert.');
-    return apiPostJson('/billing/resume.php', {});
   }
 
   let billingOfferPromise = null;
@@ -794,10 +777,8 @@ const RJSync = (() => {
     refreshBillingStatus,
     createCheckoutSession,
     createPortalSession,
-    createPaymentMethodSession,
     confirmCheckout,
     cancelAdfree,
-    resumeAdfree,
     fetchBillingOffer,
     resetBillingOffer,
     downloadInvoice,

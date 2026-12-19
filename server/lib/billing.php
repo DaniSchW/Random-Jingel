@@ -278,8 +278,8 @@ function rj_apply_stripe_webhook_event(PDO $db, array $event): void {
   $type = $event['type'] ?? '';
   $obj = $event['data']['object'] ?? [];
   switch ($type) {
-    // Own yearly billing (server/lib/adfree.php): Stripe only holds the
-    // payment method, the app charges and renews itself.
+    // Own yearly billing (server/lib/adfree.php): one Checkout payment per
+    // year, no subscription and no automatic renewal.
     case 'payment_intent.succeeded':
       rj_adfree_payment_succeeded($db, $obj);
       break;
@@ -290,9 +290,7 @@ function rj_apply_stripe_webhook_event(PDO $db, array $event): void {
       rj_adfree_payment_failed($db, $obj);
       break;
     case 'checkout.session.completed':
-      if (($obj['mode'] ?? '') === 'setup') {
-        rj_adfree_setup_completed($db, $obj);
-      } elseif (($obj['mode'] ?? 'subscription') === 'subscription') {
+      if (($obj['mode'] ?? 'subscription') === 'subscription') {
         rj_webhook_handle_checkout_completed($db, $obj);
       }
       break;
@@ -439,12 +437,11 @@ function rj_webhook_handle_invoice_paid(PDO $db, array $invoice): void {
 // hierauf auf, komplett ohne Stripe-Zugriff.
 
 // Ist Werbefrei aktiv? Über die eigene Jahresabrechnung (bezahlt bis
-// adfree_paid_until, plus Kulanzfrist solange eine fällige Verlängerung
-// noch läuft/wiederholt wird), über ein altes Stripe-Abo (active/trialing)
+// adfree_paid_until), über ein altes Stripe-Abo (active/trialing)
 // ODER über eine zeitlich befristete manuelle Freischaltung. Einzige
 // Stelle, die diese Berechnung macht - Aufrufer selektieren dafür
 // RJ_USER_ADFREE_COLUMNS.
-const RJ_USER_ADFREE_COLUMNS = 'subscription_status, subscription_current_period_end, manual_ad_free_until, adfree_paid_until, adfree_auto_renew';
+const RJ_USER_ADFREE_COLUMNS = 'subscription_status, subscription_current_period_end, manual_ad_free_until, adfree_paid_until';
 
 function rj_user_ad_free(array $userRow, ?int $now = null): bool {
   $now ??= time();
@@ -452,12 +449,7 @@ function rj_user_ad_free(array $userRow, ?int $now = null): bool {
   $manualUntil = $userRow['manual_ad_free_until'] ?? null;
   $viaManual = $manualUntil !== null && strtotime($manualUntil . ' UTC') > $now;
   $paidUntil = $userRow['adfree_paid_until'] ?? null;
-  $viaOwn = false;
-  if ($paidUntil !== null) {
-    $until = strtotime($paidUntil . ' UTC');
-    if (!empty($userRow['adfree_auto_renew'])) $until += RJ_ADFREE_GRACE_DAYS * 86400;
-    $viaOwn = $until > $now;
-  }
+  $viaOwn = $paidUntil !== null && strtotime($paidUntil . ' UTC') > $now;
   return $viaStripe || $viaManual || $viaOwn;
 }
 

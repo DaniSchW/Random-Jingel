@@ -118,16 +118,12 @@
   const billingBuyBtn = document.getElementById('billingBuyBtn');
   const billingUseWithAdsBtn = document.getElementById('billingUseWithAdsBtn');
   const billingManageBtn = document.getElementById('billingManageBtn');
-  const billingUpdatePmBtn = document.getElementById('billingUpdatePmBtn');
-  const billingResumeBtn = document.getElementById('billingResumeBtn');
-  const billingCancelBtn = document.getElementById('billingCancelBtn');
-  const billingCancelConfirm = document.getElementById('billingCancelConfirm');
-  const billingCancelConfirmText = document.getElementById('billingCancelConfirmText');
-  const billingCancelAbortBtn = document.getElementById('billingCancelAbortBtn');
-  const billingCancelConfirmBtn = document.getElementById('billingCancelConfirmBtn');
-  const billingPaymentMethod = document.getElementById('billingPaymentMethod');
-  const billingWarning = document.getElementById('billingWarning');
+  const billingTerms = document.getElementById('billingTerms');
+  const billingTermsCheck = document.getElementById('billingTermsCheck');
+  const billingTermsAgbLink = document.getElementById('billingTermsAgbLink');
+  const billingTermsWithdrawalLink = document.getElementById('billingTermsWithdrawalLink');
   const accountCancelLink = document.getElementById('accountCancelLink');
+  const accountWithdrawLink = document.getElementById('accountWithdrawLink');
   const billingMessage = document.getElementById('billingMessage');
   const billingNoInvoices = document.getElementById('billingNoInvoices');
   const billingInvoiceList = document.getElementById('billingInvoiceList');
@@ -158,13 +154,18 @@
   const footerPrivacyLink = document.getElementById('footerPrivacyLink');
   const footerTermsLink = document.getElementById('footerTermsLink');
   const footerCancelLink = document.getElementById('footerCancelLink');
+  const footerWithdrawalLink = document.getElementById('footerWithdrawalLink');
   function updateLegalLinks() {
     const suffix = RJI18n.getLanguage() === 'de' ? '' : '.en';
     footerImprintLink.href = `impressum${suffix}.html`;
     footerPrivacyLink.href = `datenschutz${suffix}.html`;
     footerTermsLink.href = `agb${suffix}.html`;
     footerCancelLink.href = `kuendigen${suffix}.html`;
+    footerWithdrawalLink.href = `widerruf${suffix}.html`;
     accountCancelLink.href = `kuendigen${suffix}.html`;
+    accountWithdrawLink.href = `widerruf${suffix}.html`;
+    billingTermsAgbLink.href = `agb${suffix}.html`;
+    billingTermsWithdrawalLink.href = `widerruf${suffix}.html`;
   }
 
   const helpToggle = document.getElementById('helpToggle');
@@ -1589,7 +1590,7 @@
   }
   function renderPriceTexts() {
     authSyncGateHint.textContent = RJI18n.t('account.syncGateHint', { price: offerPriceText() });
-    billingInactiveHint.textContent = RJI18n.t('account.billing.inactiveHint', { price: offerPriceText() });
+    if (lastBillingData) renderBillingSection(lastBillingData);
   }
   async function loadBillingOffer() {
     const offer = await RJSync.fetchBillingOffer();
@@ -1597,60 +1598,48 @@
     renderPriceTexts();
   }
 
-  // Every state of the own yearly billing (server/lib/adfree.php):
-  // not bought, payment processing, active (renews), cancelled (runs
-  // out), renewal failed (grace period) - plus legacy Stripe subscriptions
-  // and manual unlocks from Verwaltung.
+  // Own yearly billing (server/lib/adfree.php): no subscription, every
+  // year ends by itself. States: not bought, payment processing, active
+  // (with "extend by a year" in the last RJ_ADFREE_EXTEND_WINDOW_DAYS),
+  // plus legacy Stripe subscriptions and manual unlocks from Verwaltung.
   let lastBillingData = null;
   function renderBillingSection(data) {
     if (!data) return;
     lastBillingData = data;
     if (data.offer) billingOffer = data.offer;
-    renderPriceTexts();
 
     const own = data.adfree || {};
-    const ownRunning = own.active || (own.auto_renew && own.renewal_state);
     const isActive = !!data.ad_free;
     const purchasable = !!(data.offer ? data.offer.purchasable : true);
 
     let statusText = '';
-    let warningText = '';
-    if (own.initial_processing && !isActive) {
+    if (own.processing) {
       statusText = RJI18n.t('account.billing.processingStatus');
-    } else if (ownRunning && own.renewal_state === 'failed') {
-      warningText = RJI18n.t('account.billing.renewalFailed', { date: formatBillingDate(own.grace_until) });
-    } else if (ownRunning && own.renewal_state) {
-      statusText = RJI18n.t('account.billing.renewalPending');
-    } else if (ownRunning && own.auto_renew) {
-      statusText = RJI18n.t('account.billing.activeRenews', {
-        date: formatBillingDate(own.paid_until),
-        price: formatBillingAmount(own.price_cents ?? billingOffer?.price_cents ?? 149, 'eur'),
-      });
-    } else if (ownRunning) {
-      statusText = RJI18n.t('account.billing.activeCancelled', { date: formatBillingDate(own.paid_until) });
+    } else if (own.active) {
+      statusText = RJI18n.t('account.billing.activeUntil', { date: formatBillingDate(own.paid_until) });
     } else if (isActive && data.has_subscription && data.current_period_end) {
       statusText = RJI18n.t('account.billing.activeStatus', { date: formatBillingDate(data.current_period_end) });
     } else if (isActive) {
       statusText = RJI18n.t('account.billing.activeStatusNoDate');
     }
-
     billingActiveStatus.textContent = statusText;
     billingActiveStatus.classList.toggle('hidden', !statusText);
-    billingWarning.textContent = warningText;
-    billingWarning.classList.toggle('hidden', !warningText);
 
-    const showPm = ownRunning && own.payment_method_label;
-    billingPaymentMethod.textContent = showPm ? RJI18n.t('account.billing.paymentMethod', { method: own.payment_method_label }) : '';
-    billingPaymentMethod.classList.toggle('hidden', !showPm);
-
-    const canBuy = !isActive && !own.initial_processing && purchasable;
+    // Buy when nothing runs; extend (same Checkout, current price) in the
+    // last weeks of an own-billing year. Not next to a legacy subscription
+    // or a manual unlock, which already cover the user.
+    const extending = !!own.active;
+    const canBuy = purchasable && !own.processing && !data.has_subscription
+      && (extending ? !!own.can_extend : !isActive);
+    billingInactiveHint.textContent = extending
+      ? RJI18n.t('account.billing.extendHint', { date: formatBillingDate(own.paid_until), price: offerPriceText() })
+      : RJI18n.t('account.billing.inactiveHint', { price: offerPriceText() });
     billingInactiveHint.classList.toggle('hidden', !canBuy);
+    billingTerms.classList.toggle('hidden', !canBuy);
+    billingBuyBtn.textContent = RJI18n.t(extending ? 'account.billing.extendButton' : 'account.billing.buyButton');
     billingBuyBtn.classList.toggle('hidden', !canBuy);
+    billingBuyBtn.disabled = !billingTermsCheck.checked;
     billingManageBtn.classList.toggle('hidden', !data.has_subscription);
-    billingUpdatePmBtn.classList.toggle('hidden', !(ownRunning && own.auto_renew));
-    billingCancelBtn.classList.toggle('hidden', !(ownRunning && own.auto_renew));
-    billingResumeBtn.classList.toggle('hidden', !(own.active && !own.auto_renew && own.has_payment_method));
-    billingCancelConfirm.classList.add('hidden');
     renderBillingInvoices(data.invoices || []);
   }
 
@@ -1693,7 +1682,7 @@
   });
 
   // Customers only ever see the generic "unavailable" text; a superadmin
-  // additionally gets the real reason (missing price ID, missing key
+  // additionally gets the real reason (missing key
   // permission, "No such price", ...) since they're the one who has to fix
   // it in Verwaltung > Stripe or the Stripe Dashboard.
   function billingErrorText(err, failedKey) {
@@ -1704,7 +1693,6 @@
     if (err.detail && RJSync.getStatus().isSuperAdmin) {
       const knownKey = {
         stripe_not_configured: 'account.billing.adminKeyMissing',
-        stripe_price_not_configured: 'account.billing.adminPriceMissing',
       }[err.detail];
       const detail = knownKey ? RJI18n.t(knownKey) : err.detail;
       text += '\n\n' + RJI18n.t('account.billing.adminDetail', { detail });
@@ -1712,11 +1700,16 @@
     return text;
   }
 
+  billingTermsCheck.addEventListener('change', () => {
+    billingBuyBtn.disabled = !billingTermsCheck.checked;
+  });
+
   billingBuyBtn.addEventListener('click', async () => {
+    if (!billingTermsCheck.checked) return;
     billingMessage.classList.add('hidden');
     billingBuyBtn.disabled = true;
     try {
-      const url = await RJSync.createCheckoutSession();
+      const url = await RJSync.createCheckoutSession(true);
       window.location.href = url;
     } catch (err) {
       console.error('Checkout-Start fehlgeschlagen', err);
@@ -1753,67 +1746,6 @@
       billingMessage.textContent = billingErrorText(err, 'account.billing.portalFailed');
       billingMessage.classList.remove('hidden');
       billingManageBtn.disabled = false;
-    }
-  });
-
-  billingUpdatePmBtn.addEventListener('click', async () => {
-    billingMessage.classList.add('hidden');
-    billingUpdatePmBtn.disabled = true;
-    try {
-      const url = await RJSync.createPaymentMethodSession();
-      window.location.href = url;
-    } catch (err) {
-      console.error('Zahlungsmittel ändern fehlgeschlagen', err);
-      billingMessage.textContent = billingErrorText(err, 'account.billing.updatePmFailed');
-      billingMessage.classList.remove('hidden');
-      billingUpdatePmBtn.disabled = false;
-    }
-  });
-
-  // Kündigung in zwei Schritten (§ 312k BGB): erst "Werbefrei kündigen",
-  // dann auf der Bestätigungsansicht "Jetzt kündigen".
-  billingCancelBtn.addEventListener('click', () => {
-    const own = lastBillingData?.adfree || {};
-    billingCancelConfirmText.textContent = own.active
-      ? RJI18n.t('account.billing.cancelConfirmText', { date: formatBillingDate(own.paid_until) })
-      : RJI18n.t('account.billing.cancelConfirmTextNow');
-    billingMessage.classList.add('hidden');
-    billingCancelConfirm.classList.remove('hidden');
-  });
-  billingCancelAbortBtn.addEventListener('click', () => billingCancelConfirm.classList.add('hidden'));
-  billingCancelConfirmBtn.addEventListener('click', async () => {
-    billingCancelConfirmBtn.disabled = true;
-    try {
-      const result = await RJSync.cancelAdfree();
-      const data = await RJSync.refreshBillingStatus();
-      renderBillingSection(data);
-      updateAdArea();
-      billingMessage.textContent = RJI18n.t('account.billing.cancelDone', {
-        received: new Date().toLocaleString(RJI18n.getLocale()),
-        date: result.effective_at ? formatBillingDate(result.effective_at) : '–',
-      });
-      billingMessage.classList.remove('hidden');
-    } catch (err) {
-      console.error('Kündigung fehlgeschlagen', err);
-      billingMessage.textContent = RJI18n.t('account.billing.cancelFailed', { error: err.message || err });
-      billingMessage.classList.remove('hidden');
-    } finally {
-      billingCancelConfirmBtn.disabled = false;
-    }
-  });
-
-  billingResumeBtn.addEventListener('click', async () => {
-    billingResumeBtn.disabled = true;
-    try {
-      await RJSync.resumeAdfree();
-      renderBillingSection(await RJSync.refreshBillingStatus());
-      showToast(RJI18n.t('account.billing.resumeDone'));
-    } catch (err) {
-      console.error('Kündigung zurücknehmen fehlgeschlagen', err);
-      billingMessage.textContent = err.message || String(err);
-      billingMessage.classList.remove('hidden');
-    } finally {
-      billingResumeBtn.disabled = false;
     }
   });
 
@@ -1974,8 +1906,8 @@
   // RJ_PERMANENT_UNLOCK_YEARS (100 Jahre, selbe Konstante wie dort) wird als
   // "Dauerhaft" statt als konkretes Datum angezeigt.
   function adFreeLabel(row) {
-    if (row.adfree_paid_until && (Date.parse(row.adfree_paid_until) > Date.now() || row.adfree_auto_renew)) {
-      return RJI18n.t(row.adfree_auto_renew ? 'admin.adFreeViaOwnRenews' : 'admin.adFreeViaOwnCancelled', { date: formatAdminDate(row.adfree_paid_until) });
+    if (row.adfree_paid_until && Date.parse(row.adfree_paid_until) > Date.now()) {
+      return RJI18n.t(row.adfree_cancelled ? 'admin.adFreeViaOwnCancelled' : 'admin.adFreeViaOwn', { date: formatAdminDate(row.adfree_paid_until) });
     }
     if (row.subscription_status === 'active' || row.subscription_status === 'trialing') {
       return RJI18n.t('admin.adFreeViaSubscription');
@@ -3019,8 +2951,7 @@
     }
     applyRoute();
 
-    // Stripe Checkout redirects back to "?billing=success|cancel" (purchase)
-    // or "?billing=pm_updated|pm_cancel" (payment method change), with
+    // Stripe Checkout redirects back to "?billing=success|cancel", with
     // &session_id=... on success. billing/confirm.php books that right away
     // (no waiting for the webhook); the status is refreshed afterwards and
     // once more a few seconds later in case a SEPA payment is still
@@ -3031,8 +2962,6 @@
     const billingToasts = {
       success: 'account.billing.successToast',
       cancel: 'account.billing.cancelToast',
-      pm_updated: 'account.billing.pmUpdatedToast',
-      pm_cancel: 'account.billing.cancelToast',
     };
     if (billingToasts[billingParam]) {
       const url = new URL(window.location.href);
@@ -3043,7 +2972,18 @@
     }
 
     const rjSyncInitPromise = RJSync.init().catch((err) => console.error('RJSync.init fehlgeschlagen', err));
-    if ((billingParam === 'success' || billingParam === 'pm_updated') && checkoutSessionId) {
+    // "?billing=extend" comes from the reminder mails (server/lib/adfree.php):
+    // open the account dialog, where the "extend by a year" button sits.
+    if (billingParam === 'extend') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('billing');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      rjSyncInitPromise.then(() => {
+        refreshAccountDialog();
+        if (!accountDialog.open) accountDialog.showModal();
+      });
+    }
+    if (billingParam === 'success' && checkoutSessionId) {
       rjSyncInitPromise
         .then(() => RJSync.confirmCheckout(checkoutSessionId))
         .catch((err) => console.error('Checkout-Bestätigung fehlgeschlagen', err))

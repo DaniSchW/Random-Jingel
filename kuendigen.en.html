@@ -30,7 +30,8 @@
      (server/api/billing/cancel-public.php). -->
 <main class="legal-content">
   <h1>Cancel contracts here</h1>
-  <p>Here you can cancel “Ad-free” for Random Jingle – no sign-in needed. The cancellation takes effect at the end of the period you have already paid for; until then the app stays ad-free. Nothing will be charged after that.</p>
+  <p>Here you can cancel “Ad-free” for Random Jingle – no sign-in needed. Ad-free ends automatically after one year anyway and does not renew; nothing is ever charged automatically. With the cancellation we confirm the end of your term, and you will no longer receive reminders to extend. Until then the app stays ad-free.</p>
+  <p>Want to withdraw from a purchase within 14 days and get your money back? You can do that here: <a href="widerruf.en.html#online">Withdraw from contract</a>.</p>
 
   <form id="cancelForm" class="cancel-form" novalidate>
     <label class="field">
@@ -41,7 +42,7 @@
       <span>Name (optional)</span>
       <input id="cancelName" type="text" autocomplete="name" maxlength="255">
     </label>
-    <p class="field-hint">Type of cancellation: ordinary cancellation at the earliest possible date (end of the paid period).</p>
+    <p class="field-hint">Type of cancellation: cancellation at the earliest possible date (end of the paid period).</p>
     <p id="cancelError" class="field-hint cancel-error hidden" role="alert"></p>
     <button type="submit" id="cancelSubmit" class="btn btn-danger">Cancel now</button>
   </form>

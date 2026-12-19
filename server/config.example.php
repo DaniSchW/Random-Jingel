@@ -60,12 +60,13 @@ return [
   // browser. Verwaltung > Status (any admin) shows whether Stripe is
   // configured, without ever exposing the actual values.
   //
-  // "Werbefrei" is billed by the app itself (server/lib/adfree.php): the
-  // price is set in Verwaltung > Stripe, Stripe only stores the payment
-  // method - no Stripe product/price needed. Setup in the Stripe Dashboard:
+  // "Werbefrei" is billed by the app itself (server/lib/adfree.php): one
+  // Stripe Checkout payment per year, no subscription, no automatic
+  // renewal. The price is set in Verwaltung > Stripe - no Stripe
+  // product/price needed. Setup in the Stripe Dashboard:
   //  1. Developers -> API keys -> secret key (sk_live_...), or a restricted
   //     key with write access to Checkout Sessions, PaymentIntents and
-  //     Customers plus read access to SetupIntents, PaymentMethods, Charges.
+  //     Customers plus read access to Charges.
   //  2. Developers -> Webhooks -> add endpoint, URL
   //     https://.../server/api/billing/webhook.php, events:
   //     payment_intent.succeeded, payment_intent.processing,

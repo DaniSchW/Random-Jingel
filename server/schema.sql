@@ -290,6 +290,18 @@ CREATE TABLE IF NOT EXISTS billing_cancellations (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Werbefrei ohne automatische Verlängerung (Migration 0009).
+ALTER TABLE users
+  ADD COLUMN adfree_terms_accepted_at DATETIME NULL,
+  ADD COLUMN adfree_ended_mail_for DATETIME NULL;
+
+ALTER TABLE billing_payments
+  ADD COLUMN withdrawn_at DATETIME NULL,
+  ADD COLUMN refund_due_cents INT NULL;
+
+ALTER TABLE billing_cancellations
+  MODIFY COLUMN channel ENUM('app', 'public_form', 'withdrawal') NOT NULL;
+
 -- One-time: promote a specific account to superadmin (full Verwaltung
 -- access, including roles and account deletion) once they've signed in at
 -- least once (this is a no-op / 0 rows affected until then - re-run after

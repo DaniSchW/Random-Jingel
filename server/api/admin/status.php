@@ -89,10 +89,11 @@ $result['checks']['stripe_configured'] = [
   'detail' => $stripeKeysSet ? null : 'In Verwaltung > Stripe eintragen',
 ];
 
-// Verlängerungen/Erinnerungen laufen über den Cron (server/cron/migrate.php).
+// Erinnerungs-Mails und nachgeholte Rechnungen laufen über den Cron
+// (server/cron/migrate.php).
 // Nur relevant, sobald es überhaupt Werbefrei-Kunden gibt.
 $lastRun = rj_dt(rj_adfree_last_run($db));
-$hasCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_auto_renew = 1')->fetchColumn() > 0;
+$hasCustomers = (int) $db->query('SELECT COUNT(*) FROM users WHERE adfree_paid_until > UTC_TIMESTAMP()')->fetchColumn() > 0;
 $runOk = $lastRun !== null && $lastRun > rj_utc_now()->modify('-3 hours');
 $result['checks']['billing_cron'] = [
   'ok' => (!$hasCustomers && $lastRun === null) ? null : $runOk,

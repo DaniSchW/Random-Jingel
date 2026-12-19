@@ -1,7 +1,6 @@
 <?php
-/* Return from Stripe Checkout (?billing=success|pm_updated&session_id=...):
- * books the purchase / new payment method right away instead of waiting
- * for the webhook. Only for the logged-in user's own session.
+/* Return from Stripe Checkout (?billing=success&session_id=...): books
+ * the purchase right away instead of waiting for the webhook. Only for the logged-in user's own session.
  */
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/response.php';

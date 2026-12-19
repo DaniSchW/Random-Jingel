@@ -468,6 +468,7 @@
   <a href="impressum.html" id="footerImprintLink" class="footer-link" data-i18n="footer.imprint">Impressum</a>
   <a href="datenschutz.html" id="footerPrivacyLink" class="footer-link" data-i18n="footer.privacy">Datenschutz</a>
   <a href="agb.html" id="footerTermsLink" class="footer-link" data-i18n="footer.terms">AGB</a>
+  <a href="widerruf.html" id="footerWithdrawalLink" class="footer-link" data-i18n="footer.withdrawal">Vertrag widerrufen</a>
   <a href="kuendigen.html" id="footerCancelLink" class="footer-link" data-i18n="footer.cancelContracts">Verträge hier kündigen</a>
   <button type="button" id="footerSupportBtn" class="footer-link footer-support-link">
     <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.5-8.8C.8 7.8 2.6 4.5 6 4.5c2 0 3.4 1.1 4 2.4.6-1.3 2-2.4 4-2.4 3.4 0 5.2 3.3 3.5 6.7C19 15.6 12 20 12 20Z"/></svg></span> <span data-i18n="footer.support">Unterstützen</span>
@@ -686,9 +687,9 @@
       </p>
       <p id="syncStatusText" class="field-hint" style="margin-bottom: 14px;"></p>
 
-      <!-- "Werbefrei" (Stripe-Abo): account-bound, server/api/billing/*.php.
-           Hidden entirely while the backend isn't configured - same
-           convention as every other account-only feature here. -->
+      <!-- "Werbefrei" (eigene Jahresabrechnung, kein Abo): account-bound,
+           server/api/billing/*.php. Hidden entirely while the backend isn't
+           configured - same convention as every other account-only feature. -->
       <div id="billingSection" class="billing-section">
         <h3 data-i18n="account.billing.title">Werbefrei</h3>
         <p id="billingBlockedHint" class="field-hint hidden" data-i18n="account.billing.blockedHint">
@@ -696,31 +697,33 @@
         </p>
         <p id="billingActiveStatus" class="field-hint hidden"></p>
         <p id="billingInactiveHint" class="field-hint hidden"></p>
-        <p id="billingPaymentMethod" class="field-hint hidden"></p>
-        <p id="billingWarning" class="field-hint billing-warning hidden" role="status"></p>
+        <!-- Zustimmung vor dem Kauf: AGB, sofortiger Beginn, Wertersatz beim
+             Widerruf (§ 356 Abs. 4, § 357a Abs. 2 BGB). Der Kaufen-Button
+             bleibt gesperrt, bis der Haken gesetzt ist. -->
+        <div id="billingTerms" class="billing-terms hidden">
+          <label class="billing-terms-label">
+            <input type="checkbox" id="billingTermsCheck">
+            <span data-i18n="account.billing.termsConsent">Ich akzeptiere die AGB und verlange ausdrücklich, dass Werbefrei sofort beginnt. Mir ist bekannt, dass ich bei einem Widerruf Wertersatz für den bis dahin genutzten Zeitraum leisten muss.</span>
+          </label>
+          <p class="billing-terms-links">
+            <a href="agb.html" id="billingTermsAgbLink" target="_blank" rel="noopener" data-i18n="footer.terms">AGB</a>
+            <a href="widerruf.html" id="billingTermsWithdrawalLink" target="_blank" rel="noopener" data-i18n="account.billing.withdrawalInfo">Widerrufsbelehrung</a>
+          </p>
+        </div>
         <div class="dialog-actions" style="margin-bottom: 14px;">
           <button type="button" id="billingBuyBtn" class="btn btn-primary hidden" data-i18n="account.billing.buyButton">Jetzt werbefrei werden</button>
           <button type="button" id="billingUseWithAdsBtn" class="btn btn-ghost hidden" data-i18n="account.billing.useWithAds">Mit Werbung nutzen</button>
           <button type="button" id="billingManageBtn" class="btn btn-ghost hidden" data-i18n="account.billing.manageButton">Abo verwalten</button>
-          <button type="button" id="billingUpdatePmBtn" class="btn btn-ghost hidden" data-i18n="account.billing.updatePmButton">Zahlungsmittel ändern</button>
-          <button type="button" id="billingResumeBtn" class="btn btn-ghost hidden" data-i18n="account.billing.resumeButton">Kündigung zurücknehmen</button>
-          <button type="button" id="billingCancelBtn" class="btn btn-danger hidden" data-i18n="account.billing.cancelButton">Werbefrei kündigen</button>
-        </div>
-        <!-- Zweiter Schritt der Kündigung (§ 312k BGB): Bestätigungsseite mit
-             "Jetzt kündigen"-Button, Ergebnis + Bestätigung per E-Mail. -->
-        <div id="billingCancelConfirm" class="billing-cancel-confirm hidden">
-          <p id="billingCancelConfirmText"></p>
-          <div class="dialog-actions">
-            <button type="button" id="billingCancelAbortBtn" class="btn btn-ghost" data-i18n="dialogCommon.cancel">Abbrechen</button>
-            <button type="button" id="billingCancelConfirmBtn" class="btn btn-danger" data-i18n="account.billing.cancelConfirmButton">Jetzt kündigen</button>
-          </div>
         </div>
         <p id="billingMessage" class="field-hint hidden" role="status" aria-live="polite"></p>
 
         <h3 data-i18n="account.billing.invoicesTitle">Rechnungen</h3>
         <p id="billingNoInvoices" class="field-hint hidden" data-i18n="account.billing.noInvoicesYet">Noch keine Rechnungen vorhanden.</p>
         <ul id="billingInvoiceList" class="billing-invoice-list"></ul>
-        <a href="kuendigen.html" id="accountCancelLink" class="account-cancel-link" data-i18n="footer.cancelContracts">Verträge hier kündigen</a>
+        <p class="account-legal-links">
+          <a href="kuendigen.html" id="accountCancelLink" class="account-cancel-link" data-i18n="footer.cancelContracts">Verträge hier kündigen</a>
+          <a href="widerruf.html" id="accountWithdrawLink" class="account-cancel-link" data-i18n="footer.withdrawal">Vertrag widerrufen</a>
+        </p>
       </div>
 
       <div class="dialog-actions">
