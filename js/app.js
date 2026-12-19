@@ -131,7 +131,7 @@
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsDialog = document.getElementById('settingsDialog');
   const languageSelect = document.getElementById('languageSelect');
-  const themeSelect = document.getElementById('themeSelect');
+  const themeSwitch = document.getElementById('themeSwitch');
   const viewModeSelect = document.getElementById('viewModeSelect');
   const adConsentSelect = document.getElementById('adConsentSelect');
   const openTrashBtn = document.getElementById('openTrashBtn');
@@ -3088,7 +3088,7 @@
   // ---- Settings (language + view mode + ad-cookie consent) ----
   settingsBtn.addEventListener('click', () => {
     languageSelect.value = RJI18n.getLanguage();
-    themeSelect.value = window.RJTheme ? RJTheme.get() : 'system';
+    syncThemeSwitch();
     viewModeSelect.value = getViewMode();
     adConsentSelect.value = RJConsent.getStatus() === 'granted' ? 'granted' : 'denied';
     settingsDialog.showModal();
@@ -3098,9 +3098,18 @@
   // one of the two donation links itself — both stay equally one click away.
   footerSupportBtn.addEventListener('click', () => settingsBtn.click());
 
-  themeSelect.addEventListener('change', () => {
-    if (window.RJTheme) RJTheme.set(themeSelect.value);
+  function syncThemeSwitch() {
+    const current = window.RJTheme ? RJTheme.get() : 'system';
+    themeSwitch.querySelectorAll('input[name="theme"]').forEach((input) => {
+      input.checked = input.value === current;
+    });
+  }
+  themeSwitch.addEventListener('change', (e) => {
+    if (e.target.name === 'theme' && window.RJTheme) RJTheme.set(e.target.value);
   });
+  // Wechsel aus einem anderen Tab übernehmen.
+  window.addEventListener('rj-theme-change', syncThemeSwitch);
+  window.addEventListener('storage', (e) => { if (e.key === 'rj_theme') syncThemeSwitch(); });
 
   languageSelect.addEventListener('change', () => {
     RJI18n.setLanguage(languageSelect.value).then(() => RJSync.pushSoon());
