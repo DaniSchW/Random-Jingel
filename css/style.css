@@ -112,15 +112,29 @@ svg.icon.icon-filled {
   stroke: none;
 }
 
-html, body {
-  margin: 0;
-  padding: 0;
+/* Die Seite selbst scrollt (nicht nur <main>): Nur so können Kopfzeile,
+   Cookie-Banner und Fußzeile auf kleinen Bildschirmen mit wegscrollen bzw.
+   gezielt kleben, statt dauerhaft einen Rahmen um einen kleinen
+   Scrollbereich zu bilden. */
+html {
   height: 100%;
   /* A wide descendant (e.g. the admin user table) can otherwise make the
      whole page scroll sideways instead of just its own overflow-x:auto
      wrapper - nothing in this app needs the page itself to scroll
-     horizontally. */
+     horizontally. (Auf <html> wird das an den Viewport weitergereicht.) */
   overflow-x: hidden;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* clip statt hidden: hidden würde <body> zu einem eigenen
+     Scroll-Container machen, und position: sticky klebte dann nicht mehr
+     am Bildschirm. */
+  overflow-x: clip;
 }
 
 body {
@@ -167,12 +181,12 @@ button {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: var(--header-h);
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
 }
@@ -286,8 +300,7 @@ button {
   min-width: 0; /* flex items default to min-width:auto, which lets a wide
     descendant (e.g. the admin user table) push the whole page sideways
     instead of scrolling inside its own overflow-x:auto wrapper */
-  padding: 16px 0 24px;
-  overflow-y: auto;
+  padding: 16px env(safe-area-inset-right, 0px) 24px env(safe-area-inset-left, 0px);
 }
 
 .empty-state {
@@ -424,7 +437,7 @@ button {
 /* ---------- Cookie consent banner ---------- */
 .consent-banner {
   position: sticky;
-  bottom: calc(var(--footer-h) + var(--bottombar-h));
+  bottom: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px));
   z-index: 16;
   display: flex;
   flex-wrap: wrap;
@@ -437,6 +450,9 @@ button {
 }
 
 .consent-banner.hidden { display: none; }
+
+/* Ohne Bedienleiste (Verwaltung) sitzt der Banner direkt am unteren Rand. */
+body.admin-route .consent-banner { bottom: 0; }
 
 .consent-banner p {
   flex: 1 1 240px;
@@ -1241,16 +1257,18 @@ button {
 .grid-add-tile:hover { border-color: var(--accent); color: var(--text); }
 
 /* ---------- Bottom bar ---------- */
+/* Klebt am unteren Bildschirmrand; die Fußzeile darunter steht nur am
+   Seitenende und läuft nicht mit (sonst frisst sie auf dem Handy Platz). */
 .bottom-bar {
   position: sticky;
-  bottom: var(--footer-h);
+  bottom: 0;
   z-index: 15;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 16px;
-  height: var(--bottombar-h);
-  padding: 0 16px;
+  height: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px));
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
   background: var(--bg-elevated);
   border-top: 1px solid var(--border);
 }
@@ -1289,11 +1307,13 @@ body.admin-route .bottom-bar { display: none; }
 /* ---------- Footer ---------- */
 .app-footer {
   flex: 0 0 auto;
-  height: var(--footer-h);
+  min-height: var(--footer-h);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 8px 20px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   font-size: 0.78rem;
   color: var(--text-muted);
   background: var(--bg);
@@ -1303,6 +1323,7 @@ body.admin-route .bottom-bar { display: none; }
 .footer-link {
   color: var(--text-muted);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .footer-link:hover { color: var(--text); text-decoration: underline; }
@@ -1924,7 +1945,7 @@ button.footer-link {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--bottombar-h) + var(--footer-h) + 16px);
+  bottom: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px) + 16px);
   transform: translateX(-50%);
   background: var(--bg-elevated-2);
   border: 1px solid var(--border);
@@ -1941,9 +1962,42 @@ button.footer-link {
 
 @media (min-width: 720px) {
   .category-list { padding: 0 24px; }
-  .app-header { padding: 0 24px; }
-  .bottom-bar { padding: 0 24px; }
+  .app-header { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .bottom-bar { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .ad-area { margin-left: 24px; margin-right: 24px; }
+}
+
+/* ---------- Handy hochkant: schlankere Leisten ---------- */
+@media (max-width: 600px) {
+  :root { --header-h: 56px; --bottombar-h: 64px; }
+  .stop-all-btn { padding: 10px 14px; }
+  .app-footer { gap: 6px 16px; }
+
+  .consent-banner { gap: 10px; padding: 10px 16px; }
+  .consent-banner p { flex-basis: 100%; font-size: 0.8rem; line-height: 1.4; }
+  .consent-actions { width: 100%; gap: 8px; margin-left: 0; }
+  .consent-actions .btn-consent,
+  .consent-actions .btn-consent-buy { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 0.82rem; }
+  .consent-actions .btn-consent-buy { flex-basis: 100%; }
+}
+
+/* ---------- Handy quer (wenig Höhe): Kopf scrollt mit weg,
+   Bedienleiste und Cookie-Banner werden kompakt ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --header-h: 48px; --bottombar-h: 52px; }
+  /* relative statt sticky: läuft nicht mit, bleibt aber Bezugsrahmen
+     für das absolut positionierte Plus-Menü. */
+  .app-header { position: relative; }
+  .icon-btn { width: 36px; height: 36px; font-size: 1.3rem; }
+  .logo-lockup { height: 24px; }
+  .main-content { padding-top: 10px; padding-bottom: 16px; }
+  .stop-all-btn { padding: 7px 14px; }
+
+  .consent-banner { gap: 6px 12px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+  .consent-banner p { flex: 1 1 100%; font-size: 0.74rem; line-height: 1.35; }
+  .consent-actions { gap: 8px; }
+  .consent-actions .btn-consent,
+  .consent-actions .btn-consent-buy { min-width: 0; padding: 5px 14px; font-size: 0.78rem; }
 }
 
 /* ---------- Standalone legal pages (impressum/datenschutz/agb) ---------- */
