@@ -191,6 +191,17 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
+/* Auf dem Handy blendet js/header.js den Kopf beim Runterscrollen aus und
+   beim Hochscrollen wieder ein; am Desktop bleibt er immer stehen. Die
+   Media-Query muss zu der in js/header.js passen. */
+@media (max-width: 719px), (max-height: 500px) {
+  .app-header { transition: transform 0.22s ease; }
+  .app-header.header-hidden { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-header { transition: none; }
+}
+
 .logo {
   display: flex;
   align-items: center;
@@ -1981,13 +1992,10 @@ button.footer-link {
   .consent-actions .btn-consent-buy { flex-basis: 100%; }
 }
 
-/* ---------- Handy quer (wenig Höhe): Kopf scrollt mit weg,
-   Bedienleiste und Cookie-Banner werden kompakt ---------- */
+/* ---------- Handy quer (wenig Höhe): Bedienleiste, Kopf und
+   Cookie-Banner werden kompakt ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --header-h: 48px; --bottombar-h: 52px; }
-  /* relative statt sticky: läuft nicht mit, bleibt aber Bezugsrahmen
-     für das absolut positionierte Plus-Menü. */
-  .app-header { position: relative; }
   .icon-btn { width: 36px; height: 36px; font-size: 1.3rem; }
   .logo-lockup { height: 24px; }
   .main-content { padding-top: 10px; padding-bottom: 16px; }
