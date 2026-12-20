@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Edytuj jingiel",
     "addToCategoryTitle": "Dodaj jingiel do tej kategorii",
-    "dragHandleTitle": "Przeciągnij, aby zmienić kolejność"
+    "dragHandleTitle": "Przeciągnij, aby przenieść – także do innej kategorii",
+    "movedToCategory": "Jingle przeniesiony do „{name}”."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Koniec (sek.)",
     "selectionHint": "Zaznaczono: {selected} sek. z {total} sek.",
     "reset": "Resetuj",
-    "preview": "Odsłuch",
-    "stopPreview": "⏹ Stop",
-    "playOriginal": "Odtwórz oryginał",
-    "scrubberLabel": "Pozycja odtwarzania",
-    "saved": "Przycięcie zapisane."
+    "preview": "Odsłuchaj zaznaczenie",
+    "stopPreview": "Stop",
+    "saved": "Przycięcie zapisane.",
+    "positionTitle": "Bieżąca pozycja",
+    "overviewLabel": "Cały utwór",
+    "overviewHint": "Dotknij lub przeciągnij, aby wybrać pozycję",
+    "zoomLabel": "Lupa",
+    "zoomHint": "Przeciągnij = precyzyjne przewijanie · przeciągnij chorągiewkę = przesuń początek/koniec",
+    "transportLabel": "Odtwarzanie",
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "stepBack": "{step} wstecz",
+    "stepForward": "{step} do przodu",
+    "startMarker": "Znacznik początku",
+    "endMarker": "Znacznik końca",
+    "setStart": "Początek tutaj",
+    "setStartTitle": "Ustaw początek na bieżącej pozycji",
+    "setEnd": "Koniec tutaj",
+    "setEndTitle": "Ustaw koniec na bieżącej pozycji",
+    "gotoStart": "Przejdź do początku",
+    "gotoEnd": "Przejdź do końca",
+    "keysHint": "Klawiatura: spacja = odtwórz/pauza · ←/→ = 0,1 s (Shift: 1 s, Alt: 0,01 s) · S = ustaw początek · E = ustaw koniec",
+    "startShort": "Początek",
+    "endShort": "Koniec"
   },
   "account": {
     "dialogTitle": "Konto i synchronizacja",
@@ -477,11 +497,11 @@
     "toggleTitle": "Instrukcja i pomoc",
     "gettingStarted": {
       "title": "Pierwsze kroki",
-      "body": "Najpierw utwórz nową kategorię za pomocą menu + w prawym górnym rogu, np. „Brawa” lub „Efekty”. Następnie otwórz menu + ponownie i wybierz „Nowy jingiel”, aby przesłać plik audio i przypisać go do tej kategorii. Na ekranie głównym wystarczy dotknąć przycisku Random w danej kategorii, aby odtworzyć losowy jingiel z tej kategorii – w razie potrzeby możesz to później zmienić w ustawieniach kategorii na stałą kolejność odtwarzania."
+      "body": "Najpierw utwórz nową kategorię za pomocą menu + w prawym górnym rogu, np. „Brawa” lub „Efekty”. Następnie otwórz menu + ponownie i wybierz „Nowy jingiel”, aby przesłać plik audio i przypisać go do tej kategorii. Na ekranie głównym wystarczy dotknąć przycisku Random w danej kategorii, aby odtworzyć losowy jingiel z tej kategorii – w razie potrzeby możesz to później zmienić w ustawieniach kategorii na stałą kolejność odtwarzania. Jingle przesuwasz uchwytem ⠿ na kafelku – w obrębie rzędu lub do innej kategorii; kategorie strzałkami w ich nagłówku."
     },
     "trimming": {
       "title": "Przycinanie jingla",
-      "body": "Podczas edycji jingla otwórz edytor przycinania z widokiem przebiegu fali za pomocą „✂️ Przytnij…”. Przeciągnij oba znaczniki początku i końca w wybrane miejsce lub dotknij bezpośrednio przebiegu fali, aby przesunąć tam najbliższy znacznik. „▶ Odsłuch” odtwarza tylko przycięty fragment, „▶ Odtwórz oryginał” całą oryginalną ścieżkę, a „Zapisz” zapisuje przycięcie do odtwarzania na tablicy dźwięków."
+      "body": "Podczas edycji jingla otwórz edytor przyciskiem „Przytnij…”. U góry widzisz cały utwór: dotknij lub przeciągnij, aby wybrać pozycję (czerwona linia); białe uchwyty to początek i koniec. Poniżej lupa pokazuje mały fragment wokół pozycji (od 20 s do 0,5 s) – przeciąganie przewija precyzyjnie, a chorągiewki u góry przesuwają początek/koniec. Odtwarzaniem/pauzą, krokami ±1 s, ±0,1 s i ±0,01 s oraz „Początek tutaj”/„Koniec tutaj” trafisz dokładnie w miejsce; wartości możesz też wpisać. „Odsłuchaj zaznaczenie” odtwarza tylko fragment, „Zapisz” stosuje go w soundboardzie. Na komputerze: spacja = odtwórz/pauza, ←/→ = 0,1 s, S/E = ustaw początek/koniec."
     },
     "sync": {
       "title": "Konfiguracja synchronizacji w chmurze",

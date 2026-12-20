@@ -525,7 +525,7 @@
     for (const jingle of jingles) {
       scroll.appendChild(renderJingleItem(jingle));
     }
-    attachDragReorder(scroll, cat.id);
+    scroll.dataset.categoryId = String(cat.id);
     wireScrollFade(scroll);
 
     const addQuickBtn = document.createElement('button');
@@ -743,81 +743,213 @@
     return item;
   }
 
-  // ---- Drag-and-drop reordering within a category (Phase 11) ----
-  // Pointer Events (not native HTML5 drag-and-drop, which mobile Safari/
-  // Chrome don't fire reliably for touch) so the same code path handles
-  // mouse and touch, mirroring js/trim.js's marker-dragging pattern.
-  // The dragged tile itself is repositioned live to track the drop target
-  // (dimmed via .jingle-item-dragging) while a floating ghost clone tracks
-  // the actual pointer/finger, so there's always a clear "what's being
-  // held" cue even where a finger occludes the tile underneath it.
-  function attachDragReorder(scrollEl, categoryId) {
-    let drag = null;
+  // ---- Drag & Drop für Jingles: innerhalb einer Kategorie und in andere ----
+  // Pointer Events statt nativem HTML5-DnD (auf Touch unzuverlässig), so
+  // dass Maus und Finger denselben Weg nehmen. Die Kachel selbst wandert
+  // gedimmt an die Zielposition, ein schwebender Ghost folgt dem Zeiger.
+  //
+  // move/up/cancel hängen während des Ziehens am window, nicht am Griff:
+  // Die Kachel wird beim Umsortieren im DOM verschoben, und dabei hebt der
+  // Browser ein setPointerCapture auf. Vorher kam das pointerup deshalb oft
+  // nie an, und die Ghost-Grafik blieb mitten auf der Seite hängen.
+  const JINGLE_DRAG_EDGE = 64; // px vom Rand, ab dem die Seite mitscrollt
+  let jingleDrag = null;
 
-    scrollEl.addEventListener('pointerdown', (e) => {
-      const handle = e.target.closest('.jingle-drag-handle');
-      if (!handle) return;
-      const item = handle.closest('.jingle-item');
-      if (!item) return;
-      e.preventDefault();
+  function categoryByKey(key) {
+    return state.categories.find((c) => String(c.id) === String(key)) || null;
+  }
 
-      const rect = item.getBoundingClientRect();
-      const ghost = item.querySelector('.jingle-btn').cloneNode(true);
-      ghost.classList.add('jingle-drag-ghost');
-      ghost.style.width = `${rect.width}px`;
-      ghost.style.left = `${rect.left}px`;
-      ghost.style.top = `${rect.top}px`;
-      document.body.appendChild(ghost);
+  function jingleIdsIn(scrollEl) {
+    return Array.from(scrollEl.querySelectorAll('.jingle-item')).map((el) => el.dataset.jingleId).filter(Boolean);
+  }
 
-      item.classList.add('jingle-item-dragging');
-
-      drag = {
-        item,
-        ghost,
-        offsetX: e.clientX - rect.left,
-        offsetY: e.clientY - rect.top,
-      };
-      handle.setPointerCapture(e.pointerId);
-    });
-
-    scrollEl.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      drag.ghost.style.left = `${e.clientX - drag.offsetX}px`;
-      drag.ghost.style.top = `${e.clientY - drag.offsetY}px`;
-
-      const siblings = Array.from(scrollEl.querySelectorAll('.jingle-item')).filter((el) => el !== drag.item);
-      for (const sib of siblings) {
-        const r = sib.getBoundingClientRect();
-        if (e.clientX < r.left + r.width / 2) {
-          if (sib.previousElementSibling !== drag.item) scrollEl.insertBefore(drag.item, sib);
-          return;
-        }
+  function placeDraggedJingle(scrollEl, clientX) {
+    const item = jingleDrag.item;
+    const siblings = Array.from(scrollEl.querySelectorAll('.jingle-item')).filter((el) => el !== item);
+    for (const sib of siblings) {
+      const r = sib.getBoundingClientRect();
+      if (clientX < r.left + r.width / 2) {
+        if (sib.previousElementSibling !== item) scrollEl.insertBefore(item, sib);
+        return;
       }
-      // Past every sibling's midpoint -> last slot, right before the
-      // always-present "+" add-jingle button at the end of the row.
-      const addBtn = scrollEl.querySelector('.add-jingle-quick');
-      if (drag.item.nextElementSibling !== addBtn) scrollEl.insertBefore(drag.item, addBtn);
-    });
+    }
+    // Hinter allen anderen -> letzter Platz vor dem "+"-Knopf der Zeile.
+    const addBtn = scrollEl.querySelector('.add-jingle-quick');
+    if (addBtn) {
+      if (item.nextElementSibling !== addBtn) scrollEl.insertBefore(item, addBtn);
+    } else if (scrollEl.lastElementChild !== item) {
+      scrollEl.appendChild(item);
+    }
+  }
 
-    async function endDrag() {
-      if (!drag) return;
-      const { item, ghost } = drag;
-      item.classList.remove('jingle-item-dragging');
-      ghost.remove();
-      drag = null;
+  function updateJingleDragTarget(x, y) {
+    const hit = document.elementFromPoint(x, y);
+    const row = hit ? hit.closest('.category-row') : null;
+    const target = row && categoryListEl.contains(row) ? row : null;
+    if (target !== jingleDrag.targetRow) {
+      if (jingleDrag.targetRow) jingleDrag.targetRow.classList.remove('jingle-drop-target');
+      jingleDrag.targetRow = target;
+      if (target && target.dataset.categoryId !== jingleDrag.fromCategoryId) target.classList.add('jingle-drop-target');
+    }
+    if (!target) return;
+    const scrollEl = target.querySelector('.jingle-scroll');
+    if (!scrollEl) return;
+    jingleDrag.targetScroll = scrollEl;
+    placeDraggedJingle(scrollEl, x);
+  }
 
-      const orderedIds = Array.from(scrollEl.querySelectorAll('.jingle-item'))
-        .map((el) => el.dataset.jingleId)
-        .filter(Boolean);
-      await RJDB.reorderJingles(orderedIds);
-      const byId = new Map((state.jinglesByCategory.get(categoryId) || []).map((j) => [j.id, j]));
-      state.jinglesByCategory.set(categoryId, orderedIds.map((id) => byId.get(id)).filter(Boolean));
-      RJSync.pushSoon();
+  // Seite (hoch/runter) und Zielzeile (links/rechts) scrollen mit, wenn
+  // der Zeiger nahe am Rand steht - sonst kämen weit entfernte Kategorien
+  // oder Plätze am Ende einer langen Zeile nie in Reichweite.
+  function jingleDragAutoScroll() {
+    if (!jingleDrag) return;
+    const { lastX: x, lastY: y } = jingleDrag;
+    const bar = document.querySelector('.bottom-bar');
+    const barVisible = bar && getComputedStyle(bar).display !== 'none';
+    const bottom = barVisible ? bar.getBoundingClientRect().top : window.innerHeight;
+    let dy = 0;
+    if (y < JINGLE_DRAG_EDGE) dy = -Math.min(24, Math.ceil((JINGLE_DRAG_EDGE - y) / 3));
+    else if (y > bottom - JINGLE_DRAG_EDGE) dy = Math.min(24, Math.ceil((y - (bottom - JINGLE_DRAG_EDGE)) / 3));
+    let moved = false;
+    if (dy) {
+      const before = window.scrollY;
+      window.scrollBy(0, dy);
+      moved = window.scrollY !== before;
+    }
+    const scrollEl = jingleDrag.targetScroll;
+    if (scrollEl) {
+      const r = scrollEl.getBoundingClientRect();
+      if (y >= r.top - 20 && y <= r.bottom + 20) {
+        const before = scrollEl.scrollLeft;
+        if (x < r.left + 36) scrollEl.scrollLeft -= 10;
+        else if (x > r.right - 36) scrollEl.scrollLeft += 10;
+        moved = moved || scrollEl.scrollLeft !== before;
+      }
+    }
+    if (moved) updateJingleDragTarget(x, y);
+    jingleDrag.raf = requestAnimationFrame(jingleDragAutoScroll);
+  }
+
+  function onJingleDragMove(e) {
+    if (!jingleDrag || e.pointerId !== jingleDrag.pointerId) return;
+    e.preventDefault();
+    jingleDrag.lastX = e.clientX;
+    jingleDrag.lastY = e.clientY;
+    jingleDrag.ghost.style.left = `${e.clientX - jingleDrag.offsetX}px`;
+    jingleDrag.ghost.style.top = `${e.clientY - jingleDrag.offsetY}px`;
+    updateJingleDragTarget(e.clientX, e.clientY);
+  }
+
+  function onJingleDragKey(e) {
+    if (e.key === 'Escape') onJingleDragEnd(null, true);
+  }
+
+  async function onJingleDragEnd(e, cancelled = false) {
+    if (!jingleDrag) return;
+    if (e && e.pointerId != null && e.pointerId !== jingleDrag.pointerId) return;
+    const drag = jingleDrag;
+    jingleDrag = null;
+    cancelAnimationFrame(drag.raf);
+    window.removeEventListener('pointermove', onJingleDragMove);
+    window.removeEventListener('pointerup', onJingleDragEnd);
+    window.removeEventListener('pointercancel', onJingleDragEnd);
+    window.removeEventListener('blur', onJingleDragEnd);
+    document.removeEventListener('keydown', onJingleDragKey);
+    document.body.classList.remove('is-dragging-jingle');
+    drag.item.classList.remove('jingle-item-dragging');
+    if (drag.targetRow) drag.targetRow.classList.remove('jingle-drop-target');
+    // Sicherheitsnetz: nie einen verwaisten Ghost stehen lassen.
+    document.querySelectorAll('.jingle-drag-ghost').forEach((g) => g.remove());
+
+    // Abgebrochen (Esc, Fenster verlassen, Browser-Abbruch): alles zurück.
+    const toScroll = drag.item.closest('.jingle-scroll');
+    if (cancelled || (e && e.type !== 'pointerup') || !toScroll) {
+      render();
+      return;
     }
 
-    scrollEl.addEventListener('pointerup', endDrag);
-    scrollEl.addEventListener('pointercancel', endDrag);
+    const fromCat = categoryByKey(drag.fromCategoryId);
+    const toCat = categoryByKey(toScroll.dataset.categoryId);
+    if (!fromCat || !toCat) { render(); return; }
+    const toIds = jingleIdsIn(toScroll);
+    try {
+      if (fromCat === toCat) {
+        await RJDB.reorderJingles(toIds);
+        const byId = new Map((state.jinglesByCategory.get(fromCat.id) || []).map((j) => [String(j.id), j]));
+        const list = toIds.map((id) => byId.get(id)).filter(Boolean);
+        list.forEach((j, i) => { j.order = i; });
+        state.jinglesByCategory.set(fromCat.id, list);
+      } else {
+        const fromScroll = categoryListEl.querySelector(`.jingle-scroll[data-category-id="${CSS.escape(String(fromCat.id))}"]`);
+        const fromIds = fromScroll ? jingleIdsIn(fromScroll) : [];
+        const all = new Map();
+        for (const j of [...(state.jinglesByCategory.get(fromCat.id) || []), ...(state.jinglesByCategory.get(toCat.id) || [])]) {
+          all.set(String(j.id), j);
+        }
+        const jingle = all.get(drag.jingleId);
+        if (!jingle) { render(); return; }
+        await RJDB.updateJingle(jingle.id, { categoryId: toCat.id });
+        jingle.categoryId = toCat.id;
+        await RJDB.reorderJingles(toIds);
+        await RJDB.reorderJingles(fromIds);
+        const toList = toIds.map((id) => all.get(id)).filter(Boolean);
+        const fromList = fromIds.map((id) => all.get(id)).filter(Boolean);
+        toList.forEach((j, i) => { j.order = i; });
+        fromList.forEach((j, i) => { j.order = i; });
+        state.jinglesByCategory.set(toCat.id, toList);
+        state.jinglesByCategory.set(fromCat.id, fromList);
+        // Neu zeichnen: Farbe, Jingle-Anzahl und Random-Knopf beider
+        // Kategorien hängen an der Zuordnung.
+        render();
+        showToast(RJI18n.t('jingle.movedToCategory', { name: toCat.name }));
+      }
+      RJSync.pushSoon();
+    } catch (err) {
+      console.error('Jingle verschieben fehlgeschlagen', err);
+      render();
+    }
   }
+
+  categoryListEl.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('.jingle-drag-handle');
+    if (!handle || jingleDrag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const item = handle.closest('.jingle-item');
+    const scrollEl = item ? item.closest('.jingle-scroll') : null;
+    if (!scrollEl) return;
+    e.preventDefault();
+
+    const rect = item.getBoundingClientRect();
+    const ghost = item.querySelector('.jingle-btn').cloneNode(true);
+    ghost.classList.add('jingle-drag-ghost');
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    document.body.appendChild(ghost);
+    item.classList.add('jingle-item-dragging');
+    document.body.classList.add('is-dragging-jingle');
+
+    jingleDrag = {
+      item,
+      ghost,
+      jingleId: item.dataset.jingleId,
+      pointerId: e.pointerId,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      fromCategoryId: scrollEl.dataset.categoryId,
+      targetRow: null,
+      targetScroll: scrollEl,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      raf: 0,
+    };
+    window.addEventListener('pointermove', onJingleDragMove, { passive: false });
+    window.addEventListener('pointerup', onJingleDragEnd);
+    window.addEventListener('pointercancel', onJingleDragEnd);
+    window.addEventListener('blur', onJingleDragEnd);
+    document.addEventListener('keydown', onJingleDragKey);
+    jingleDrag.raf = requestAnimationFrame(jingleDragAutoScroll);
+  });
 
   function categoryColorOf(categoryId) {
     const cat = state.categories.find((c) => c.id === categoryId);

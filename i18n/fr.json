@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Modifier le jingle",
     "addToCategoryTitle": "Ajouter un jingle à cette catégorie",
-    "dragHandleTitle": "Faites glisser pour réorganiser"
+    "dragHandleTitle": "Glisser pour déplacer – aussi vers une autre catégorie",
+    "movedToCategory": "Jingle déplacé vers « {name} »."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Fin (sec.)",
     "selectionHint": "Sélection : {selected} s sur {total} s",
     "reset": "Réinitialiser",
-    "preview": "Écouter",
-    "stopPreview": "⏹ Arrêter",
-    "playOriginal": "Lire l'original",
-    "scrubberLabel": "Position de lecture",
-    "saved": "Découpe enregistrée."
+    "preview": "Écouter la sélection",
+    "stopPreview": "Arrêter",
+    "saved": "Découpe enregistrée.",
+    "positionTitle": "Position actuelle",
+    "overviewLabel": "Piste entière",
+    "overviewHint": "Touchez ou glissez pour choisir la position",
+    "zoomLabel": "Loupe",
+    "zoomHint": "Glisser = avance fine · glisser un fanion = déplacer début/fin",
+    "transportLabel": "Lecture",
+    "play": "Lire",
+    "pause": "Pause",
+    "stepBack": "Reculer de {step}",
+    "stepForward": "Avancer de {step}",
+    "startMarker": "Marque de début",
+    "endMarker": "Marque de fin",
+    "setStart": "Début ici",
+    "setStartTitle": "Placer le début à la position actuelle",
+    "setEnd": "Fin ici",
+    "setEndTitle": "Placer la fin à la position actuelle",
+    "gotoStart": "Aller au début",
+    "gotoEnd": "Aller à la fin",
+    "keysHint": "Clavier : Espace = lecture/pause · ←/→ = 0,1 s (Maj : 1 s, Alt : 0,01 s) · S = définir le début · E = définir la fin",
+    "startShort": "Début",
+    "endShort": "Fin"
   },
   "account": {
     "dialogTitle": "Compte & synchronisation",
@@ -477,11 +497,11 @@
     "toggleTitle": "Guide et aide",
     "gettingStarted": {
       "title": "Premiers pas",
-      "body": "Commencez par créer une nouvelle catégorie via le menu + en haut à droite, p. ex. « Applaudissements » ou « Effets ». Ouvrez ensuite à nouveau le menu + et choisissez « Nouveau jingle » pour importer un fichier audio et l'associer à cette catégorie. Sur l'écran principal, il suffit de toucher le bouton Random d'une catégorie pour lire l'un de ses jingles au hasard – vous pourrez ensuite passer à un ordre de lecture fixe dans les paramètres de la catégorie si vous le souhaitez."
+      "body": "Commencez par créer une nouvelle catégorie via le menu + en haut à droite, p. ex. « Applaudissements » ou « Effets ». Ouvrez ensuite à nouveau le menu + et choisissez « Nouveau jingle » pour importer un fichier audio et l'associer à cette catégorie. Sur l'écran principal, il suffit de toucher le bouton Random d'une catégorie pour lire l'un de ses jingles au hasard – vous pourrez ensuite passer à un ordre de lecture fixe dans les paramètres de la catégorie si vous le souhaitez. Déplacez les jingles avec la poignée ⠿ sur la tuile – dans la rangée ou vers une autre catégorie ; les catégories avec les flèches de leur en-tête."
     },
     "trimming": {
       "title": "Découper un jingle",
-      "body": "Lors de la modification d'un jingle, ouvrez l'éditeur de découpe via « ✂️ Découper… » pour afficher sa forme d'onde. Faites glisser les deux marqueurs de début et de fin à la position souhaitée, ou touchez directement la forme d'onde pour déplacer le marqueur le plus proche à cet endroit. « ▶ Écouter » ne lit que l'extrait découpé, « ▶ Lire l'original » lit le fichier original complet, et « Enregistrer » applique la découpe pour la lecture dans le soundboard."
+      "body": "En modifiant un jingle, ouvrez l’éditeur via « Découper… ». En haut, la piste entière : touchez ou glissez pour choisir la position (ligne rouge) ; les poignées blanches sont le début et la fin. En dessous, la loupe montre une petite zone autour de la position (20 s à 0,5 s) – glisser fait avancer finement, les fanions en haut déplacent début/fin. Avec lecture/pause, les pas ±1 s, ±0,1 s et ±0,01 s et « Début ici »/« Fin ici », vous tombez pile au bon endroit ; vous pouvez aussi saisir les valeurs. « Écouter la sélection » ne joue que l’extrait, « Enregistrer » l’applique au soundboard. Sur ordinateur : Espace = lecture/pause, ←/→ = 0,1 s, S/E = définir début/fin."
     },
     "sync": {
       "title": "Configurer la synchronisation cloud",

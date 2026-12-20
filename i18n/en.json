@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Edit jingle",
     "addToCategoryTitle": "Add a jingle to this category",
-    "dragHandleTitle": "Drag to reorder"
+    "dragHandleTitle": "Drag to move – also into another category",
+    "movedToCategory": "Jingle moved to “{name}”."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "End (sec.)",
     "selectionHint": "Selected: {selected} sec. of {total} sec.",
     "reset": "Reset",
-    "preview": "Preview",
-    "stopPreview": "⏹ Stop",
-    "playOriginal": "Play original",
-    "scrubberLabel": "Playback position",
-    "saved": "Trim saved."
+    "preview": "Preview selection",
+    "stopPreview": "Stop",
+    "saved": "Trim saved.",
+    "positionTitle": "Current position",
+    "overviewLabel": "Whole track",
+    "overviewHint": "Tap or drag to choose the position",
+    "zoomLabel": "Magnifier",
+    "zoomHint": "Drag = fine scrub · drag a flag = move start/end",
+    "transportLabel": "Playback",
+    "play": "Play",
+    "pause": "Pause",
+    "stepBack": "Back {step}",
+    "stepForward": "Forward {step}",
+    "startMarker": "Start marker",
+    "endMarker": "End marker",
+    "setStart": "Start here",
+    "setStartTitle": "Set start to the current position",
+    "setEnd": "End here",
+    "setEndTitle": "Set end to the current position",
+    "gotoStart": "Jump to start",
+    "gotoEnd": "Jump to end",
+    "keysHint": "Keyboard: Space = play/pause · ←/→ = 0.1 s (Shift: 1 s, Alt: 0.01 s) · S = set start · E = set end",
+    "startShort": "Start",
+    "endShort": "End"
   },
   "account": {
     "dialogTitle": "Account & sync",
@@ -477,11 +497,11 @@
     "toggleTitle": "Guide & Help",
     "gettingStarted": {
       "title": "Getting Started",
-      "body": "Start by creating a new category via the +-menu in the top right, e.g. \"Applause\" or \"Effects\". Then open the +-menu again and choose \"New jingle\" to upload an audio file and assign it to that category. On the main screen, just tap a category's Random button to play one of its jingles at random — you can switch that to a fixed play-through order later in the category settings if you prefer."
+      "body": "Start by creating a new category via the +-menu in the top right, e.g. \"Applause\" or \"Effects\". Then open the +-menu again and choose \"New jingle\" to upload an audio file and assign it to that category. On the main screen, just tap a category's Random button to play one of its jingles at random — you can switch that to a fixed play-through order later in the category settings if you prefer. Move jingles with the ⠿ grip on the tile – within the row or onto another category; move categories with the arrows in their header."
     },
     "trimming": {
       "title": "Trimming a Jingle",
-      "body": "While editing a jingle, open the trim editor via \"✂️ Trim…\" to see its waveform. Drag the two markers at the start and end to the position you want, or tap directly on the waveform to move the nearest marker there. \"▶ Preview\" plays back only the trimmed section, \"▶ Play original\" plays the full original file, and \"Save\" applies the trim for playback on the soundboard."
+      "body": "While editing a jingle, open the editor via “Trim…”. At the top you see the whole track: tap or drag there to choose the position (red line); the white handles are start and end. Below, the magnifier shows a small section around the position (20 s down to 0.5 s) – dragging scrubs finely, and the flags at the top move start/end. Use play/pause, the ±1 s, ±0.1 s and ±0.01 s steps and “Start here”/“End here” to hit the exact spot; you can also type values. “Preview selection” plays only the section, and “Save” applies it to the soundboard. On a computer: Space = play/pause, ←/→ = 0.1 s, S/E = set start/end."
     },
     "sync": {
       "title": "Setting Up Cloud Sync",

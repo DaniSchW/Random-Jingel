@@ -613,55 +613,86 @@
   </form>
 </dialog>
 
-<!-- Trim editor (Phase 6): waveform + draggable start/end markers. Only
-     ever opened for an existing (already-uploaded) jingle. -->
+<!-- Zuschnitt-Editor: Übersicht des ganzen Titels + Lupe um die aktuelle
+     Position, Play/Pause, Feinschritte und Start/Ende "hier setzen". Es wird
+     nur trimStart/trimEnd gespeichert, die Audiodatei bleibt unverändert. -->
 <dialog id="trimDialog" class="app-dialog trim-dialog">
-  <form method="dialog">
-    <h2 data-i18n="trim.title">Jingle zuschneiden</h2>
-    <p id="trimJingleName" class="field-hint" style="margin-top: -4px;"></p>
-
-    <p id="trimLoading" class="field-hint" data-i18n="trim.loading">Wellenform wird geladen…</p>
-    <div id="trimWaveformWrap" class="trim-waveform-wrap">
-      <canvas id="trimCanvas" class="trim-canvas"></canvas>
-      <div id="trimOriginalProgress" class="trim-original-progress"></div>
-      <div id="trimSelection" class="trim-selection"></div>
-      <div id="trimHandleStart" class="trim-handle trim-handle-start" tabindex="0" role="slider" aria-label="Start" data-i18n-aria-label="trim.startLabel"></div>
-      <div id="trimHandleEnd" class="trim-handle trim-handle-end" tabindex="0" role="slider" aria-label="Ende" data-i18n-aria-label="trim.endLabel"></div>
-    </div>
-    <!-- Dedicated playback scrubber: a conventional player seek bar,
-         deliberately separate from the start/end trim markers above so
-         scrubbing around a long original to find a spot never nudges a
-         marker by accident. Click the track to jump, drag the thumb to
-         scrub, or focus it and use the arrow keys. -->
-    <div id="trimScrubber" class="trim-scrubber">
-      <div id="trimScrubberTrack" class="trim-scrubber-track">
-        <div id="trimScrubberFill" class="trim-scrubber-fill"></div>
-        <div id="trimScrubberThumb" class="trim-scrubber-thumb" tabindex="0" role="slider" aria-label="Wiedergabeposition" data-i18n-aria-label="trim.scrubberLabel" aria-valuemin="0"></div>
+  <form method="dialog" novalidate>
+    <div class="trim-header">
+      <div class="trim-title">
+        <h2 data-i18n="trim.title">Jingle zuschneiden</h2>
+        <p id="trimJingleName" class="field-hint trim-name"></p>
+      </div>
+      <div class="trim-clock" title="Aktuelle Position" data-i18n-title="trim.positionTitle">
+        <span id="trimTimeNow">0:00,00</span><span class="trim-clock-total"> / <span id="trimTimeTotal">0:00,00</span></span>
       </div>
     </div>
-    <p id="trimOriginalTime" class="field-hint trim-original-time hidden"></p>
 
-    <div class="trim-fields">
-      <label class="field">
-        <span data-i18n="trim.startLabel">Start (Sek.)</span>
-        <input id="trimStartInput" type="number" min="0" step="0.1">
-      </label>
-      <label class="field">
-        <span data-i18n="trim.endLabel">Ende (Sek.)</span>
-        <input id="trimEndInput" type="number" min="0" step="0.1">
-      </label>
+    <p id="trimLoading" class="field-hint" data-i18n="trim.loading">Wellenform wird geladen…</p>
+
+    <div class="trim-section-label">
+      <span data-i18n="trim.overviewLabel">Gesamter Titel</span>
+      <span class="trim-section-hint" data-i18n="trim.overviewHint">Tippen oder ziehen, um die Position zu wählen</span>
+    </div>
+    <div id="trimWaveformWrap" class="trim-waveform-wrap">
+      <canvas id="trimCanvas" class="trim-canvas"></canvas>
+      <div id="trimShadeLeft" class="trim-shade"></div>
+      <div id="trimShadeRight" class="trim-shade"></div>
+      <div id="trimZoomWindow" class="trim-zoom-window"></div>
+      <div id="trimPlayhead" class="trim-playhead"></div>
+      <div id="trimHandleStart" class="trim-handle trim-handle-start" tabindex="0" role="slider" aria-label="Startmarke" data-i18n-aria-label="trim.startMarker"></div>
+      <div id="trimHandleEnd" class="trim-handle trim-handle-end" tabindex="0" role="slider" aria-label="Endmarke" data-i18n-aria-label="trim.endMarker"></div>
+    </div>
+
+    <div class="trim-section-label">
+      <span data-i18n="trim.zoomLabel">Lupe</span>
+      <span class="trim-section-hint" data-i18n="trim.zoomHint">Ziehen = fein spulen · Fähnchen ziehen = Start/Ende verschieben</span>
+      <div class="trim-zoom-levels" role="group" aria-label="Lupe" data-i18n-aria-label="trim.zoomLabel">
+        <button type="button" class="trim-chip" data-zoom="20">20 s</button>
+        <button type="button" class="trim-chip" data-zoom="5">5 s</button>
+        <button type="button" class="trim-chip" data-zoom="2">2 s</button>
+        <button type="button" class="trim-chip" data-zoom="0.5">0,5 s</button>
+      </div>
+    </div>
+    <div id="trimZoomWrap" class="trim-zoom-wrap">
+      <canvas id="trimZoomCanvas" class="trim-canvas"></canvas>
+    </div>
+
+    <div class="trim-transport" role="group" aria-label="Wiedergabe" data-i18n-aria-label="trim.transportLabel">
+      <button type="button" class="trim-step" data-step="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5 5 12l6 5.5"/><path d="M19 6.5 13 12l6 5.5"/></svg><span>1 s</span></button>
+      <button type="button" class="trim-step" data-step="-0.1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg><span>0,1 s</span></button>
+      <button type="button" class="trim-step trim-step-fine" data-step="-0.01"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5 10.5 12l3.5 3.5"/></svg><span>0,01 s</span></button>
+      <button type="button" id="trimPlayPauseBtn" class="trim-play" title="Abspielen" data-i18n-title="trim.play"><svg class="icon icon-filled" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg></button>
+      <button type="button" class="trim-step trim-step-fine" data-step="0.01"><span>0,01 s</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8.5 13.5 12 10 15.5"/></svg></button>
+      <button type="button" class="trim-step" data-step="0.1"><span>0,1 s</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></button>
+      <button type="button" class="trim-step" data-step="1"><span>1 s</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5 11 12l-6 5.5"/><path d="M13 6.5 19 12l-6 5.5"/></svg></button>
+    </div>
+
+    <div class="trim-markers">
+      <div class="trim-marker trim-marker-start field">
+        <label for="trimStartInput" data-i18n="trim.startLabel">Start (Sek.)</label>
+        <div class="trim-marker-row">
+          <input id="trimStartInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <button type="button" id="trimSetStartBtn" class="btn trim-set-btn" title="Start auf die aktuelle Position setzen" data-i18n-title="trim.setStartTitle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16"/><path d="M6 5h10l-2.5 3.5L16 12H6"/></svg><span data-i18n="trim.setStart">Start hier</span></button>
+          <button type="button" id="trimGotoStartBtn" class="trim-goto-btn" title="Zum Start springen" data-i18n-title="trim.gotoStart" aria-label="Zum Start springen" data-i18n-aria-label="trim.gotoStart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M18 6.5 11 12l7 5.5"/></svg></button>
+        </div>
+      </div>
+      <div class="trim-marker trim-marker-end field">
+        <label for="trimEndInput" data-i18n="trim.endLabel">Ende (Sek.)</label>
+        <div class="trim-marker-row">
+          <input id="trimEndInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <button type="button" id="trimSetEndBtn" class="btn trim-set-btn" title="Ende auf die aktuelle Position setzen" data-i18n-title="trim.setEndTitle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4v16"/><path d="M18 5H8l2.5 3.5L8 12h10"/></svg><span data-i18n="trim.setEnd">Ende hier</span></button>
+          <button type="button" id="trimGotoEndBtn" class="trim-goto-btn" title="Zum Ende springen" data-i18n-title="trim.gotoEnd" aria-label="Zum Ende springen" data-i18n-aria-label="trim.gotoEnd"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M6 6.5 13 12l-7 5.5"/></svg></button>
+        </div>
+      </div>
     </div>
     <p id="trimDurationHint" class="field-hint"></p>
+    <p class="field-hint trim-keys" data-i18n="trim.keysHint">Tastatur: Leertaste = Play/Pause · ←/→ = 0,1 s (Umschalt: 1 s, Alt: 0,01 s) · S = Start setzen · E = Ende setzen</p>
 
     <div class="dialog-actions">
       <button type="button" id="trimResetBtn" class="btn btn-ghost" data-i18n="trim.reset">Zurücksetzen</button>
       <span class="spacer"></span>
-      <button type="button" id="trimPlayOriginalBtn" class="btn btn-ghost">
-        <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5Z"/></svg></span> <span data-i18n="trim.playOriginal">Original abspielen</span>
-      </button>
-      <button type="button" id="trimPreviewBtn" class="btn btn-ghost">
-        <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5Z"/></svg></span> <span data-i18n="trim.preview">Vorhören</span>
-      </button>
+      <button type="button" id="trimPreviewBtn" class="btn btn-ghost trim-preview-btn"><span class="trim-preview-icon" aria-hidden="true"><svg class="icon icon-filled" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg></span><span id="trimPreviewLabel" data-i18n="trim.preview">Auswahl vorhören</span></button>
       <button type="button" class="btn btn-ghost" data-close-dialog data-i18n="dialogCommon.cancel">Abbrechen</button>
       <button type="submit" class="btn btn-primary" data-i18n="dialogCommon.save">Speichern</button>
     </div>

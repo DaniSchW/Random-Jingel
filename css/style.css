@@ -1046,6 +1046,19 @@ body.admin-route .consent-banner { bottom: 0; }
   opacity: 0.4;
 }
 
+/* Kategorie, in die ein Jingle gerade gezogen wird. */
+.category-row.jingle-drop-target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Während des Ziehens keine Textmarkierung und durchgehend Greif-Cursor. */
+body.is-dragging-jingle {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
 .jingle-drag-ghost {
   position: fixed;
   margin: 0;
@@ -1762,21 +1775,81 @@ button.footer-link {
   color: var(--text-muted);
 }
 
-/* ---------- Trim editor (Phase 6) ---------- */
+/* ---------- Zuschnitt-Editor ---------- */
+/* Am Desktop breit (mehr Auflösung für die Wellenform), am Handy fast
+   bildschirmfüllend. */
 .trim-dialog {
-  width: min(480px, 92vw);
+  width: min(1040px, 96vw);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
 }
 
-.trim-waveform-wrap {
+@media (max-width: 600px) {
+  .trim-dialog { width: 100vw; max-width: 100vw; padding: 16px 14px; }
+}
+
+.trim-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.trim-title { min-width: 0; }
+.trim-title h2 { margin: 0 0 2px; }
+.trim-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trim-clock {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.trim-clock-total { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+
+.trim-section-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 12px 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.trim-section-hint { font-weight: 400; color: var(--text-muted); }
+
+.trim-waveform-wrap,
+.trim-zoom-wrap {
   position: relative;
-  height: 120px;
-  margin-bottom: 14px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
+
+.trim-waveform-wrap { height: 96px; cursor: pointer; }
+.trim-zoom-wrap { height: 150px; cursor: grab; }
+.trim-zoom-wrap.is-dragging { cursor: grabbing; }
+
+@media (min-width: 720px) {
+  .trim-waveform-wrap { height: 120px; }
+  .trim-zoom-wrap { height: 190px; }
+}
+
+.trim-dialog.is-loading .trim-waveform-wrap,
+.trim-dialog.is-loading .trim-zoom-wrap { visibility: hidden; }
 
 .trim-canvas {
   display: block;
@@ -1784,131 +1857,247 @@ button.footer-link {
   height: 100%;
 }
 
-.trim-selection {
+/* Abgedunkelt: alles außerhalb der Auswahl. */
+.trim-shade {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: rgba(124, 58, 237, 0.22);
-  border-left: 2px solid var(--accent);
-  border-right: 2px solid var(--accent);
+  background: var(--bg);
+  opacity: 0.68;
   pointer-events: none;
 }
 
-/* Full-original playback progress bar: independent from the purple
-   start/end selection above it and painted before it in the DOM, so the
-   selection overlay and the start/end handles always stay visibly on top
-   regardless of playback progress. Width is set directly in trim.js on
-   every animation frame, same non-transitioned approach as the app's own
-   .jingle-btn-progress bar, to stay sample-accurate. */
-.trim-original-progress {
+/* Rahmen in der Übersicht: dieser Ausschnitt ist in der Lupe zu sehen. */
+.trim-zoom-window {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 4px;
-  width: 0%;
-  background: #ef4444;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.trim-original-time {
-  margin-top: -8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.trim-original-time.hidden { display: none; }
-
-/* Dedicated playback scrubber (separate from the purple start/end trim
-   handles above): a conventional seek-bar track + round thumb, sized for
-   both mouse dragging and touch. Fill/thumb position are set directly in
-   trim.js, same non-transitioned approach as .trim-original-progress, to
-   track the playhead every animation frame without CSS transition lag. */
-.trim-scrubber {
-  padding: 10px 0;
-  margin-bottom: 2px;
-  touch-action: none;
-}
-
-.trim-scrubber-track {
-  position: relative;
-  height: 6px;
-  background: var(--border);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.trim-scrubber-fill {
-  position: absolute;
-  left: 0;
   top: 0;
   bottom: 0;
-  width: 0%;
-  background: #ef4444;
+  border: 1px solid var(--text-muted);
   border-radius: 3px;
+  background: rgba(127, 127, 127, 0.12);
   pointer-events: none;
 }
 
-.trim-scrubber-thumb {
+/* Aktuelle Wiedergabeposition. */
+.trim-playhead {
   position: absolute;
-  top: 50%;
-  left: 0%;
-  width: 16px;
-  height: 16px;
-  margin-left: -8px;
-  margin-top: -8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
   background: #ef4444;
-  border: 2px solid var(--bg);
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  cursor: grab;
+  pointer-events: none;
+  z-index: 2;
 }
-
-.trim-scrubber-thumb:active {
-  cursor: grabbing;
-}
-
-.trim-scrubber-thumb:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.trim-playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top-color: #ef4444;
+  border-bottom: 0;
 }
 
 .trim-handle {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 18px;
-  margin-left: -9px;
+  width: 24px;
+  margin-left: -12px;
   cursor: ew-resize;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+}
+.trim-handle::before {
+  content: "";
+  width: 3px;
+  height: 100%;
+  background: var(--text);
+  border-radius: 2px;
+}
+/* Griff-Fähnchen oben, damit man die Marke auch am Handy gut fasst. */
+.trim-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 18px;
+  background: var(--text);
+}
+.trim-handle-start::after { left: 12px; border-radius: 0 4px 4px 0; }
+.trim-handle-end::after { right: 12px; border-radius: 4px 0 0 4px; }
+
+.trim-handle:focus-visible { outline: none; }
+.trim-handle:focus-visible::before,
+.trim-handle:focus-visible::after { background: var(--accent); }
+
+.trim-zoom-levels {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.trim-chip {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.trim-chip:hover { color: var(--text); border-color: var(--text-muted); }
+.trim-chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+
+/* Transportleiste: Schritte links/rechts, Play/Pause in der Mitte. */
+.trim-transport {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  margin: 14px 0 4px;
 }
-
-.trim-handle::before {
-  content: "";
-  width: 4px;
-  height: 100%;
+.trim-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.trim-step .icon { font-size: 1.1rem; }
+.trim-step:hover { border-color: var(--text-muted); }
+.trim-step:active { transform: scale(0.96); }
+.trim-play {
+  width: 56px;
+  height: 56px;
+  margin: 0 6px;
+  border: none;
+  border-radius: 50%;
   background: var(--accent);
-  border-radius: 2px;
+  color: var(--accent-contrast);
+  font-size: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.trim-play:hover { background: var(--accent-hover); }
+.trim-play:active { transform: scale(0.95); }
+
+/* Handy: Pfeil-Icons und Einheit weg, stattdessen Vorzeichen ("−0,1"),
+   damit alle sieben Knöpfe in eine Zeile passen. */
+@media (max-width: 600px) {
+  .trim-transport { gap: 4px; }
+  .trim-step {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    height: 42px;
+    padding: 0 2px;
+    font-size: 0.74rem;
+  }
+  .trim-step .icon,
+  .trim-step .trim-step-unit { display: none; }
+  .trim-step[data-step^="-"] .trim-step-num::before { content: "\2212"; }
+  .trim-step:not([data-step^="-"]) .trim-step-num::before { content: "+"; }
+  .trim-play { width: 50px; height: 50px; margin: 0 2px; font-size: 1.4rem; }
+}
+@media (max-width: 340px) {
+  /* Sehr schmal: die 0,01-s-Schritte weglassen (Lupe/Tastatur reicht). */
+  .trim-step-fine { display: none; }
 }
 
-/* Outlines the inner 4px bar, not the full 18px hit area - overrides the
-   generic :focus-visible rule above, which would otherwise double up. */
-.trim-handle:focus-visible {
-  outline: none;
-}
-.trim-handle:focus-visible::before {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+#trimDurationHint { margin: 10px 0 0; }
+
+@media (max-width: 600px) {
+  .trim-dialog .dialog-actions .spacer { display: none; }
+  .trim-dialog .dialog-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .trim-dialog .dialog-actions .trim-preview-btn {
+    order: -1;
+    flex-basis: 100%;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
 }
 
-.trim-fields {
+.trim-markers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .trim-markers { grid-template-columns: 1fr; gap: 10px; }
+}
+.trim-marker.field { margin-bottom: 0; }
+.trim-marker label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.trim-marker-row {
   display: flex;
-  gap: 12px;
+  align-items: stretch;
+  gap: 6px;
+}
+.trim-marker-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 6em;
+  font-variant-numeric: tabular-nums;
+}
+.trim-marker-row input.is-invalid { border-color: var(--danger); outline-color: var(--danger); }
+.trim-set-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.trim-set-btn:hover { border-color: var(--text-muted); }
+.trim-goto-btn {
+  flex: 0 0 auto;
+  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.trim-goto-btn:hover { color: var(--text); border-color: var(--text-muted); }
+
+.trim-keys { margin-top: 4px; }
+@media (hover: none) {
+  .trim-keys { display: none; }
 }
 
-.trim-fields .field {
-  flex: 1 1 0;
+.trim-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .dialog-actions {

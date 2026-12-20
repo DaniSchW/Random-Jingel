@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Modifica jingle",
     "addToCategoryTitle": "Aggiungi un jingle a questa categoria",
-    "dragHandleTitle": "Trascina per riordinare"
+    "dragHandleTitle": "Trascina per spostare – anche in un’altra categoria",
+    "movedToCategory": "Jingle spostato in “{name}”."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Fine (sec.)",
     "selectionHint": "Selezionato: {selected} sec. su {total} sec.",
     "reset": "Ripristina",
-    "preview": "Anteprima",
-    "stopPreview": "⏹ Stop",
-    "playOriginal": "Riproduci originale",
-    "scrubberLabel": "Posizione di riproduzione",
-    "saved": "Taglio salvato."
+    "preview": "Ascolta selezione",
+    "stopPreview": "Stop",
+    "saved": "Taglio salvato.",
+    "positionTitle": "Posizione attuale",
+    "overviewLabel": "Traccia intera",
+    "overviewHint": "Tocca o trascina per scegliere la posizione",
+    "zoomLabel": "Lente",
+    "zoomHint": "Trascina = scorrimento fine · trascina una bandierina = sposta inizio/fine",
+    "transportLabel": "Riproduzione",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "stepBack": "Indietro di {step}",
+    "stepForward": "Avanti di {step}",
+    "startMarker": "Marcatore di inizio",
+    "endMarker": "Marcatore di fine",
+    "setStart": "Inizio qui",
+    "setStartTitle": "Imposta l’inizio alla posizione attuale",
+    "setEnd": "Fine qui",
+    "setEndTitle": "Imposta la fine alla posizione attuale",
+    "gotoStart": "Vai all’inizio",
+    "gotoEnd": "Vai alla fine",
+    "keysHint": "Tastiera: Spazio = play/pausa · ←/→ = 0,1 s (Maiusc: 1 s, Alt: 0,01 s) · S = imposta inizio · E = imposta fine",
+    "startShort": "Inizio",
+    "endShort": "Fine"
   },
   "account": {
     "dialogTitle": "Account e sincronizzazione",
@@ -477,11 +497,11 @@
     "toggleTitle": "Guida e aiuto",
     "gettingStarted": {
       "title": "Per iniziare",
-      "body": "Inizia creando una nuova categoria tramite il menu + in alto a destra, ad es. \"Applausi\" o \"Effetti\". Apri poi di nuovo il menu + e scegli \"Nuovo jingle\" per caricare un file audio e assegnarlo a quella categoria. Nella schermata principale ti basta toccare il pulsante Random di una categoria per riprodurre casualmente uno dei suoi jingle – potrai poi passare a un ordine di riproduzione fisso nelle impostazioni della categoria, se preferisci."
+      "body": "Inizia creando una nuova categoria tramite il menu + in alto a destra, ad es. \"Applausi\" o \"Effetti\". Apri poi di nuovo il menu + e scegli \"Nuovo jingle\" per caricare un file audio e assegnarlo a quella categoria. Nella schermata principale ti basta toccare il pulsante Random di una categoria per riprodurre casualmente uno dei suoi jingle – potrai poi passare a un ordine di riproduzione fisso nelle impostazioni della categoria, se preferisci. Sposta i jingle con la maniglia ⠿ sul riquadro – nella riga o in un’altra categoria; le categorie con le frecce nella loro intestazione."
     },
     "trimming": {
       "title": "Tagliare un jingle",
-      "body": "Durante la modifica di un jingle, apri l'editor di taglio con la visualizzazione della forma d'onda tramite \"✂️ Taglia…\". Trascina i due indicatori di inizio e fine nella posizione desiderata, oppure tocca direttamente la forma d'onda per spostare lì l'indicatore più vicino. \"▶ Anteprima\" riproduce solo la parte tagliata, \"▶ Riproduci originale\" l'intero file originale, e \"Salva\" applica il taglio per la riproduzione sul soundboard."
+      "body": "Durante la modifica di un jingle, apri l’editor con “Taglia…”. In alto vedi la traccia intera: tocca o trascina per scegliere la posizione (linea rossa); le maniglie bianche sono inizio e fine. Sotto, la lente mostra una piccola sezione attorno alla posizione (da 20 s a 0,5 s) – trascinando scorri con precisione, le bandierine in alto spostano inizio/fine. Con play/pausa, i passi ±1 s, ±0,1 s e ±0,01 s e “Inizio qui”/“Fine qui” trovi il punto esatto; puoi anche digitare i valori. “Ascolta selezione” riproduce solo la sezione, “Salva” la applica alla soundboard. Al computer: Spazio = play/pausa, ←/→ = 0,1 s, S/E = imposta inizio/fine."
     },
     "sync": {
       "title": "Configurare la sincronizzazione cloud",

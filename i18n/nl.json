@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Jingle bewerken",
     "addToCategoryTitle": "Jingle aan deze categorie toevoegen",
-    "dragHandleTitle": "Sleep om te herordenen"
+    "dragHandleTitle": "Slepen om te verplaatsen – ook naar een andere categorie",
+    "movedToCategory": "Jingle verplaatst naar ‘{name}’."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Einde (sec.)",
     "selectionHint": "Geselecteerd: {selected} sec. van {total} sec.",
     "reset": "Terugzetten",
-    "preview": "Voorluisteren",
-    "stopPreview": "⏹ Stop",
-    "playOriginal": "Origineel afspelen",
-    "scrubberLabel": "Afspeelpositie",
-    "saved": "Bijsnede opgeslagen."
+    "preview": "Selectie beluisteren",
+    "stopPreview": "Stop",
+    "saved": "Bijsnede opgeslagen.",
+    "positionTitle": "Huidige positie",
+    "overviewLabel": "Hele nummer",
+    "overviewHint": "Tik of sleep om de positie te kiezen",
+    "zoomLabel": "Vergrootglas",
+    "zoomHint": "Slepen = fijn spoelen · vlaggetje slepen = begin/einde verplaatsen",
+    "transportLabel": "Afspelen",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "stepBack": "{step} terug",
+    "stepForward": "{step} vooruit",
+    "startMarker": "Beginmarkering",
+    "endMarker": "Eindmarkering",
+    "setStart": "Begin hier",
+    "setStartTitle": "Begin op de huidige positie zetten",
+    "setEnd": "Einde hier",
+    "setEndTitle": "Einde op de huidige positie zetten",
+    "gotoStart": "Naar begin springen",
+    "gotoEnd": "Naar einde springen",
+    "keysHint": "Toetsenbord: spatie = afspelen/pauze · ←/→ = 0,1 s (Shift: 1 s, Alt: 0,01 s) · S = begin zetten · E = einde zetten",
+    "startShort": "Begin",
+    "endShort": "Einde"
   },
   "account": {
     "dialogTitle": "Account & synchronisatie",
@@ -477,11 +497,11 @@
     "toggleTitle": "Handleiding & hulp",
     "gettingStarted": {
       "title": "Aan de slag",
-      "body": "Maak eerst via het +-menu rechtsboven een nieuwe categorie aan, bijv. \"Applaus\" of \"Effecten\". Open daarna opnieuw het +-menu en kies \"Nieuwe jingle\", om een audiobestand te uploaden en aan die categorie toe te wijzen. Op het hoofdscherm tik je gewoon op de Random-knop van een categorie om willekeurig een van de jingles af te spelen – dat kun je later in de categorie-instellingen desgewenst omzetten naar een vaste afspeelvolgorde."
+      "body": "Maak eerst via het +-menu rechtsboven een nieuwe categorie aan, bijv. \"Applaus\" of \"Effecten\". Open daarna opnieuw het +-menu en kies \"Nieuwe jingle\", om een audiobestand te uploaden en aan die categorie toe te wijzen. Op het hoofdscherm tik je gewoon op de Random-knop van een categorie om willekeurig een van de jingles af te spelen – dat kun je later in de categorie-instellingen desgewenst omzetten naar een vaste afspeelvolgorde. Verplaats jingles met de greep ⠿ op de tegel – binnen de rij of naar een andere categorie; categorieën met de pijlen in hun kop."
     },
     "trimming": {
       "title": "Jingle bijsnijden",
-      "body": "Open tijdens het bewerken van een jingle via \"✂️ Bijsnijden…\" de bijsnij-editor met de golfvormweergave. Sleep de twee markeringen bij begin en einde naar de gewenste positie, of tik direct op de golfvorm om de dichtstbijzijnde markering daarheen te verplaatsen. Met \"▶ Voorluisteren\" controleer je alleen het bijgesneden fragment, met \"▶ Origineel afspelen\" het volledige oorspronkelijke bestand – \"Opslaan\" past de bijsnede toe voor afspelen op het soundboard."
+      "body": "Open tijdens het bewerken van een jingle de editor via “Bijsnijden…”. Bovenaan zie je het hele nummer: tik of sleep om de positie (rode lijn) te kiezen; de witte grepen zijn begin en einde. Daaronder toont het vergrootglas een klein stuk rond de positie (20 s tot 0,5 s) – slepen spoelt fijn, de vlaggetjes bovenaan verplaatsen begin/einde. Met afspelen/pauze, de stappen ±1 s, ±0,1 s en ±0,01 s en “Begin hier”/“Einde hier” vind je precies de juiste plek; je kunt waarden ook typen. “Selectie beluisteren” speelt alleen het fragment, “Opslaan” past het toe op het soundboard. Op de computer: spatie = afspelen/pauze, ←/→ = 0,1 s, S/E = begin/einde zetten."
     },
     "sync": {
       "title": "Cloudsynchronisatie instellen",

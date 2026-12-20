@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Rediger jingle",
     "addToCategoryTitle": "Tilføj en jingle til denne kategori",
-    "dragHandleTitle": "Træk for at omarrangere"
+    "dragHandleTitle": "Træk for at flytte – også til en anden kategori",
+    "movedToCategory": "Jingle flyttet til “{name}”."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Slut (sek.)",
     "selectionHint": "Valgt: {selected} sek. af {total} sek.",
     "reset": "Nulstil",
-    "preview": "Forhør",
-    "stopPreview": "⏹ Stop",
-    "playOriginal": "Afspil original",
-    "scrubberLabel": "Afspilningsposition",
-    "saved": "Beskæring gemt."
+    "preview": "Afspil udvalg",
+    "stopPreview": "Stop",
+    "saved": "Beskæring gemt.",
+    "positionTitle": "Aktuel position",
+    "overviewLabel": "Hele nummeret",
+    "overviewHint": "Tryk eller træk for at vælge positionen",
+    "zoomLabel": "Lup",
+    "zoomHint": "Træk = fin spoling · træk et flag = flyt start/slut",
+    "transportLabel": "Afspilning",
+    "play": "Afspil",
+    "pause": "Pause",
+    "stepBack": "{step} tilbage",
+    "stepForward": "{step} frem",
+    "startMarker": "Startmarkør",
+    "endMarker": "Slutmarkør",
+    "setStart": "Start her",
+    "setStartTitle": "Sæt start til den aktuelle position",
+    "setEnd": "Slut her",
+    "setEndTitle": "Sæt slut til den aktuelle position",
+    "gotoStart": "Gå til start",
+    "gotoEnd": "Gå til slut",
+    "keysHint": "Tastatur: mellemrum = afspil/pause · ←/→ = 0,1 s (Shift: 1 s, Alt: 0,01 s) · S = sæt start · E = sæt slut",
+    "startShort": "Start",
+    "endShort": "Slut"
   },
   "account": {
     "dialogTitle": "Konto & synkronisering",
@@ -477,11 +497,11 @@
     "toggleTitle": "Vejledning & hjælp",
     "gettingStarted": {
       "title": "Kom godt i gang",
-      "body": "Opret først en ny kategori via +-menuen øverst til højre, f.eks. \"Klapsalve\" eller \"Effekter\". Åbn derefter +-menuen igen, og vælg \"Ny jingle\" for at uploade en lydfil og tilknytte den til kategorien. På startskærmen trykker du blot på en kategoris Random-knap for at afspille en tilfældig jingle fra den – det kan senere ændres til fast rækkefølge i kategoriindstillingerne, hvis du foretrækker det."
+      "body": "Opret først en ny kategori via +-menuen øverst til højre, f.eks. \"Klapsalve\" eller \"Effekter\". Åbn derefter +-menuen igen, og vælg \"Ny jingle\" for at uploade en lydfil og tilknytte den til kategorien. På startskærmen trykker du blot på en kategoris Random-knap for at afspille en tilfældig jingle fra den – det kan senere ændres til fast rækkefølge i kategoriindstillingerne, hvis du foretrækker det. Flyt jingles med grebet ⠿ på feltet – inden for rækken eller over i en anden kategori; kategorier med pilene i deres overskrift."
     },
     "trimming": {
       "title": "Beskær en jingle",
-      "body": "Åbn beskæringsværktøjet med lydbølgevisningen via \"✂️ Beskær…\", når du redigerer en jingle. Træk de to markører for start og slut til den ønskede position, eller tryk direkte på lydbølgen for at flytte den nærmeste markør derhen. \"▶ Forhør\" afspiller kun det beskårne udsnit, \"▶ Afspil original\" afspiller hele originalfilen, og \"Gem\" gemmer beskæringen til afspilning på tavlen."
+      "body": "Når du redigerer et jingle, åbner du editoren via “Beskær…”. Øverst ser du hele nummeret: tryk eller træk for at vælge positionen (rød linje); de hvide håndtag er start og slut. Nedenunder viser luppen et lille udsnit omkring positionen (20 s ned til 0,5 s) – træk spoler fint, og flagene øverst flytter start/slut. Med afspil/pause, trinene ±1 s, ±0,1 s og ±0,01 s og “Start her”/“Slut her” rammer du præcist; du kan også skrive værdierne. “Afspil udvalg” spiller kun udsnittet, og “Gem” bruger det på soundboardet. På computeren: mellemrum = afspil/pause, ←/→ = 0,1 s, S/E = sæt start/slut."
     },
     "sync": {
       "title": "Opsæt cloud-synkronisering",

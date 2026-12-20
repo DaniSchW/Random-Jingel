@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Upravit jingle",
     "addToCategoryTitle": "Přidat jingle do této kategorie",
-    "dragHandleTitle": "Přetažením změníte pořadí"
+    "dragHandleTitle": "Přetažením přesunete – i do jiné kategorie",
+    "movedToCategory": "Jingle přesunut do „{name}“."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Konec (s)",
     "selectionHint": "Vybráno: {selected} s z {total} s",
     "reset": "Obnovit",
-    "preview": "Přehrát ukázku",
-    "stopPreview": "⏹ Zastavit",
-    "playOriginal": "Přehrát originál",
-    "scrubberLabel": "Pozice přehrávání",
-    "saved": "Oříznutí uloženo."
+    "preview": "Přehrát výběr",
+    "stopPreview": "Stop",
+    "saved": "Oříznutí uloženo.",
+    "positionTitle": "Aktuální pozice",
+    "overviewLabel": "Celá skladba",
+    "overviewHint": "Klepnutím nebo tažením zvolte pozici",
+    "zoomLabel": "Lupa",
+    "zoomHint": "Tažení = jemné posouvání · tažení praporku = posun začátku/konce",
+    "transportLabel": "Přehrávání",
+    "play": "Přehrát",
+    "pause": "Pauza",
+    "stepBack": "{step} zpět",
+    "stepForward": "{step} vpřed",
+    "startMarker": "Značka začátku",
+    "endMarker": "Značka konce",
+    "setStart": "Začátek zde",
+    "setStartTitle": "Nastavit začátek na aktuální pozici",
+    "setEnd": "Konec zde",
+    "setEndTitle": "Nastavit konec na aktuální pozici",
+    "gotoStart": "Přejít na začátek",
+    "gotoEnd": "Přejít na konec",
+    "keysHint": "Klávesnice: mezerník = přehrát/pauza · ←/→ = 0,1 s (Shift: 1 s, Alt: 0,01 s) · S = nastavit začátek · E = nastavit konec",
+    "startShort": "Začátek",
+    "endShort": "Konec"
   },
   "account": {
     "dialogTitle": "Účet a synchronizace",
@@ -477,11 +497,11 @@
     "toggleTitle": "Návod a nápověda",
     "gettingStarted": {
       "title": "První kroky",
-      "body": "Nejdříve vytvořte novou kategorii pomocí nabídky + vpravo nahoře, např. „Potlesk“ nebo „Efekty“. Poté nabídku + otevřete znovu a zvolte „Nový jingle“, abyste nahráli zvukový soubor a přiřadili jej k této kategorii. Na hlavní obrazovce stačí ťuknout na tlačítko Random u kategorie a přehraje se náhodně jeden z jejích jinglů – později to lze v nastavení kategorie podle potřeby přepnout na pevné pořadí přehrávání."
+      "body": "Nejdříve vytvořte novou kategorii pomocí nabídky + vpravo nahoře, např. „Potlesk“ nebo „Efekty“. Poté nabídku + otevřete znovu a zvolte „Nový jingle“, abyste nahráli zvukový soubor a přiřadili jej k této kategorii. Na hlavní obrazovce stačí ťuknout na tlačítko Random u kategorie a přehraje se náhodně jeden z jejích jinglů – později to lze v nastavení kategorie podle potřeby přepnout na pevné pořadí přehrávání. Jingly přesouváte úchytem ⠿ na dlaždici – v rámci řady nebo do jiné kategorie; kategorie šipkami v jejich záhlaví."
     },
     "trimming": {
       "title": "Oříznutí jinglu",
-      "body": "Při úpravě jinglu otevřete přes „✂️ Oříznout…“ editor oříznutí se zobrazením zvukové vlny. Přetáhněte oba ukazatele začátku a konce na požadované místo, nebo ťukněte přímo na zvukovou vlnu a nejbližší ukazatel se přesune tam. Tlačítko „▶ Přehrát ukázku“ přehraje jen oříznutý úsek, „▶ Přehrát originál“ celý původní soubor a „Uložit“ použije oříznutí pro přehrávání na nástěnce."
+      "body": "Při úpravě jinglu otevřete editor tlačítkem „Oříznout…“. Nahoře vidíte celou skladbu: klepnutím nebo tažením zvolíte pozici (červená čára); bílé úchyty jsou začátek a konec. Pod tím lupa ukazuje malý úsek kolem pozice (od 20 s do 0,5 s) – tažením jemně posouváte, praporky nahoře posunují začátek/konec. Přehráváním/pauzou, kroky ±1 s, ±0,1 s a ±0,01 s a „Začátek zde“/„Konec zde“ trefíte přesné místo; hodnoty můžete i zadat. „Přehrát výběr“ přehraje jen úsek, „Uložit“ ho použije v soundboardu. Na počítači: mezerník = přehrát/pauza, ←/→ = 0,1 s, S/E = nastavit začátek/konec."
     },
     "sync": {
       "title": "Nastavení synchronizace v cloudu",

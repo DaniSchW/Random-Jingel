@@ -33,7 +33,8 @@
   "jingle": {
     "editTitle": "Jingle bearbeiten",
     "addToCategoryTitle": "Jingle zu dieser Kategorie hinzufügen",
-    "dragHandleTitle": "Ziehen zum Neuanordnen"
+    "dragHandleTitle": "Ziehen zum Verschieben – auch in eine andere Kategorie",
+    "movedToCategory": "Jingle nach „{name}“ verschoben."
   },
   "random": {
     "label": "Random",
@@ -128,11 +129,30 @@
     "endLabel": "Ende (Sek.)",
     "selectionHint": "Ausgewählt: {selected} Sek. von {total} Sek.",
     "reset": "Zurücksetzen",
-    "preview": "Vorhören",
-    "stopPreview": "⏹ Stopp",
-    "playOriginal": "Original abspielen",
-    "scrubberLabel": "Wiedergabeposition",
-    "saved": "Zuschnitt gespeichert."
+    "preview": "Auswahl vorhören",
+    "stopPreview": "Stopp",
+    "saved": "Zuschnitt gespeichert.",
+    "positionTitle": "Aktuelle Position",
+    "overviewLabel": "Gesamter Titel",
+    "overviewHint": "Tippen oder ziehen, um die Position zu wählen",
+    "zoomLabel": "Lupe",
+    "zoomHint": "Ziehen = fein spulen · Fähnchen ziehen = Start/Ende verschieben",
+    "transportLabel": "Wiedergabe",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "stepBack": "{step} zurück",
+    "stepForward": "{step} vor",
+    "startMarker": "Startmarke",
+    "endMarker": "Endmarke",
+    "setStart": "Start hier",
+    "setStartTitle": "Start auf die aktuelle Position setzen",
+    "setEnd": "Ende hier",
+    "setEndTitle": "Ende auf die aktuelle Position setzen",
+    "gotoStart": "Zum Start springen",
+    "gotoEnd": "Zum Ende springen",
+    "keysHint": "Tastatur: Leertaste = Play/Pause · ←/→ = 0,1 s (Umschalt: 1 s, Alt: 0,01 s) · S = Start setzen · E = Ende setzen",
+    "startShort": "Start",
+    "endShort": "Ende"
   },
   "account": {
     "dialogTitle": "Konto & Synchronisierung",
@@ -477,11 +497,11 @@
     "toggleTitle": "Anleitung & Hilfe",
     "gettingStarted": {
       "title": "Erste Schritte",
-      "body": "Lege zuerst über das +-Menü oben rechts eine neue Kategorie an, z. B. „Applaus“ oder „Effekte“. Öffne danach erneut das +-Menü und wähle „Neuer Jingle“, um eine Audiodatei hochzuladen und der Kategorie zuzuordnen. Auf der Startseite tippst du einfach auf den Random-Button einer Kategorie, um zufällig einen ihrer Jingles abzuspielen – bei Bedarf lässt sich das später in den Kategorie-Einstellungen auf feste Reihenfolge umstellen."
+      "body": "Lege zuerst über das +-Menü oben rechts eine neue Kategorie an, z. B. „Applaus“ oder „Effekte“. Öffne danach erneut das +-Menü und wähle „Neuer Jingle“, um eine Audiodatei hochzuladen und der Kategorie zuzuordnen. Auf der Startseite tippst du einfach auf den Random-Button einer Kategorie, um zufällig einen ihrer Jingles abzuspielen – bei Bedarf lässt sich das später in den Kategorie-Einstellungen auf feste Reihenfolge umstellen. Jingles verschiebst du am Griff ⠿ auf der Kachel – innerhalb der Reihe oder auf eine andere Kategorie; Kategorien selbst mit den Pfeilen in ihrem Kopf."
     },
     "trimming": {
       "title": "Jingle zuschneiden",
-      "body": "Öffne beim Bearbeiten eines Jingles über „✂️ Zuschneiden…“ den Zuschnitt-Editor mit der Wellenformansicht. Ziehe die beiden Marker an Start und Ende an die gewünschte Stelle, oder tippe direkt auf die Wellenform, um den nächstgelegenen Marker dorthin zu setzen. Mit „▶ Vorhören“ prüfst du nur den zugeschnittenen Ausschnitt, mit „▶ Original abspielen“ die komplette Originaldatei – „Speichern“ übernimmt den Zuschnitt für die Wiedergabe im Soundboard."
+      "body": "Öffne beim Bearbeiten eines Jingles über „Zuschneiden…“ den Editor. Oben siehst du den ganzen Titel: Tippe oder ziehe dort, um die Position (rote Linie) zu wählen; die weißen Griffe sind Start und Ende. Darunter zeigt die Lupe einen kleinen Ausschnitt um die Position (20 s bis 0,5 s) – ziehen spult fein, die Fähnchen oben verschieben Start/Ende. Mit Play/Pause, den Schritten ±1 s, ±0,1 s und ±0,01 s und „Start hier“/„Ende hier“ triffst du die Stelle genau; Werte kannst du auch mit Komma eintippen. „Auswahl vorhören“ spielt nur den Ausschnitt, „Speichern“ übernimmt ihn für das Soundboard. Am Computer: Leertaste = Play/Pause, ←/→ = 0,1 s, S/E = Start/Ende setzen."
     },
     "sync": {
       "title": "Cloud-Sync einrichten",
