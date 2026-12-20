@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.random_jingle.com.twa",
+      "sha256_cert_fingerprints": [
+        "02:EE:C0:D5:52:8C:38:1B:7E:CE:48:AE:80:BB:4C:91:E9:7D:58:AF:4F:3D:43:C5:64:7B:D2:C5:5B:58:B6:23",
+        "8D:BA:7F:4A:07:B5:B5:B4:67:3B:FE:EC:35:31:DE:B9:E0:46:2C:0F:0F:DA:E2:9B:DF:54:25:B1:CA:50:5C:70",
+        "DB:BB:B1:FE:AE:23:BA:36:8E:DC:32:06:7F:88:F6:56:0A:96:C2:40:F3:60:62:11:4C:1F:D4:0C:1E:BE:74:64"
+      ]
+    }
+  }
+]
