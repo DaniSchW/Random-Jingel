@@ -12,3 +12,17 @@
   Order allow,deny
   Allow from all
 </IfModule>
+
+# Android App Links (Play Console > Deeplinks): Google prüft, dass
+# assetlinks.json mit Content-Type "application/json" ausgeliefert wird,
+# ohne Weiterleitung. Manche Hoster liefern .json sonst als text/plain.
+<IfModule mod_mime.c>
+  AddType application/json .json
+</IfModule>
+<Files "assetlinks.json">
+  ForceType application/json
+  <IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=300"
+  </IfModule>
+</Files>
