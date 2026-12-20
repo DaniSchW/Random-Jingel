@@ -263,6 +263,8 @@
 
   const exportDataBtn = document.getElementById('exportDataBtn');
   const importDataBtn = document.getElementById('importDataBtn');
+  const storageNote = document.getElementById('storageNote');
+  const storageStatus = document.getElementById('storageStatus');
   const importFileInput = document.getElementById('importFileInput');
   const importChoiceDialog = document.getElementById('importChoiceDialog');
   const importMergeBtn = document.getElementById('importMergeBtn');
@@ -354,6 +356,9 @@
     }
     render();
     syncAddJingleAvailability();
+    // Erster Jingle da (angelegt, importiert oder per Sync geladen): um
+    // dauerhaften Speicher bitten. Läuft pro Seitenaufruf höchstens einmal.
+    ensurePersistentStorage();
   }
 
   function syncAddJingleAvailability() {
@@ -3085,12 +3090,56 @@
     applyRoute();
   });
 
+  // ---- Speicherschutz ----
+  // Jingles liegen in der IndexedDB. Ohne "persistent storage" darf der
+  // Browser sie bei Speichermangel (oder Safari nach 7 Tagen ohne Nutzung)
+  // von sich aus löschen. Sobald es Jingles gibt, bitten wir deshalb um
+  // dauerhaften Speicher: Chrome/Edge/Safari entscheiden still, Firefox
+  // fragt einmal nach. Gegen bewusstes Löschen der Websitedaten hilft nur
+  // Cloud-Sync oder ein Export - darauf weist storageNote hin.
+  function hasAnyJingles() {
+    for (const list of state.jinglesByCategory.values()) {
+      if (list.length > 0) return true;
+    }
+    return false;
+  }
+
+  async function storagePersisted() {
+    try {
+      if (navigator.storage && navigator.storage.persisted) return await navigator.storage.persisted();
+    } catch (err) {
+      console.warn('storage.persisted() fehlgeschlagen', err);
+    }
+    return null; // vom Browser nicht unterstützt
+  }
+
+  let persistRequested = false;
+  async function ensurePersistentStorage() {
+    if (persistRequested || !hasAnyJingles() || !navigator.storage || !navigator.storage.persist) return;
+    persistRequested = true;
+    try {
+      if (!(await navigator.storage.persisted())) await navigator.storage.persist();
+    } catch (err) {
+      console.warn('storage.persist() fehlgeschlagen', err);
+    }
+  }
+
+  async function updateStorageInfo() {
+    storageNote.classList.toggle('hidden', RJSync.getStatus().authenticated);
+    const persisted = await storagePersisted();
+    storageStatus.classList.toggle('hidden', persisted === null);
+    if (persisted !== null) {
+      storageStatus.textContent = RJI18n.t(persisted ? 'settings.storagePersisted' : 'settings.storageNotPersisted');
+    }
+  }
+
   // ---- Settings (language + view mode + ad-cookie consent) ----
   settingsBtn.addEventListener('click', () => {
     languageSelect.value = RJI18n.getLanguage();
     syncThemeSwitch();
     viewModeSelect.value = getViewMode();
     adConsentSelect.value = RJConsent.getStatus() === 'granted' ? 'granted' : 'denied';
+    updateStorageInfo();
     settingsDialog.showModal();
   });
 

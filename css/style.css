@@ -2124,3 +2124,17 @@ button.footer-link {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Einstellungen > Daten: Hinweis, wenn Jingles nur lokal liegen */
+.storage-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warning);
+  border-radius: 6px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.storage-note.hidden { display: none; }
+#storageStatus { margin: 8px 0 0; }
