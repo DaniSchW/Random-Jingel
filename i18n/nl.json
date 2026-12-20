@@ -24,7 +24,11 @@
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingles",
     "noJinglesToast": "Geen jingles in \"{name}\".",
-    "sequenceProgress": "Jingle {current} van {total}"
+    "sequenceProgress": "Jingle {current} van {total}",
+    "moveUp": "Omhoog verplaatsen",
+    "moveDown": "Omlaag verplaatsen",
+    "moveLeft": "Naar links verplaatsen",
+    "moveRight": "Naar rechts verplaatsen"
   },
   "jingle": {
     "editTitle": "Jingle bewerken",

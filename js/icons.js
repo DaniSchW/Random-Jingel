@@ -15,6 +15,13 @@ window.RJIcons = (function () {
     grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',
     skipForward: '<path d="M5 5v14l9-7-9-7Z"/><rect x="16" y="5" width="2.2" height="14" rx="1"/>',
     shuffle: '<path d="M3 7h3.5L15 17h3.5M3 17h3.5L10 13M15 7h3.5"/><path d="M16 5l3 2-3 2M16 15l3 2-3 2"/>',
+    // Kategorie eine Stelle verschieben: ein Block (die Kategorie) mit
+    // Pfeil in Schieberichtung - eigenes Motiv, damit es nicht wie ein
+    // Scroll- oder "ganz nach oben"-Pfeil wirkt.
+    moveUp: '<rect x="6" y="14" width="12" height="6.5" rx="2"/><path d="M12 11V3.5"/><path d="M8.5 7L12 3.5 15.5 7"/>',
+    moveDown: '<rect x="6" y="3.5" width="12" height="6.5" rx="2"/><path d="M12 13v7.5"/><path d="M8.5 17l3.5 3.5 3.5-3.5"/>',
+    moveLeft: '<rect x="14" y="6" width="6.5" height="12" rx="2"/><path d="M11 12H3.5"/><path d="M7 8.5L3.5 12 7 15.5"/>',
+    moveRight: '<rect x="3.5" y="6" width="6.5" height="12" rx="2"/><path d="M13 12h7.5"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/>',
   };
   // grip's dots read as a drag handle only when filled, not outlined.
   const FILLED = new Set(['grip']);

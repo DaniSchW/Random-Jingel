@@ -24,7 +24,11 @@
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingly",
     "noJinglesToast": "V \"{name}\" nejsou žádné jingly.",
-    "sequenceProgress": "Jingle {current} z {total}"
+    "sequenceProgress": "Jingle {current} z {total}",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "moveLeft": "Posunout doleva",
+    "moveRight": "Posunout doprava"
   },
   "jingle": {
     "editTitle": "Upravit jingle",

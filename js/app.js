@@ -416,7 +416,71 @@
     updateSequenceProgressDisplay(cat.id, cat.sequentialIndex ?? 0, jingles.length);
 
     heading.append(dot, nameBtn, count, sequenceProgress);
+    const moveControls = buildCategoryMoveControls(cat);
+    if (moveControls) heading.append(moveControls);
     return heading;
+  }
+
+  // Pfeile zum Verschieben der Kategorie. In der Listenansicht hoch/runter,
+  // in der Kachelansicht (Tabs nebeneinander) links/rechts.
+  function buildCategoryMoveControls(cat) {
+    if (state.categories.length < 2) return null;
+    const index = state.categories.findIndex((c) => c.id === cat.id);
+    if (index < 0) return null;
+    const horizontal = getViewMode() === 'grid';
+    const group = document.createElement('div');
+    group.className = 'category-move';
+    const make = (dir, delta, icon, labelKey, disabled) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'category-move-btn';
+      btn.dataset.dir = dir;
+      btn.title = RJI18n.t(labelKey);
+      btn.setAttribute('aria-label', `${RJI18n.t(labelKey)}: ${cat.name}`);
+      btn.innerHTML = RJIcons.svg(icon);
+      btn.disabled = disabled;
+      btn.addEventListener('click', () => moveCategory(cat.id, delta, dir));
+      return btn;
+    };
+    const last = state.categories.length - 1;
+    group.append(
+      make('prev', -1, horizontal ? 'moveLeft' : 'moveUp', horizontal ? 'category.moveLeft' : 'category.moveUp', index === 0),
+      make('next', 1, horizontal ? 'moveRight' : 'moveDown', horizontal ? 'category.moveRight' : 'category.moveDown', index === last),
+    );
+    return group;
+  }
+
+  let categoryMoveBusy = false;
+  async function moveCategory(categoryId, delta, dir) {
+    if (categoryMoveBusy) return;
+    const from = state.categories.findIndex((c) => c.id === categoryId);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= state.categories.length) return;
+    categoryMoveBusy = true;
+    try {
+      const cats = state.categories.slice();
+      const [moved] = cats.splice(from, 1);
+      cats.splice(to, 0, moved);
+      await RJDB.reorderCategories(cats.map((c) => c.id));
+      cats.forEach((c, i) => { c.order = i; });
+      state.categories = cats;
+      render();
+      RJSync.pushSoon();
+      // Verschobene Kategorie im Blick behalten und den Fokus auf denselben
+      // Pfeil legen, damit mehrfaches Tippen/Enter weiter verschiebt.
+      const sel = `[data-category-id="${CSS.escape(String(categoryId))}"]`;
+      const row = categoryListEl.querySelector(sel);
+      if (row) {
+        row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        let btn = row.querySelector(`.category-move-btn[data-dir="${dir}"]`);
+        if (btn && btn.disabled) btn = row.querySelector('.category-move-btn:not(:disabled)');
+        if (btn) btn.focus({ preventScroll: true });
+      }
+    } catch (err) {
+      console.error('Kategorie verschieben fehlgeschlagen', err);
+    } finally {
+      categoryMoveBusy = false;
+    }
   }
 
   // Shared between the scroll and grid views: the Random/Next button.

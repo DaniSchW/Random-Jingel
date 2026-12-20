@@ -294,6 +294,21 @@ const RJDB = (() => {
     return updated;
   }
 
+  // Kategorien per Pfeil hoch/runter verschieben: orderedIds ist die
+  // vollständige Liste der (nicht gelöschten) Kategorie-IDs in neuer
+  // Reihenfolge. Stempelt `order` 0..n-1 neu und markiert geänderte als
+  // dirty, damit die Reihenfolge wie jede andere Änderung synchronisiert.
+  async function reorderCategories(orderedIds) {
+    const t = await tx(STORE_CATEGORIES, 'readwrite');
+    const store = t.objectStore(STORE_CATEGORIES);
+    const now = Date.now();
+    await Promise.all(orderedIds.map(async (id, index) => {
+      const existing = await reqToPromise(store.get(id));
+      if (!existing || existing.order === index) return;
+      await reqToPromise(store.put({ ...existing, order: index, updatedAt: now, dirty: true }));
+    }));
+  }
+
   // Drag-and-drop reordering within a category (Phase 11): orderedIds is
   // the full list of that category's jingle ids in their new order.
   // Re-stamps `order` 0..n-1 to match and marks each dirty so the new
@@ -534,6 +549,7 @@ const RJDB = (() => {
     addJingle,
     updateJingle,
     reorderJingles,
+    reorderCategories,
     deleteJingle,
     restoreJingle,
     getTrash,

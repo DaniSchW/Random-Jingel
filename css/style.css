@@ -800,9 +800,48 @@ body.admin-route .consent-banner { bottom: 0; }
 .category-name-btn:hover { background: var(--bg-elevated-2); }
 .category-name-btn .edit-hint { font-size: 0.75rem; color: var(--text-muted); }
 
+/* Pfeile zum Verschieben der Kategorie (rechts im Kopf). */
+.category-move {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.category-move-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.category-move-btn:focus-visible { color: var(--text); }
+@media (hover: hover) {
+  .category-move-btn:hover:not(:disabled) { background: var(--hover-bg); color: var(--text); }
+}
+.category-move-btn:active:not(:disabled) { transform: scale(0.92); }
+.category-move-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* Lange Namen kürzen statt die Pfeile aus dem Kopf zu drücken. */
+.category-name-btn { min-width: 0; }
+.category-name-btn > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .category-count {
   color: var(--text-muted);
   font-size: 0.8rem;
+  white-space: nowrap;
   margin-left: auto;
   padding-right: 4px;
 }

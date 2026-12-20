@@ -24,7 +24,11 @@
     "jingleCountOne": "{count} jingle",
     "jingleCountOther": "{count} jingles",
     "noJinglesToast": "Ingen jingles i \"{name}\".",
-    "sequenceProgress": "Jingle {current} af {total}"
+    "sequenceProgress": "Jingle {current} af {total}",
+    "moveUp": "Flyt op",
+    "moveDown": "Flyt ned",
+    "moveLeft": "Flyt til venstre",
+    "moveRight": "Flyt til højre"
   },
   "jingle": {
     "editTitle": "Rediger jingle",

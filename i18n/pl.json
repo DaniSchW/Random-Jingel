@@ -24,7 +24,11 @@
     "jingleCountOne": "{count} jingiel",
     "jingleCountOther": "{count} jingli",
     "noJinglesToast": "Brak jingli w \"{name}\".",
-    "sequenceProgress": "Jingiel {current} z {total}"
+    "sequenceProgress": "Jingiel {current} z {total}",
+    "moveUp": "Przesuń w górę",
+    "moveDown": "Przesuń w dół",
+    "moveLeft": "Przesuń w lewo",
+    "moveRight": "Przesuń w prawo"
   },
   "jingle": {
     "editTitle": "Edytuj jingiel",
