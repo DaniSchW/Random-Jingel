@@ -996,7 +996,12 @@
     if (refs.hintEl) refs.hintEl.classList.remove('hidden');
   }
 
+  // Last jingle played per category (by tap, Random or Next), so the
+  // Random button never picks the same one twice in a row.
+  const lastPlayedByCategory = new Map(); // categoryId -> jingleId
+
   async function playJingle(jingle, extraButtons = []) {
+    lastPlayedByCategory.set(jingle.categoryId, jingle.id);
     const refs = jingleButtonEls.get(jingle.id);
     const btn = refs && refs.btn;
     const buttons = [btn, ...extraButtons].filter(Boolean);
@@ -1037,7 +1042,11 @@
       showToast(RJI18n.t('category.noJinglesToast', { name: cat.name }));
       return;
     }
-    const jingle = jingles[Math.floor(Math.random() * jingles.length)];
+    // With 2+ jingles the one played last in this category is left out of
+    // the draw; with a single jingle there's nothing else to pick.
+    const lastId = lastPlayedByCategory.get(cat.id);
+    const candidates = jingles.length > 1 ? jingles.filter((j) => j.id !== lastId) : jingles;
+    const jingle = candidates[Math.floor(Math.random() * candidates.length)];
     const randomBtn = randomButtonEls.get(cat.id);
     playJingle(jingle, [randomBtn]);
   }

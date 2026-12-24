@@ -1,5 +1,5 @@
 /* Service Worker for Random Jingle - caches the app shell for offline use. */
-const CACHE_VERSION = 'random-jingle-v76';
+const CACHE_VERSION = 'random-jingle-v77';
 
 // Lets the page ask which release this worker belongs to (js/app.js only
 // reloads on a controller change when the version actually changed - e.g.
