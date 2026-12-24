@@ -290,6 +290,8 @@
   // also calls both of those now (to react to e.g. adFree changing).
   const ADMIN_PATH = '/platform';
   const ADS_CONSENT_GATE_ENABLED = true;
+  // Set once RJSync.init() has finished - see updatePushAds() further down.
+  let pushAdsReady = false;
   function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.remove('hidden');
@@ -1704,17 +1706,54 @@
     // controller), where nothing is stale.
     const hadController = !!navigator.serviceWorker.controller;
     let reloadingForUpdate = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Switching the Monetag push variant on/off (sw.js vs. sw.js?…&p=…)
+    // also swaps the controller, but with the very same release - that must
+    // not reload the page (it would interrupt playback, or loop). So only
+    // reload when the worker reports a different CACHE_VERSION. Workers
+    // from before v73 don't answer (null) and keep the old behavior.
+    const askWorkerVersion = (worker) => new Promise((resolve) => {
+      if (!worker) { resolve(null); return; }
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => resolve(null), 1500);
+      channel.port1.onmessage = (event) => { clearTimeout(timer); resolve(event.data || null); };
+      try {
+        worker.postMessage('rj-version', [channel.port2]);
+      } catch (err) {
+        clearTimeout(timer);
+        resolve(null);
+      }
+    });
+    const initialWorkerVersion = askWorkerVersion(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
       if (!hadController || reloadingForUpdate) return;
+      const [before, after] = await Promise.all([
+        initialWorkerVersion,
+        askWorkerVersion(navigator.serviceWorker.controller),
+      ]);
+      if (before && after && before === after) return;
+      if (reloadingForUpdate) return;
       reloadingForUpdate = true;
       window.location.reload();
     });
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js')
-        .then((registration) => registration.update())
-        .catch((err) => {
-          console.warn('Service Worker Registrierung fehlgeschlagen', err);
-        });
+    window.addEventListener('load', async () => {
+      try {
+        // An already active Monetag push worker is kept (just update-checked)
+        // as long as push is still allowed - re-registering plain sw.js
+        // would silently drop the push handlers on every visit. Whether
+        // the account is ad-free is only known later; updateAdArea() then
+        // switches it off via RJAds.disablePush() if needed.
+        const existing = await navigator.serviceWorker.getRegistration();
+        const activeUrl = existing && existing.active && existing.active.scriptURL;
+        if (activeUrl && RJAds.isPushWorkerUrl(activeUrl)
+            && RJAds.pushWanted(RJConsent.getStatus(), RJSync.getStatus().adFree)) {
+          await existing.update();
+          return;
+        }
+        const registration = await navigator.serviceWorker.register('sw.js');
+        await registration.update();
+      } catch (err) {
+        console.warn('Service Worker Registrierung fehlgeschlagen', err);
+      }
     });
   }
 
@@ -3509,8 +3548,24 @@
     const adFree = RJSync.getStatus().adFree;
     const shouldShowAds = online && consent === 'granted' && !adFree;
     adSlotAads.classList.toggle('hidden', !shouldShowAds);
+    updatePushAds(consent, adFree, online);
     if (!shouldShowAds) return;
     RJAds.requestAd(aadsFrame);
+  }
+
+  // Monetag push notifications: only decided once RJSync.init() has finished
+  // (pushAdsReady), so a paying ad-free account never gets asked for
+  // notification permission just because its billing status wasn't loaded
+  // yet. Offline or on the admin pages nothing is loaded, but an existing
+  // subscription is only cancelled when consent/ad-free actually says so.
+  // (pushAdsReady is declared up by ADS_CONSENT_GATE_ENABLED, same TDZ reason.)
+  function updatePushAds(consent, adFree, online) {
+    if (!pushAdsReady) return;
+    if (!RJAds.pushWanted(consent, adFree)) {
+      RJAds.disablePush();
+      return;
+    }
+    if (online && !isAdminRouteActive()) RJAds.loadPushTag();
   }
 
   function updateConsentBanner() {
@@ -3608,6 +3663,10 @@
     }
 
     const rjSyncInitPromise = RJSync.init().catch((err) => console.error('RJSync.init fehlgeschlagen', err));
+    rjSyncInitPromise.then(() => {
+      pushAdsReady = true;
+      updateAdArea();
+    });
     // "?billing=extend" comes from the reminder mails (server/lib/adfree.php):
     // open the account dialog, where the "extend by a year" button sits.
     if (billingParam === 'extend') {

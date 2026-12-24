@@ -258,12 +258,12 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookie-instellingen",
-    "text": "We willen je graag advertenties via A-Ads laten zien — daarvoor zijn advertentiecookies nodig. Als je weigert, wordt er geen advertentie getoond, maar worden cloudsynchronisatie en nieuwe categorieën beperkt. Je kunt Random Jingle ook advertentievrij kopen.",
+    "text": "We willen je graag advertenties via A-Ads en Monetag laten zien — daarvoor zijn advertentiecookies nodig. Monetag vraagt je bovendien of je advertentiemeldingen (push) wilt toestaan. Als je weigert, wordt er geen advertentie getoond, maar worden cloudsynchronisatie en nieuwe categorieën beperkt. Je kunt Random Jingle ook advertentievrij kopen.",
     "accept": "Gebruiken met advertenties",
     "decline": "Weigeren, zonder advertenties",
     "buy": "Advertentievrij kopen",
     "settingsLabel": "Advertentiecookies",
-    "settingsGranted": "Geaccepteerd (A-Ads)",
+    "settingsGranted": "Geaccepteerd (A-Ads, Monetag)",
     "settingsDenied": "Geweigerd (geen advertenties)",
     "syncBlockedToast": "Cloudsynchronisatie is niet beschikbaar zonder advertenties of het advertentievrije abonnement. Accepteer advertentiecookies of koop advertentievrij."
   },

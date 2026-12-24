@@ -9,12 +9,18 @@
 const RJConsent = (() => {
   const COOKIE_NAME = 'rj_ad_consent';
   const MAX_AGE_DAYS = 180;
+  // A "yes" is stored as "granted-2": version 2 of the banner names Monetag
+  // (incl. push) next to A-Ads. An older plain "granted" only covered A-Ads,
+  // so it counts as "no decision yet" and the banner asks again. A "no"
+  // stays valid as it is - declining never needs to be re-asked.
+  const GRANTED_VALUE = 'granted-2';
   const listeners = new Set();
 
   function readCookie() {
     const match = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
     const value = match ? decodeURIComponent(match[1]) : null;
-    return value === 'granted' || value === 'denied' ? value : null;
+    if (value === GRANTED_VALUE) return 'granted';
+    return value === 'denied' ? 'denied' : null;
   }
 
   function writeCookie(value) {
@@ -31,7 +37,7 @@ const RJConsent = (() => {
   function setStatus(value) {
     if (value !== 'granted' && value !== 'denied') return;
     current = value;
-    writeCookie(value);
+    writeCookie(value === 'granted' ? GRANTED_VALUE : value);
     for (const cb of listeners) cb(current);
   }
 

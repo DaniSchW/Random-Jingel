@@ -1,5 +1,36 @@
 /* Service Worker for Random Jingle - caches the app shell for offline use. */
-const CACHE_VERSION = 'random-jingle-v72';
+const CACHE_VERSION = 'random-jingle-v73';
+
+// Monetag push notifications (ads). The page registers this file as plain
+// "sw.js" by default - then nothing below runs and no third-party code is
+// ever loaded. Only after ad-cookie consent does js/ads.js load the Monetag
+// tag, which re-registers this SAME file with its own query parameters
+// (…sw.js?v=…&o=…&pub=…&p=<zone>…; js/ads.js rewrites whatever file name
+// Monetag asks for to sw.js, so the app's offline cache always stays the
+// active worker). Only that variant pulls in Monetag's push handlers. When
+// consent is withdrawn (or the user goes ad-free) the page unsubscribes and
+// registers plain "sw.js" again, which drops them.
+const MONETAG_PUSH_ZONE = 12559494;
+const MONETAG_PUSH_ACTIVE = new URL(self.location.href).searchParams.has('p');
+if (MONETAG_PUSH_ACTIVE) {
+  self.options = { domain: '5gvci.com', zoneId: MONETAG_PUSH_ZONE };
+  self.lary = '';
+  try {
+    importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw');
+  } catch (err) {
+    // Offline or blocked: the app itself must keep working without it.
+    console.warn('Monetag-Service-Worker konnte nicht geladen werden', err);
+  }
+}
+
+// Lets the page ask which release this worker belongs to (js/app.js only
+// reloads on a controller change when the version actually changed - not
+// when merely the Monetag variant was switched on or off).
+self.addEventListener('message', (event) => {
+  if (event.data === 'rj-version' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage(CACHE_VERSION);
+  }
+});
 const APP_SHELL = [
   './',
   './index.html',
@@ -86,6 +117,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  // Monetag's worker (registered before this listener) answers its own
+  // click-redirect URL itself; responding a second time would throw.
+  if (MONETAG_PUSH_ACTIVE && new URL(request.url).pathname.startsWith('/fdsdrtytrertyuygtfghjhgfrty')) return;
 
   // Never cache the backend API (sync/auth/admin/audio) here. It's all
   // dynamic per-user data - caching a GET response the way the app-shell
