@@ -497,7 +497,7 @@
     "toggleTitle": "Guide et aide",
     "gettingStarted": {
       "title": "Premiers pas",
-      "body": "Commencez par créer une nouvelle catégorie via le menu + en haut à droite, p. ex. « Applaudissements » ou « Effets ». Ouvrez ensuite à nouveau le menu + et choisissez « Nouveau jingle » pour importer un fichier audio et l'associer à cette catégorie. Sur l'écran principal, il suffit de toucher le bouton Random d'une catégorie pour lire l'un de ses jingles au hasard – vous pourrez ensuite passer à un ordre de lecture fixe dans les paramètres de la catégorie si vous le souhaitez. Déplacez les jingles avec la poignée ⠿ sur la tuile – dans la rangée ou vers une autre catégorie ; les catégories avec les flèches de leur en-tête."
+      "body": "Commencez par créer une nouvelle catégorie via le menu + en haut à droite, p. ex. « Applaudissements » ou « Effets ». Ouvrez ensuite à nouveau le menu + et choisissez « Nouveau jingle » pour importer un fichier audio et l'associer à cette catégorie. Sur l'écran principal, il suffit de toucher le bouton Random d'une catégorie pour lire l'un de ses jingles au hasard. Chaque jingle de la catégorie passe une fois avant qu'un jingle ne se répète – vous pourrez ensuite passer à un ordre de lecture fixe dans les paramètres de la catégorie si vous le souhaitez. Déplacez les jingles avec la poignée ⠿ sur la tuile – dans la rangée ou vers une autre catégorie ; les catégories avec les flèches de leur en-tête."
     },
     "trimming": {
       "title": "Découper un jingle",

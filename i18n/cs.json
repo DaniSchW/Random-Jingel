@@ -497,7 +497,7 @@
     "toggleTitle": "Návod a nápověda",
     "gettingStarted": {
       "title": "První kroky",
-      "body": "Nejdříve vytvořte novou kategorii pomocí nabídky + vpravo nahoře, např. „Potlesk“ nebo „Efekty“. Poté nabídku + otevřete znovu a zvolte „Nový jingle“, abyste nahráli zvukový soubor a přiřadili jej k této kategorii. Na hlavní obrazovce stačí ťuknout na tlačítko Random u kategorie a přehraje se náhodně jeden z jejích jinglů – později to lze v nastavení kategorie podle potřeby přepnout na pevné pořadí přehrávání. Jingly přesouváte úchytem ⠿ na dlaždici – v rámci řady nebo do jiné kategorie; kategorie šipkami v jejich záhlaví."
+      "body": "Nejdříve vytvořte novou kategorii pomocí nabídky + vpravo nahoře, např. „Potlesk“ nebo „Efekty“. Poté nabídku + otevřete znovu a zvolte „Nový jingle“, abyste nahráli zvukový soubor a přiřadili jej k této kategorii. Na hlavní obrazovce stačí ťuknout na tlačítko Random u kategorie a přehraje se náhodně jeden z jejích jinglů. Každý jingle kategorie zazní jednou, než se některý zopakuje – později to lze v nastavení kategorie podle potřeby přepnout na pevné pořadí přehrávání. Jingly přesouváte úchytem ⠿ na dlaždici – v rámci řady nebo do jiné kategorie; kategorie šipkami v jejich záhlaví."
     },
     "trimming": {
       "title": "Oříznutí jinglu",

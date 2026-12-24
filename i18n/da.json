@@ -497,7 +497,7 @@
     "toggleTitle": "Vejledning & hjælp",
     "gettingStarted": {
       "title": "Kom godt i gang",
-      "body": "Opret først en ny kategori via +-menuen øverst til højre, f.eks. \"Klapsalve\" eller \"Effekter\". Åbn derefter +-menuen igen, og vælg \"Ny jingle\" for at uploade en lydfil og tilknytte den til kategorien. På startskærmen trykker du blot på en kategoris Random-knap for at afspille en tilfældig jingle fra den – det kan senere ændres til fast rækkefølge i kategoriindstillingerne, hvis du foretrækker det. Flyt jingles med grebet ⠿ på feltet – inden for rækken eller over i en anden kategori; kategorier med pilene i deres overskrift."
+      "body": "Opret først en ny kategori via +-menuen øverst til højre, f.eks. \"Klapsalve\" eller \"Effekter\". Åbn derefter +-menuen igen, og vælg \"Ny jingle\" for at uploade en lydfil og tilknytte den til kategorien. På startskærmen trykker du blot på en kategoris Random-knap for at afspille en tilfældig jingle fra den. Hver jingle i kategorien kommer til én gang, før nogen af dem gentages – det kan senere ændres til fast rækkefølge i kategoriindstillingerne, hvis du foretrækker det. Flyt jingles med grebet ⠿ på feltet – inden for rækken eller over i en anden kategori; kategorier med pilene i deres overskrift."
     },
     "trimming": {
       "title": "Beskær en jingle",

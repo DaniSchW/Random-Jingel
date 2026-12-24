@@ -497,7 +497,7 @@
     "toggleTitle": "Instrukcja i pomoc",
     "gettingStarted": {
       "title": "Pierwsze kroki",
-      "body": "Najpierw utwórz nową kategorię za pomocą menu + w prawym górnym rogu, np. „Brawa” lub „Efekty”. Następnie otwórz menu + ponownie i wybierz „Nowy jingiel”, aby przesłać plik audio i przypisać go do tej kategorii. Na ekranie głównym wystarczy dotknąć przycisku Random w danej kategorii, aby odtworzyć losowy jingiel z tej kategorii – w razie potrzeby możesz to później zmienić w ustawieniach kategorii na stałą kolejność odtwarzania. Jingle przesuwasz uchwytem ⠿ na kafelku – w obrębie rzędu lub do innej kategorii; kategorie strzałkami w ich nagłówku."
+      "body": "Najpierw utwórz nową kategorię za pomocą menu + w prawym górnym rogu, np. „Brawa” lub „Efekty”. Następnie otwórz menu + ponownie i wybierz „Nowy jingiel”, aby przesłać plik audio i przypisać go do tej kategorii. Na ekranie głównym wystarczy dotknąć przycisku Random w danej kategorii, aby odtworzyć losowy jingiel z tej kategorii. Każdy jingiel z kategorii zostanie odtworzony raz, zanim któryś się powtórzy – w razie potrzeby możesz to później zmienić w ustawieniach kategorii na stałą kolejność odtwarzania. Jingle przesuwasz uchwytem ⠿ na kafelku – w obrębie rzędu lub do innej kategorii; kategorie strzałkami w ich nagłówku."
     },
     "trimming": {
       "title": "Przycinanie jingla",

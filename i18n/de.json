@@ -497,7 +497,7 @@
     "toggleTitle": "Anleitung & Hilfe",
     "gettingStarted": {
       "title": "Erste Schritte",
-      "body": "Lege zuerst über das +-Menü oben rechts eine neue Kategorie an, z. B. „Applaus“ oder „Effekte“. Öffne danach erneut das +-Menü und wähle „Neuer Jingle“, um eine Audiodatei hochzuladen und der Kategorie zuzuordnen. Auf der Startseite tippst du einfach auf den Random-Button einer Kategorie, um zufällig einen ihrer Jingles abzuspielen – bei Bedarf lässt sich das später in den Kategorie-Einstellungen auf feste Reihenfolge umstellen. Jingles verschiebst du am Griff ⠿ auf der Kachel – innerhalb der Reihe oder auf eine andere Kategorie; Kategorien selbst mit den Pfeilen in ihrem Kopf."
+      "body": "Lege zuerst über das +-Menü oben rechts eine neue Kategorie an, z. B. „Applaus“ oder „Effekte“. Öffne danach erneut das +-Menü und wähle „Neuer Jingle“, um eine Audiodatei hochzuladen und der Kategorie zuzuordnen. Auf der Startseite tippst du einfach auf den Random-Button einer Kategorie, um zufällig einen ihrer Jingles abzuspielen. Dabei kommt jeder Jingle der Kategorie einmal dran, bevor sich einer wiederholt – bei Bedarf lässt sich das später in den Kategorie-Einstellungen auf feste Reihenfolge umstellen. Jingles verschiebst du am Griff ⠿ auf der Kachel – innerhalb der Reihe oder auf eine andere Kategorie; Kategorien selbst mit den Pfeilen in ihrem Kopf."
     },
     "trimming": {
       "title": "Jingle zuschneiden",

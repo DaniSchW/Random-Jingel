@@ -497,7 +497,7 @@
     "toggleTitle": "Guida e aiuto",
     "gettingStarted": {
       "title": "Per iniziare",
-      "body": "Inizia creando una nuova categoria tramite il menu + in alto a destra, ad es. \"Applausi\" o \"Effetti\". Apri poi di nuovo il menu + e scegli \"Nuovo jingle\" per caricare un file audio e assegnarlo a quella categoria. Nella schermata principale ti basta toccare il pulsante Random di una categoria per riprodurre casualmente uno dei suoi jingle – potrai poi passare a un ordine di riproduzione fisso nelle impostazioni della categoria, se preferisci. Sposta i jingle con la maniglia ⠿ sul riquadro – nella riga o in un’altra categoria; le categorie con le frecce nella loro intestazione."
+      "body": "Inizia creando una nuova categoria tramite il menu + in alto a destra, ad es. \"Applausi\" o \"Effetti\". Apri poi di nuovo il menu + e scegli \"Nuovo jingle\" per caricare un file audio e assegnarlo a quella categoria. Nella schermata principale ti basta toccare il pulsante Random di una categoria per riprodurre casualmente uno dei suoi jingle. Ogni jingle della categoria viene riprodotto una volta prima che uno si ripeta – potrai poi passare a un ordine di riproduzione fisso nelle impostazioni della categoria, se preferisci. Sposta i jingle con la maniglia ⠿ sul riquadro – nella riga o in un’altra categoria; le categorie con le frecce nella loro intestazione."
     },
     "trimming": {
       "title": "Tagliare un jingle",

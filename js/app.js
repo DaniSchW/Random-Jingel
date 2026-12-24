@@ -996,12 +996,59 @@
     if (refs.hintEl) refs.hintEl.classList.remove('hidden');
   }
 
-  // Last jingle played per category (by tap, Random or Next), so the
-  // Random button never picks the same one twice in a row.
+  // Shuffle state per category: which jingles have already been played in
+  // the current round (by tap, Random or Next) and which one played last.
+  // The Random button only draws from the jingles not played yet in this
+  // round; once all have had their turn a new round starts - without the
+  // one that just played, so the round boundary can't repeat it either.
+  // Kept in sessionStorage so an automatic update reload mid-show doesn't
+  // reset the round.
+  const SHUFFLE_STORAGE_KEY = 'rj_shuffle_state';
+  const playedInRound = new Map(); // categoryId -> Set(jingleId)
   const lastPlayedByCategory = new Map(); // categoryId -> jingleId
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SHUFFLE_STORAGE_KEY) || 'null');
+    if (saved && Array.isArray(saved.played) && Array.isArray(saved.last)) {
+      for (const [catId, ids] of saved.played) playedInRound.set(catId, new Set(ids));
+      for (const [catId, id] of saved.last) lastPlayedByCategory.set(catId, id);
+    }
+  } catch (err) { /* no saved round - start fresh */ }
+
+  function saveShuffleState() {
+    try {
+      sessionStorage.setItem(SHUFFLE_STORAGE_KEY, JSON.stringify({
+        played: Array.from(playedInRound, ([catId, ids]) => [catId, Array.from(ids)]),
+        last: Array.from(lastPlayedByCategory),
+      }));
+    } catch (err) { /* storage full/blocked - in-memory state still works */ }
+  }
+
+  function markJinglePlayed(jingle) {
+    let played = playedInRound.get(jingle.categoryId);
+    if (!played) {
+      played = new Set();
+      playedInRound.set(jingle.categoryId, played);
+    }
+    played.add(jingle.id);
+    lastPlayedByCategory.set(jingle.categoryId, jingle.id);
+    saveShuffleState();
+  }
+
+  function pickShuffled(cat, jingles) {
+    if (jingles.length === 1) return jingles[0];
+    const played = playedInRound.get(cat.id) || new Set();
+    let candidates = jingles.filter((j) => !played.has(j.id));
+    if (candidates.length === 0) {
+      // Everyone had their turn: new round, minus the one that just played.
+      playedInRound.set(cat.id, new Set());
+      const lastId = lastPlayedByCategory.get(cat.id);
+      candidates = jingles.filter((j) => j.id !== lastId);
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
 
   async function playJingle(jingle, extraButtons = []) {
-    lastPlayedByCategory.set(jingle.categoryId, jingle.id);
+    markJinglePlayed(jingle);
     const refs = jingleButtonEls.get(jingle.id);
     const btn = refs && refs.btn;
     const buttons = [btn, ...extraButtons].filter(Boolean);
@@ -1042,11 +1089,7 @@
       showToast(RJI18n.t('category.noJinglesToast', { name: cat.name }));
       return;
     }
-    // With 2+ jingles the one played last in this category is left out of
-    // the draw; with a single jingle there's nothing else to pick.
-    const lastId = lastPlayedByCategory.get(cat.id);
-    const candidates = jingles.length > 1 ? jingles.filter((j) => j.id !== lastId) : jingles;
-    const jingle = candidates[Math.floor(Math.random() * candidates.length)];
+    const jingle = pickShuffled(cat, jingles);
     const randomBtn = randomButtonEls.get(cat.id);
     playJingle(jingle, [randomBtn]);
   }

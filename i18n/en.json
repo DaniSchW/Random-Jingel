@@ -497,7 +497,7 @@
     "toggleTitle": "Guide & Help",
     "gettingStarted": {
       "title": "Getting Started",
-      "body": "Start by creating a new category via the +-menu in the top right, e.g. \"Applause\" or \"Effects\". Then open the +-menu again and choose \"New jingle\" to upload an audio file and assign it to that category. On the main screen, just tap a category's Random button to play one of its jingles at random — you can switch that to a fixed play-through order later in the category settings if you prefer. Move jingles with the ⠿ grip on the tile – within the row or onto another category; move categories with the arrows in their header."
+      "body": "Start by creating a new category via the +-menu in the top right, e.g. \"Applause\" or \"Effects\". Then open the +-menu again and choose \"New jingle\" to upload an audio file and assign it to that category. On the main screen, just tap a category's Random button to play one of its jingles at random. Every jingle in the category gets its turn before any of them repeats — you can switch that to a fixed play-through order later in the category settings if you prefer. Move jingles with the ⠿ grip on the tile – within the row or onto another category; move categories with the arrows in their header."
     },
     "trimming": {
       "title": "Trimming a Jingle",
