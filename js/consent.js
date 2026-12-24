@@ -10,7 +10,7 @@ const RJConsent = (() => {
   const COOKIE_NAME = 'rj_ad_consent';
   const MAX_AGE_DAYS = 180;
   // A "yes" is stored as "granted-2": version 2 of the banner is about
-  // Monetag (incl. push). An older plain "granted" was given for the former
+  // Monetag. An older plain "granted" was given for the former
   // A-Ads banner only, so it counts as "no decision yet" and the banner
   // asks again. A "no"
   // stays valid as it is - declining never needs to be re-asked.

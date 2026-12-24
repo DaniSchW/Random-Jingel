@@ -1,21 +1,45 @@
-/* Ad loader for Random Jingle: Monetag push notifications (the former
- * A-Ads banner was removed in v75).
+/* Ad loader for Random Jingle: Monetag In-Page-Push.
+ * In-Page-Push is a notification-style banner Monetag draws inside the page
+ * itself (no browser permission, no service worker). The tag is only ever
+ * injected after explicit ad-cookie consent (RJConsent 'granted'), never for
+ * ad-free accounts, never on the admin pages, only while online and only
+ * once per page - see updatePushAds() in app.js. Its position (top/bottom)
+ * is set in the Monetag dashboard (zone settings).
+ *
+ * v73-v75 used Monetag's *push notifications* instead (a service worker
+ * variant sw.js?…&p=…). cleanupLegacyPush() undoes that for anyone who
+ * still has it: cancels the push subscription and goes back to plain sw.js.
  */
 const RJAds = (() => {
-  // ---- Monetag push notifications ----
-  // The tag is only ever injected after explicit ad-cookie consent, never for ad-free accounts and only once per page
-  // (also inside the Android app / TWA - a deliberate decision by the
-  // operator). The tag itself then asks the browser for
-  // notification permission; nobody gets push ads without saying yes there.
-  const PUSH_ZONE = '12559494';
-  const PUSH_TAG_SRC = `https://5gvci.com/act/files/tag.min.js?z=${PUSH_ZONE}`;
-  const APP_SW_URL = new URL('sw.js', document.baseURI);
+  const INPAGE_ZONE = '12559785';
+  const INPAGE_TAG_SRC = 'https://nap5k.com/tag.min.js';
+  let tagInjected = false;
 
-  const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  let pushAllowed = false;
-  let pushTagInjected = false;
+  function loadInPagePush() {
+    if (tagInjected) return;
+    tagInjected = true;
+    const script = document.createElement('script');
+    script.dataset.zone = INPAGE_ZONE;
+    script.src = INPAGE_TAG_SRC;
+    script.async = true;
+    document.body.appendChild(script);
+  }
 
-  function isPushWorkerUrl(url) {
+  // Monetag's banner can't be "unloaded" again - after consent is withdrawn
+  // (or ad-free was bought) mid-session the page is reloaded once, so no
+  // further ad requests go out.
+  function unloadIfActive() {
+    if (!tagInjected) return;
+    // Identifiers Monetag's tag keeps on this origin (seen in tests); its
+    // own cookies live on Monetag's domains and can't be removed from here.
+    try {
+      ['generatedGid', 'syncId', 'syncOrigin'].forEach((key) => localStorage.removeItem(key));
+      if (window.indexedDB) indexedDB.deleteDatabase('xtgb');
+    } catch (err) { /* best effort */ }
+    window.location.reload();
+  }
+
+  function isLegacyPushWorkerUrl(url) {
     try {
       return new URL(url, location.href).searchParams.has('p');
     } catch (err) {
@@ -23,65 +47,20 @@ const RJAds = (() => {
     }
   }
 
-  // There can only be ONE service worker for the app's scope. Monetag would
-  // normally register its own file there, which would replace the offline
-  // cache worker. Every registration it asks for is redirected to the app's
-  // own sw.js (with Monetag's parameters kept), which loads Monetag's push
-  // handlers on top of the cache logic - see the top of sw.js.
-  if (pushSupported) {
-    const originalRegister = navigator.serviceWorker.register.bind(navigator.serviceWorker);
-    navigator.serviceWorker.register = function register(scriptUrl, options) {
-      let target;
-      try {
-        target = new URL(scriptUrl, location.href);
-      } catch (err) {
-        return originalRegister(scriptUrl, options);
-      }
-      if (target.origin !== location.origin || !target.searchParams.has('p')) {
-        return originalRegister(scriptUrl, options);
-      }
-      if (!pushAllowed) {
-        return Promise.reject(new Error('Push-Werbung ist nicht freigegeben'));
-      }
-      const rewritten = new URL(APP_SW_URL.href);
-      rewritten.search = target.search;
-      return originalRegister(rewritten.href, Object.assign({}, options, { scope: './' }));
-    };
-  }
-
-  function loadPushTag() {
-    if (!pushSupported || pushTagInjected) return;
-    pushAllowed = true;
-    pushTagInjected = true;
-    const script = document.createElement('script');
-    script.src = PUSH_TAG_SRC;
-    script.async = true;
-    script.dataset.cfasync = 'false';
-    document.head.appendChild(script);
-  }
-
-  // Consent withdrawn / ad-free: cancel the push subscription and go back to
-  // the plain app worker (without any Monetag code).
-  async function disablePush() {
-    pushAllowed = false;
-    if (!pushSupported) return;
+  async function cleanupLegacyPush() {
+    if (!('serviceWorker' in navigator)) return false;
     try {
       const registration = await navigator.serviceWorker.getRegistration();
-      const worker = registration && (registration.active || registration.waiting || registration.installing);
-      if (!worker || !isPushWorkerUrl(worker.scriptURL)) return;
-      const subscription = await registration.pushManager.getSubscription();
+      if (!registration) return false;
+      const worker = registration.active || registration.waiting || registration.installing;
+      const subscription = registration.pushManager ? await registration.pushManager.getSubscription() : null;
       if (subscription) await subscription.unsubscribe();
-      await navigator.serviceWorker.register(APP_SW_URL.href);
+      return !!(worker && isLegacyPushWorkerUrl(worker.scriptURL));
     } catch (err) {
-      console.warn('Push-Werbung konnte nicht abgeschaltet werden', err);
+      console.warn('Alte Push-Werbung konnte nicht entfernt werden', err);
+      return false;
     }
   }
 
-  // Push may be offered at all on this device/consent state? (Used by the
-  // service worker registration in app.js to keep an active push worker.)
-  function pushWanted(consent, adFree) {
-    return pushSupported && consent === 'granted' && !adFree;
-  }
-
-  return { loadPushTag, disablePush, pushWanted, isPushWorkerUrl };
+  return { loadInPagePush, unloadIfActive, cleanupLegacyPush, isActive: () => tagInjected };
 })();

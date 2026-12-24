@@ -258,7 +258,7 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookieindstillinger",
-    "text": "Vi vil gerne vise dig annoncer via Monetag — det kræver annoncecookies. Monetag spørger dig desuden, om du vil tillade annoncenotifikationer (push). Hvis du afviser, vises der ingen annoncer, men cloud-synkronisering og nye kategorier bliver begrænset. Du kan også købe Random Jingle reklamefri.",
+    "text": "Vi vil gerne vise dig annoncer via Monetag — det kræver annoncecookies. Annoncen vises som et lille notifikationsbanner i appen, som du til enhver tid kan lukke. Hvis du afviser, vises der ingen annoncer, men cloud-synkronisering og nye kategorier bliver begrænset. Du kan også købe Random Jingle reklamefri.",
     "accept": "Brug med annoncer",
     "decline": "Afvis, uden annoncer",
     "buy": "Køb reklamefri",

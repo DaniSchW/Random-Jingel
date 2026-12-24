@@ -419,7 +419,7 @@
 
 <!-- Ad-cookie consent banner: only shown while RJConsent.getStatus() is
      null (no decision yet) and the account isn't ad-free. "Mit Werbung
-     nutzen" -> Monetag (push ads) loads, Cloud-Sync stays
+     nutzen" -> Monetag In-Page-Push loads, Cloud-Sync stays
      available; "Ohne Werbung ablehnen" -> no ads, and (see
      RJConsent.onChange() in app.js / RJSync.onSignedIn() in sync.js)
      Cloud-Sync is blocked and new categories are capped at 2 unless the
@@ -432,7 +432,7 @@
 <div id="consentBanner" class="consent-banner hidden" role="region" aria-label="Cookie-Einstellungen" data-i18n-aria-label="consent.bannerAriaLabel">
   <p data-i18n="consent.text">
     Wir würden dir gerne Werbung über Monetag zeigen — dafür setzen wir Werbe-Cookies.
-    Monetag fragt dich außerdem, ob du Werbe-Benachrichtigungen (Push) erlauben möchtest.
+    Die Werbung erscheint als kleiner Hinweis-Banner in der App, den du jederzeit wegklicken kannst.
     Lehnst du ab, wird keine Werbung angezeigt, aber Cloud-Sync und neue Kategorien
     sind dann eingeschränkt. Alternativ kannst du Random Jingle auch werbefrei kaufen.
   </p>

@@ -258,7 +258,7 @@
   },
   "consent": {
     "bannerAriaLabel": "Impostazioni cookie",
-    "text": "Vorremmo mostrarti annunci tramite Monetag — per farlo servono cookie pubblicitari. Monetag ti chiederà anche se vuoi consentire le notifiche pubblicitarie (push). Se rifiuti, non verrà mostrata alcuna pubblicità, ma la sincronizzazione cloud e le nuove categorie saranno limitate. In alternativa puoi acquistare Random Jingle senza pubblicità.",
+    "text": "Vorremmo mostrarti annunci tramite Monetag — per farlo servono cookie pubblicitari. Gli annunci appaiono come un piccolo banner di notifica nell'app, che puoi chiudere in qualsiasi momento. Se rifiuti, non verrà mostrata alcuna pubblicità, ma la sincronizzazione cloud e le nuove categorie saranno limitate. In alternativa puoi acquistare Random Jingle senza pubblicità.",
     "accept": "Usa con pubblicità",
     "decline": "Rifiuta, senza pubblicità",
     "buy": "Acquista senza pubblicità",

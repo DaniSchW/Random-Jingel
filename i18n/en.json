@@ -258,7 +258,7 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookie settings",
-    "text": "We'd like to show you ads via Monetag — that needs advertising cookies. Monetag will also ask whether you want to allow ad notifications (push). If you decline, no ads will be shown, but cloud sync and new categories will be limited. Or you can buy Random Jingle ad-free instead.",
+    "text": "We'd like to show you ads via Monetag — that needs advertising cookies. Ads appear as a small notification-style banner in the app that you can close at any time. If you decline, no ads will be shown, but cloud sync and new categories will be limited. Or you can buy Random Jingle ad-free instead.",
     "accept": "Use with ads",
     "decline": "Decline, no ads",
     "buy": "Buy ad-free",

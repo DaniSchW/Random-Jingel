@@ -1735,18 +1735,10 @@
     });
     window.addEventListener('load', async () => {
       try {
-        // An already active Monetag push worker is kept (just update-checked)
-        // as long as push is still allowed - re-registering plain sw.js
-        // would silently drop the push handlers on every visit. Whether
-        // the account is ad-free is only known later; updateAdArea() then
-        // switches it off via RJAds.disablePush() if needed.
-        const existing = await navigator.serviceWorker.getRegistration();
-        const activeUrl = existing && existing.active && existing.active.scriptURL;
-        if (activeUrl && RJAds.isPushWorkerUrl(activeUrl)
-            && RJAds.pushWanted(RJConsent.getStatus(), RJSync.getStatus().adFree)) {
-          await existing.update();
-          return;
-        }
+        // Leftover Monetag push subscription from v73-v75: cancel it.
+        // Registering plain sw.js below then also replaces a leftover
+        // sw.js?…&p=… worker.
+        await RJAds.cleanupLegacyPush();
         const registration = await navigator.serviceWorker.register('sw.js');
         await registration.update();
       } catch (err) {
@@ -3534,8 +3526,8 @@
   });
 
   // ---- Ads ----
-  // Only Monetag push notifications (A-Ads banner removed in v75), loaded
-  // after ad-cookie consent; see js/ads.js and updatePushAds() below.
+  // Only Monetag In-Page-Push (A-Ads banner removed in v75), loaded after
+  // ad-cookie consent; see js/ads.js and updatePushAds() below.
   // (ADS_CONSENT_GATE_ENABLED itself is declared near ADMIN_PATH above -
   // see the comment there for why.)
 
@@ -3544,19 +3536,19 @@
     updatePushAds(RJConsent.getStatus(), RJSync.getStatus().adFree, navigator.onLine);
   }
 
-  // Monetag push notifications: only decided once RJSync.init() has finished
-  // (pushAdsReady), so a paying ad-free account never gets asked for
-  // notification permission just because its billing status wasn't loaded
-  // yet. Offline or on the admin pages nothing is loaded, but an existing
-  // subscription is only cancelled when consent/ad-free actually says so.
+  // Monetag In-Page-Push: only decided once RJSync.init() has finished
+  // (pushAdsReady), so a paying ad-free account never sees an ad just
+  // because its billing status wasn't loaded yet. Not on the admin pages,
+  // not offline. Withdrawn consent / ad-free after the banner was loaded
+  // reloads the page once (RJAds.unloadIfActive) so it really goes away.
   // (pushAdsReady is declared up by ADS_CONSENT_GATE_ENABLED, same TDZ reason.)
   function updatePushAds(consent, adFree, online) {
     if (!pushAdsReady) return;
-    if (!RJAds.pushWanted(consent, adFree)) {
-      RJAds.disablePush();
+    if (consent !== 'granted' || adFree) {
+      RJAds.unloadIfActive();
       return;
     }
-    if (online && !isAdminRouteActive()) RJAds.loadPushTag();
+    if (online && !isAdminRouteActive()) RJAds.loadInPagePush();
   }
 
   function updateConsentBanner() {

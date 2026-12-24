@@ -258,7 +258,7 @@
   },
   "consent": {
     "bannerAriaLabel": "Nastavení cookies",
-    "text": "Rádi bychom vám zobrazovali reklamy prostřednictvím Monetag — k tomu jsou potřeba reklamní cookies. Monetag se vás navíc zeptá, zda chcete povolit reklamní oznámení (push). Pokud odmítnete, žádná reklama se nezobrazí, ale cloudová synchronizace a nové kategorie budou omezené. Můžete si také koupit Random Jingle bez reklam.",
+    "text": "Rádi bychom vám zobrazovali reklamy prostřednictvím Monetag — k tomu jsou potřeba reklamní cookies. Reklama se zobrazuje jako malý banner ve stylu oznámení v aplikaci, který můžete kdykoli zavřít. Pokud odmítnete, žádná reklama se nezobrazí, ale cloudová synchronizace a nové kategorie budou omezené. Můžete si také koupit Random Jingle bez reklam.",
     "accept": "Používat s reklamami",
     "decline": "Odmítnout, bez reklam",
     "buy": "Koupit bez reklam",
