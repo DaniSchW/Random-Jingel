@@ -29,24 +29,13 @@ const RJAds = (() => {
 
   // ---- Monetag push notifications ----
   // Same rule as the banner: the tag is only ever injected after explicit
-  // ad-cookie consent, never for ad-free accounts, never inside the Android
-  // app (TWA - Google Play does not allow ads delivered as notifications)
-  // and only once per page. The tag itself then asks the browser for
+  // ad-cookie consent, never for ad-free accounts and only once per page
+  // (also inside the Android app / TWA - a deliberate decision by the
+  // operator). The tag itself then asks the browser for
   // notification permission; nobody gets push ads without saying yes there.
   const PUSH_ZONE = '12559494';
   const PUSH_TAG_SRC = `https://5gvci.com/act/files/tag.min.js?z=${PUSH_ZONE}`;
   const APP_SW_URL = new URL('sw.js', document.baseURI);
-
-  // The Android app opens the site with an android-app:// referrer on its
-  // first navigation; remembered for the rest of the tab's session.
-  const IS_TWA = (() => {
-    try {
-      if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('rj_twa', '1');
-      return sessionStorage.getItem('rj_twa') === '1';
-    } catch (err) {
-      return document.referrer.startsWith('android-app://');
-    }
-  })();
 
   const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let pushAllowed = false;
@@ -87,7 +76,7 @@ const RJAds = (() => {
   }
 
   function loadPushTag() {
-    if (!pushSupported || IS_TWA || pushTagInjected) return;
+    if (!pushSupported || pushTagInjected) return;
     pushAllowed = true;
     pushTagInjected = true;
     const script = document.createElement('script');
@@ -117,8 +106,8 @@ const RJAds = (() => {
   // Push may be offered at all on this device/consent state? (Used by the
   // service worker registration in app.js to keep an active push worker.)
   function pushWanted(consent, adFree) {
-    return pushSupported && !IS_TWA && consent === 'granted' && !adFree;
+    return pushSupported && consent === 'granted' && !adFree;
   }
 
-  return { requestAd, loadPushTag, disablePush, pushWanted, isPushWorkerUrl, isTwa: () => IS_TWA };
+  return { requestAd, loadPushTag, disablePush, pushWanted, isPushWorkerUrl };
 })();
