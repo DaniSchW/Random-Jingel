@@ -1,5 +1,5 @@
 /* Service Worker for Random Jingle - caches the app shell for offline use. */
-const CACHE_VERSION = 'random-jingle-v74';
+const CACHE_VERSION = 'random-jingle-v75';
 
 // Monetag push notifications (ads). The page registers this file as plain
 // "sw.js" by default - then nothing below runs and no third-party code is

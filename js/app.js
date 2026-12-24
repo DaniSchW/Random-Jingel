@@ -141,8 +141,6 @@
   const trashList = document.getElementById('trashList');
   const trashEmptyHint = document.getElementById('trashEmptyHint');
 
-  const adSlotAads = document.getElementById('frame');
-  const aadsFrame = adSlotAads ? adSlotAads.querySelector('iframe') : null;
   const consentBanner = document.getElementById('consentBanner');
   const consentAcceptBtn = document.getElementById('consentAcceptBtn');
   const consentDeclineBtn = document.getElementById('consentDeclineBtn');
@@ -3535,22 +3533,15 @@
     updateLegalLinks();
   });
 
-  // ---- Ad area ----
-  // The A-Ads iframe only gets its src (via RJAds.requestAd) once ad-cookie
-  // consent is granted; see js/ads.js and the index.html comment on #frame.
+  // ---- Ads ----
+  // Only Monetag push notifications (A-Ads banner removed in v75), loaded
+  // after ad-cookie consent; see js/ads.js and updatePushAds() below.
   // (ADS_CONSENT_GATE_ENABLED itself is declared near ADMIN_PATH above -
   // see the comment there for why.)
 
   function updateAdArea() {
     if (!ADS_CONSENT_GATE_ENABLED) return;
-    const online = navigator.onLine;
-    const consent = RJConsent.getStatus();
-    const adFree = RJSync.getStatus().adFree;
-    const shouldShowAds = online && consent === 'granted' && !adFree;
-    adSlotAads.classList.toggle('hidden', !shouldShowAds);
-    updatePushAds(consent, adFree, online);
-    if (!shouldShowAds) return;
-    RJAds.requestAd(aadsFrame);
+    updatePushAds(RJConsent.getStatus(), RJSync.getStatus().adFree, navigator.onLine);
   }
 
   // Monetag push notifications: only decided once RJSync.init() has finished

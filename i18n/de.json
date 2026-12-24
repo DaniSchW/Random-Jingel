@@ -258,12 +258,12 @@
   },
   "consent": {
     "bannerAriaLabel": "Cookie-Einstellungen",
-    "text": "Wir würden dir gerne Werbung über A-Ads und Monetag zeigen — dafür setzen wir Werbe-Cookies. Monetag fragt dich außerdem, ob du Werbe-Benachrichtigungen (Push) erlauben möchtest. Lehnst du ab, wird keine Werbung angezeigt, aber Cloud-Sync und neue Kategorien sind dann eingeschränkt. Alternativ kannst du Random Jingle auch werbefrei kaufen.",
+    "text": "Wir würden dir gerne Werbung über Monetag zeigen — dafür setzen wir Werbe-Cookies. Monetag fragt dich außerdem, ob du Werbe-Benachrichtigungen (Push) erlauben möchtest. Lehnst du ab, wird keine Werbung angezeigt, aber Cloud-Sync und neue Kategorien sind dann eingeschränkt. Alternativ kannst du Random Jingle auch werbefrei kaufen.",
     "accept": "Mit Werbung nutzen",
     "decline": "Ohne Werbung ablehnen",
     "buy": "Werbefrei kaufen",
     "settingsLabel": "Werbe-Cookies",
-    "settingsGranted": "Akzeptiert (A-Ads, Monetag)",
+    "settingsGranted": "Akzeptiert (Monetag)",
     "settingsDenied": "Abgelehnt (keine Werbung)",
     "syncBlockedToast": "Ohne Werbung oder Werbefrei-Abo ist Cloud-Sync nicht möglich. Bitte Werbung erlauben oder Werbefrei kaufen."
   },

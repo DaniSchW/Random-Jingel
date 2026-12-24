@@ -330,18 +330,6 @@ button {
   padding: 0 16px;
 }
 
-/* Ad area: #frame (the A-Ads unit) is only unhidden once consent is
-   granted and the device is online (app.js, driven by RJConsent +
-   navigator.onLine) — see the "hidden" utility class above. Deliberately
-   no decorative placeholder box (min-height/border/background) added here
-   — a hidden slot has zero visual footprint instead of a leftover empty
-   box. Scrolls with the page — never in the fixed bottom bar or the
-   sticky random-button column. Sizing/layout of #frame and its iframe are
-   A-Ads' own inline style, left untouched on purpose. */
-.ad-area {
-  margin: 18px 16px 0;
-}
-
 /* ---------- Guide/help accordion ---------- */
 .help-section {
   margin: 24px 16px 8px;
@@ -2203,7 +2191,6 @@ button.footer-link {
   .category-list { padding: 0 24px; }
   .app-header { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .bottom-bar { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
-  .ad-area { margin-left: 24px; margin-right: 24px; }
 }
 
 /* ---------- Handy hochkant: schlankere Leisten ---------- */

@@ -258,12 +258,12 @@
   },
   "consent": {
     "bannerAriaLabel": "Paramètres des cookies",
-    "text": "Nous aimerions vous montrer des publicités via A-Ads et Monetag — cela nécessite des cookies publicitaires. Monetag vous demandera aussi si vous souhaitez autoriser les notifications publicitaires (push). Si vous refusez, aucune publicité ne sera affichée, mais la synchronisation cloud et les nouvelles catégories seront limitées. Vous pouvez aussi acheter Random Jingle sans publicité.",
+    "text": "Nous aimerions vous montrer des publicités via Monetag — cela nécessite des cookies publicitaires. Monetag vous demandera aussi si vous souhaitez autoriser les notifications publicitaires (push). Si vous refusez, aucune publicité ne sera affichée, mais la synchronisation cloud et les nouvelles catégories seront limitées. Vous pouvez aussi acheter Random Jingle sans publicité.",
     "accept": "Utiliser avec publicité",
     "decline": "Refuser, sans publicité",
     "buy": "Acheter sans publicité",
     "settingsLabel": "Cookies publicitaires",
-    "settingsGranted": "Accepté (A-Ads, Monetag)",
+    "settingsGranted": "Accepté (Monetag)",
     "settingsDenied": "Refusé (pas de publicité)",
     "syncBlockedToast": "La synchronisation cloud n'est pas disponible sans publicité ni abonnement sans pub. Merci d'accepter les cookies publicitaires ou d'acheter la version sans pub."
   },
